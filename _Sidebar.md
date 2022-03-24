@@ -53,6 +53,7 @@
   * [[S3 API FAQ]]
   * [[S3 Bucket Quota]]
   * [[S3 API Audit log]]
+  * [[S3 Nginx Proxy]]
 * AWS IAM
   * [[Amazon IAM API]]
   * [[AWS IAM CLI]]
