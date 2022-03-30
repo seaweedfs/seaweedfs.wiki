@@ -12,6 +12,7 @@ To be compatible with Amazon IAM API, a separate "weed iam" command is provided.
 * CreateUser
 * ListUsers
 * GetUser
+* UpdateUser
 * DeleteUser
 * CreatePolicy
 * PutUserPolicy
