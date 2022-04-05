@@ -59,7 +59,7 @@ $ weed shell
 # Options
 
 For any path, you can configure
-* Disk type [hdd|ssd|<tag>]
+* Disk type `[hdd|ssd|<tag>]`
 * Fsync
 * Volume Growth Count
 * Collection
