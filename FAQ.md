@@ -79,6 +79,10 @@ If the system has lots of updates or deletions, it is better to keep the volume 
 
 If the system is mostly readonly and running `large disk` version, it is ok to keep the volume size large.
 
+There are situations that needs more volumes:
+* In SeaweedFS S3 API, each bucket will use a few volumes. So more buckets needs more volumes.
+* When using different collection, TTL or replication types, each `<collection, TTL, replication>` combination will need a few volumes.
+
 ### Why my 010 replicated volume files have different size?
 
 The volumes are consistent, but not necessarily the same size or the same number of files. This could be due to these reasons:
