@@ -63,6 +63,7 @@ Multiple s3 buckets are supported. Usually you just need to configure one backen
 	aws_secret_access_key = ""     # if empty, loads from the shared credentials file (~/.aws/credentials).
 	region = "us-west-1"
 	bucket = "one_bucket"          # an existing bucket
+	storage_class = "STANDARD_IA"
 
 	[storage.backend.s3.name2]
 	enabled = true
@@ -70,6 +71,7 @@ Multiple s3 buckets are supported. Usually you just need to configure one backen
 	aws_secret_access_key = ""     # if empty, loads from the shared credentials file (~/.aws/credentials).
 	region = "us-west-2"
 	bucket = "one_bucket_two"          # an existing bucket
+	storage_class = "STANDARD_IA"
 
 ```
 
