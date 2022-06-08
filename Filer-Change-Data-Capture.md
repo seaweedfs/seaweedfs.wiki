@@ -95,7 +95,7 @@ Basically there are four types of events to handle:
 | -------| -------| -------| -------| -------|
 | Create | exists | exists | null | equal to Directory |
 | Update | exists | exists | exists | equal to Directory |
-| Delete | exists | null | exists | null |
+| Delete | exists | null | exists | equal to Directory |
 | Rename | exists | exists | exists | not equal to Directory |
 
 # Other Languages
