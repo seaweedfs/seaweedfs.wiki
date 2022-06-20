@@ -1,4 +1,4 @@
-You can append to any HTTP API with &pretty=y to see a formatted json output.
+You can append to any HTTP API with `&pretty=y` to see a formatted json output.
 
 ## Volume Server Reads
 
