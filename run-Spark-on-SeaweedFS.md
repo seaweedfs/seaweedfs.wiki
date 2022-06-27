@@ -11,12 +11,12 @@ To make these files visible to Spark, set HADOOP_CONF_DIR in $SPARK_HOME/conf/sp
 
 ## installation not inheriting from Hadoop cluster configuration
 
-Copy the seaweedfs-hadoop2-client-2.85.jar to all executor machines.
+Copy the seaweedfs-hadoop2-client-3.13.jar to all executor machines.
 
 Add the following to spark/conf/spark-defaults.conf on every node running Spark
 ```
-spark.driver.extraClassPath=/path/to/seaweedfs-hadoop2-client-2.85.jar
-spark.executor.extraClassPath=/path/to/seaweedfs-hadoop2-client-2.85.jar
+spark.driver.extraClassPath=/path/to/seaweedfs-hadoop2-client-3.13.jar
+spark.executor.extraClassPath=/path/to/seaweedfs-hadoop2-client-3.13.jar
 ```
 
 And modify the configuration at runtime:
@@ -37,8 +37,8 @@ And modify the configuration at runtime:
   1. change the spark-defaults.conf
 
 ```
-spark.driver.extraClassPath=/Users/chris/go/src/github.com/chrislusf/seaweedfs/other/java/hdfs2/target/seaweedfs-hadoop2-client-2.85.jar
-spark.executor.extraClassPath=/Users/chris/go/src/github.com/chrislusf/seaweedfs/other/java/hdfs2/target/seaweedfs-hadoop2-client-2.85.jar
+spark.driver.extraClassPath=/Users/chris/go/src/github.com/chrislusf/seaweedfs/other/java/hdfs2/target/seaweedfs-hadoop2-client-3.13.jar
+spark.executor.extraClassPath=/Users/chris/go/src/github.com/chrislusf/seaweedfs/other/java/hdfs2/target/seaweedfs-hadoop2-client-3.13.jar
 spark.hadoop.fs.seaweedfs.impl=seaweed.hdfs.SeaweedFileSystem
 ```
 
@@ -81,8 +81,8 @@ spark.history.fs.cleaner.enabled=true
 spark.history.fs.logDirectory=seaweedfs://localhost:8888/spark2-history/
 spark.eventLog.dir=seaweedfs://localhost:8888/spark2-history/
 
-spark.driver.extraClassPath=/Users/chris/go/src/github.com/chrislusf/seaweedfs/other/java/hdfs2/target/seaweedfs-hadoop2-client-2.85.jar
-spark.executor.extraClassPath=/Users/chris/go/src/github.com/chrislusf/seaweedfs/other/java/hdfs2/target/seaweedfs-hadoop2-client-2.85.jar
+spark.driver.extraClassPath=/Users/chris/go/src/github.com/chrislusf/seaweedfs/other/java/hdfs2/target/seaweedfs-hadoop2-client-3.13.jar
+spark.executor.extraClassPath=/Users/chris/go/src/github.com/chrislusf/seaweedfs/other/java/hdfs2/target/seaweedfs-hadoop2-client-3.13.jar
 spark.hadoop.fs.seaweedfs.impl=seaweed.hdfs.SeaweedFileSystem
 spark.hadoop.fs.defaultFS=seaweedfs://localhost:8888
 ```
