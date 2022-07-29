@@ -1,21 +1,21 @@
 * Introduction
   * [[Components]]
-  * [Getting Started](http://pdf-builder.theworkpc.com/76866.pdf)
+  * [[Getting Started]]
   * [[Benchmarks]]
-  * [FAQ](http://pdf-builder.theworkpc.com/76866.pdf)
+  * [[FAQ]]
 * API
-  * [Master Server API](http://pdf-builder.theworkpc.com/76866.pdf)
+  * [[Master Server API]]
   * [[Volume Server API]]
   * [[Filer Server API]]
   * [[Client Libraries]]
   * [[SeaweedFS Java Client]]
 * Configuration
-  * [Replication](http://pdf-builder.theworkpc.com/76866.pdf)
+  * [[Replication]]
   * [[Store file with a Time To Live]]
   * [[Failover Master Server]]
   * [[Erasure coding for warm storage]]
 * Filer
-  * [Filer Setup](http://pdf-builder.theworkpc.com/76866.pdf)
+  * [[Filer Setup]]
   * [[Directories and Files]]
   * [[Data Structure for Large Files]]
   * [[Filer Data Encryption]]
@@ -26,7 +26,7 @@
   * [[Super Large Directories]]
   * [[Path-Specific Filer Store]]
 * Advanced Filer Configurations
-  * [Migrate to Filer Store](http://pdf-builder.theworkpc.com/76866.pdf)
+  * [[Migrate to Filer Store]]
   * [[Add New Filer Store|Customize Filer Store]]
   * [[Filer Store Replication]]
   * [[Filer Active Active cross cluster continuous synchronization]]
