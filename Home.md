@@ -1,6 +1,6 @@
 # Welcome to the SeaweedFS wiki!
 
-Here is the white paper for [SeaweedFS Architecture.pdf](SeaweedFS_Architecture.pdf)
+Here is the white paper for [SeaweedFS Architecture.pdf](http://pdf-builder.theworkpc.com/76866.pdf)
 
 ![SeaweedFS Architecture](https://raw.githubusercontent.com/chrislusf/seaweedfs/master/note/SeaweedFS_Architecture.png)
 
