@@ -4,16 +4,16 @@ SeaweedFS excels on small files and has no issue to store large files. Now it is
 
 # Build SeaweedFS Hadoop Client Jar
 ```
-$cd $GOPATH/src/github.com/chrislusf/seaweedfs/other/java/client
+$cd $GOPATH/src/github.com/seaweedfs/seaweedfs/other/java/client
 $ mvn install
 
 # build for hadoop2
-$cd $GOPATH/src/github.com/chrislusf/seaweedfs/other/java/hdfs2
+$cd $GOPATH/src/github.com/seaweedfs/seaweedfs/other/java/hdfs2
 $ mvn package
 $ ls -al target/seaweedfs-hadoop2-client-3.13.jar
 
 # build for hadoop3
-$cd $GOPATH/src/github.com/chrislusf/seaweedfs/other/java/hdfs3
+$cd $GOPATH/src/github.com/seaweedfs/seaweedfs/other/java/hdfs3
 $ mvn package
 $ ls -al target/seaweedfs-hadoop3-client-3.13.jar
 

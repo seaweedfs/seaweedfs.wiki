@@ -134,7 +134,7 @@ will also generate a "pictures" collection and a "documents" collection if they 
 
 Actually, the actual data files have the collection name as the prefix, e.g., "pictures_1.dat", "documents_3.dat".
 
-If you need to delete them later see https://github.com/chrislusf/seaweedfs/wiki/Master-Server-API#delete-collection
+If you need to delete them later see https://github.com/seaweedfs/seaweedfs/wiki/Master-Server-API#delete-collection
 
 ## Logging
 

@@ -35,7 +35,7 @@ Example (within the weed shell):
 fs.configure -locationPrefix=/buckets/ssd_ -disk=ssd -apply
 ```
 
-https://github.com/chrislusf/seaweedfs/wiki/Path-Specific-Configuration
+https://github.com/seaweedfs/seaweedfs/wiki/Path-Specific-Configuration
 
 # Custom Tags
 

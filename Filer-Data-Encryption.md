@@ -21,5 +21,4 @@ Another side is, with GDPR, companies are required to "forget" customer data aft
 ### Encryption Algorithm
 The encryption is through AES256-GCM https://en.wikipedia.org/wiki/Galois/Counter_Mode
 
-There is one randomly generated cipher key of 256 bits for each file chunk. The cipher code is here https://github.com/chrislusf/seaweedfs/blob/master/weed/util/cipher.go
-
+There is one randomly generated cipher key of 256 bits for each file chunk. The cipher code is here https://github.com/seaweedfs/seaweedfs/blob/master/weed/util/cipher.go

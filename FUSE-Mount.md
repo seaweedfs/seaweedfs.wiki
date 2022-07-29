@@ -87,7 +87,7 @@ filer ---- mount1
 
 #### Mount directory on host from docker-compose
 
-If docker compose is being used to manage the server (eg. https://github.com/chrislusf/seaweedfs/wiki/Getting-Started#with-compose) 
+If docker compose is being used to manage the server (eg. https://github.com/seaweedfs/seaweedfs/wiki/Getting-Started#with-compose) 
 it's possible to mount a directory on the host with docker privileged mode like so:
 ```
   mount_1:
@@ -280,7 +280,7 @@ From https://github.com/osxfuse/osxfuse/issues/358
 > FUSE needs to register a virtual device for exchanging messages between the kernel and the actual file system implementation running in user space. The number of available device slots is limited by macOS. So if you are using other software like VMware, VirtualBox, TunTap, Intel HAXM, ..., that eat up all free device slots, FUSE will not be able to register its virtual device.
 
 ### Samba share mounted folder  ###
-From https://github.com/chrislusf/seaweedfs/issues/936
+From https://github.com/seaweedfs/seaweedfs/issues/936
 The issue is with samba.conf. If you see NT_STATUS_ACCESS_DENIED error, try to add `force user` and `force group` to your samba.conf file.
 ```
 [profiles]

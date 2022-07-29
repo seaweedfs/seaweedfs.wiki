@@ -41,7 +41,7 @@ And then you can configure your Prometheus to crawl them periodically.
 
 # Dashboard
 
-The dashboard is shared at https://github.com/chrislusf/seaweedfs/blob/master/other/metrics/grafana_seaweedfs.json
+The dashboard is shared at https://github.com/seaweedfs/seaweedfs/blob/master/other/metrics/grafana_seaweedfs.json
 
 If you modify the dashboard, please share your revisions.
 

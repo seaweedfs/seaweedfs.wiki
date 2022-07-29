@@ -10,7 +10,7 @@ This is a really good guideline on how to setup minikube: https://thenewstack.io
 
 # Steps
 
-The default docker image is based on alpine Linux which causes issues with the DNS addon in Minikubes (see https://github.com/chrislusf/seaweedfs/issues/474). To get around this problem, I rebuilt the docker image from "scratch".
+The default docker image is based on alpine Linux which causes issues with the DNS addon in Minikubes (see https://github.com/seaweedfs/seaweedfs/issues/474). To get around this problem, I rebuilt the docker image from "scratch".
 
 To do this I added (or modified) the following files to the local repository:
 
@@ -40,8 +40,8 @@ The script uses the docker file to build my image. Note the followings:
 ```
 #!/bin/sh
 
-go get github.com/chrislusf/seaweedfs/weed/...
-CGO_ENABLED=0 GOOS=linux go build github.com/chrislusf/seaweedfs/weed 
+go get github.com/seaweedfs/seaweedfs/weed/...
+CGO_ENABLED=0 GOOS=linux go build github.com/seaweedfs/seaweedfs/weed 
 docker build -t weed:latest -f ./Dockerfile .
 docker tag weed:latest 192.168.42.23:80/weed:latest
 docker push 192.168.42.23:80/weed:latest

@@ -5,7 +5,7 @@ Here are some tests on one single computer. However, if you need more performanc
 # Test with Warp
 https://github.com/minio/warp
 
-Warp is a more complete test suite. It needs identity access management. So you would need to configure authentication info with `weed s3 -conf=...` or `weed filer -s3 -s3.conf=...`. See https://github.com/chrislusf/seaweedfs/wiki/Amazon-S3-API#authentication
+Warp is a more complete test suite. It needs identity access management. So you would need to configure authentication info with `weed s3 -conf=...` or `weed filer -s3 -s3.conf=...`. See https://github.com/seaweedfs/seaweedfs/wiki/Amazon-S3-API#authentication
 
 Here is the results from my local laptop written to an external SSD via USB 3.1:
 

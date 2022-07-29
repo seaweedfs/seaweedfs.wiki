@@ -81,7 +81,7 @@ The gRPC API is also open to public and can support many other languages.
 
 Here is an example, in Java:
 
-https://github.com/chrislusf/seaweedfs/blob/master/other/java/examples/src/main/java/com/seaweedfs/examples/WatchFiles.java
+https://github.com/seaweedfs/seaweedfs/blob/master/other/java/examples/src/main/java/com/seaweedfs/examples/WatchFiles.java
 
 To subscribe the meta data changes:
 | Parameter   | Meaning | 
@@ -102,7 +102,7 @@ Basically there are four types of events to handle:
 
 This is based on Filer gRPC API. You should be able to easily implement it in your own language.
 
-https://github.com/chrislusf/seaweedfs/blob/master/weed/pb/filer.proto#L52
+https://github.com/seaweedfs/seaweedfs/blob/master/weed/pb/filer.proto#L52
 
 # Possible Use Cases
 

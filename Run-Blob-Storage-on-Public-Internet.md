@@ -14,7 +14,7 @@ We will use 2 servers. Server 1 will host master, 2x volumes (2 disks, one volum
 # todo: use 2 step build process, copy over weed binary to fresh container (do not need curl and tar at runtime)
 FROM alpine
 RUN apk update && apk add wget tar
-RUN wget https://github.com/chrislusf/seaweedfs/releases/download/3.13/linux_amd64_large_disk.tar.gz
+RUN wget https://github.com/seaweedfs/seaweedfs/releases/download/3.13/linux_amd64_large_disk.tar.gz
 RUN tar -xf linux_amd64_large_disk.tar.gz
 RUN chmod +x weed
 RUN mv weed /usr/bin/
@@ -52,7 +52,7 @@ services:
 ```
 
 5. `docker-compose up` on both servers and check that the master sees the volume
-6. Follow [security guide](https://github.com/chrislusf/seaweedfs/wiki/Security-Configuration) to add secrets and certs. Scaffold `security.toml` file and generate certs, in this example, all certs are in `certs/` folder. Update `docker-compose.yml` of master server:
+6. Follow [security guide](https://github.com/seaweedfs/seaweedfs/wiki/Security-Configuration) to add secrets and certs. Scaffold `security.toml` file and generate certs, in this example, all certs are in `certs/` folder. Update `docker-compose.yml` of master server:
 ```yml
 version: '3.7'
 services:

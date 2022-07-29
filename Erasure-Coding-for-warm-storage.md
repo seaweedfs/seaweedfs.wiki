@@ -22,7 +22,7 @@ The downside:
 
 Side Note:
 * The 10+4 can be easily adjusted via `DataShardsCount` and `ParityShardsCount` in 
-https://github.com/chrislusf/seaweedfs/blob/master/weed/storage/erasure_coding/ec_encoder.go#L17
+https://github.com/seaweedfs/seaweedfs/blob/master/weed/storage/erasure_coding/ec_encoder.go#L17
 * If you are considering these enterprise-level customizations, please consider supporting SeaweedFS first.
 
 ## Architecture

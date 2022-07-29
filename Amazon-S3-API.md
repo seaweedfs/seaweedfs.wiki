@@ -26,7 +26,7 @@ This will add 1 physical volume when existing volumes are full. If using replica
  fs.configure -locationPrefix=/buckets/ -replication=001 -volumeGrowthCount=2 -apply
 ```
 
-See https://github.com/chrislusf/seaweedfs/wiki/Path-Specific-Configuration
+See https://github.com/seaweedfs/seaweedfs/wiki/Path-Specific-Configuration
 
 
 # Supported APIs

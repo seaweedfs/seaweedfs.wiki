@@ -8,9 +8,9 @@
 >       file in SeaweedFS will also become a file in the cloud storage provider.
 >     - This is useful in case you want to use the files inside the cloud provider's infrastructure.
 >     - However, this does **not support file encryption** in any way (obviously), as the files are put to Cloud Storage as is.
->  2) [Tiered Storage with Cloud Tier](https://github.com/chrislusf/seaweedfs/wiki/Cloud-Tier)
+>  2) [Tiered Storage with Cloud Tier](https://github.com/seaweedfs/seaweedfs/wiki/Cloud-Tier)
 >     - In this mode, seaweedFS **moves full volume files to the cloud storage provider**, so files which are 1 GB (in our case) big.
->     - This mode supports [Filer Data Encryption](https://github.com/chrislusf/seaweedfs/wiki/Filer-Data-Encryption) transparently.
+>     - This mode supports [Filer Data Encryption](https://github.com/seaweedfs/seaweedfs/wiki/Filer-Data-Encryption) transparently.
 >     - The chunk files uploaded to the cloud provider are not usable outside of SeaweedFS.
 
 
@@ -141,4 +141,3 @@ SeaweedFS Cloud Drive has these unique characteristics:
     * You may need to access cloud data by HDFS, or HTTP, or S3 API, or WebDav, or FUSE Mount. 
   * With SeaweedFS Cloud Drive
     * Multiple ways to access remote storage.
-

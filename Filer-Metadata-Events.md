@@ -3,7 +3,7 @@ On filer, there is a `/topics/.system/log` folder, it stores all filer metadata 
 ## Metadata Event Format
 The events are stored in files organized by timestamp, `yyyy-MM-dd/hh-mm.segment`.
 
-The events are encoded by protobuf, defined in https://github.com/chrislusf/seaweedfs/blob/master/weed/pb/filer.proto . The related sections are:
+The events are encoded by protobuf, defined in https://github.com/seaweedfs/seaweedfs/blob/master/weed/pb/filer.proto . The related sections are:
 ```
 service SeaweedFiler {
     rpc SubscribeMetadata (SubscribeMetadataRequest) returns (stream SubscribeMetadataResponse) {
@@ -41,7 +41,7 @@ The ondisk file is a repeated bytes of the following format:
 The `LogEntry.data` stores serialized `SubscribeMetadataResponse`
 
 ## Read Metadata Events
-The events can be read by any program as files. One example is here: https://github.com/chrislusf/seaweedfs/blob/master/unmaintained/see_log_entry/see_log_entry.go
+The events can be read by any program as files. One example is here: https://github.com/seaweedfs/seaweedfs/blob/master/unmaintained/see_log_entry/see_log_entry.go
 
 ## Subscribe to Metadata
 

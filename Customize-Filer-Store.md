@@ -3,7 +3,7 @@ It is fairly easy if you need to store filer metadata with other data store.
 Let's use "yourstore" as the chosen name.
 
 Here are the steps:
-1. Add a package under github.com/chrislusf/seaweedfs/weed/filer/yourstore
+1. Add a package under github.com/seaweedfs/seaweedfs/weed/filer/yourstore
 2. Implement the filer.FilerStore interface
 ```
 package filer
@@ -45,21 +45,21 @@ func init() {
 	filer2.Stores = append(filer2.Stores, &YourStore{})
 }
 ```
-4. Load yourstore. Just import it in  github.com/chrislusf/seaweedfs/weed/server/filer_server.go
+4. Load yourstore. Just import it in  github.com/seaweedfs/seaweedfs/weed/server/filer_server.go
 ```
 import (
 	"net/http"
 	"strconv"
-	"github.com/chrislusf/seaweedfs/weed/filer"
-	_ "github.com/chrislusf/seaweedfs/weed/filer/cassandra"
-	_ "github.com/chrislusf/seaweedfs/weed/filer/leveldb"
-	_ "github.com/chrislusf/seaweedfs/weed/filer/mysql"
-	_ "github.com/chrislusf/seaweedfs/weed/filer/postgres"
-	_ "github.com/chrislusf/seaweedfs/weed/filer/redis"
-	_ "github.com/chrislusf/seaweedfs/weed/filer/yourstore"
+	"github.com/seaweedfs/seaweedfs/weed/filer"
+	_ "github.com/seaweedfs/seaweedfs/weed/filer/cassandra"
+	_ "github.com/seaweedfs/seaweedfs/weed/filer/leveldb"
+	_ "github.com/seaweedfs/seaweedfs/weed/filer/mysql"
+	_ "github.com/seaweedfs/seaweedfs/weed/filer/postgres"
+	_ "github.com/seaweedfs/seaweedfs/weed/filer/redis"
+	_ "github.com/seaweedfs/seaweedfs/weed/filer/yourstore"
         // ^^ add here
-	"github.com/chrislusf/seaweedfs/weed/security"
-	"github.com/chrislusf/seaweedfs/weed/glog"
+	"github.com/seaweedfs/seaweedfs/weed/security"
+	"github.com/seaweedfs/seaweedfs/weed/glog"
 )
 ```
 5. Send a pull request!

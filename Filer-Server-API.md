@@ -270,7 +270,7 @@ The patterns are case-sensitive and support wildcard characters '*' and '?'.
 // recursively delete everything, ignoring any recursive error
 > curl -X DELETE http://localhost:8888/path/to/dir?recursive=true&ignoreRecursiveError=true
 // For Experts Only: remove filer directories only, without removing data chunks. 
-// see https://github.com/chrislusf/seaweedfs/pull/1153
+// see https://github.com/seaweedfs/seaweedfs/pull/1153
 > curl -X DELETE http://localhost:8888/path/to?recursive=true&skipChunkDeletion=true
 ```
 | Parameter | Description | Default |

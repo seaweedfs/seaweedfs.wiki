@@ -2,12 +2,12 @@ There are a few external Java libraries available. But actually SeaweedFS alread
 
 Here is an SeaweedFS Java API implementation refactored out of the existing code.
 
-https://github.com/chrislusf/seaweedfs/tree/master/other/java/examples/src/main/java/com/seaweedfs/examples
+https://github.com/seaweedfs/seaweedfs/tree/master/other/java/examples/src/main/java/com/seaweedfs/examples
 
 # Build Java Client Jar
 
 ```
-$cd $GOPATH/src/github.com/chrislusf/seaweedfs/other/java/client
+$cd $GOPATH/src/github.com/seaweedfs/seaweedfs/other/java/client
 $ mvn install
 ```
 

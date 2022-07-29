@@ -2,7 +2,7 @@
 
 ## Installing SeaweedFS
 
-Download the latest official release from https://github.com/chrislusf/seaweedfs/releases.
+Download the latest official release from https://github.com/seaweedfs/seaweedfs/releases.
 
 Decompress the downloaded file. You will only find one executable file, either "weed" on most systems or "weed.exe" on windows.
 
@@ -92,7 +92,7 @@ docker-compose -f docker/seaweedfs-compose.yml -p seaweedfs up
 
 You can use image "chrislusf/seaweedfs" or build your own with [dockerfile][] in the root of repo.
 
-[dockerfile]: https://github.com/chrislusf/seaweedfs/blob/master/docker/Dockerfile
+[dockerfile]: https://github.com/seaweedfs/seaweedfs/blob/master/docker/Dockerfile
 
 
 ### Using pre-built Docker image
@@ -118,7 +118,7 @@ curl "http://$IP:9333/cluster/status?pretty=y"
 Make a local copy of seaweedfs from github
 
 ```bash
-git clone https://github.com/chrislusf/seaweedfs.git
+git clone https://github.com/seaweedfs/seaweedfs.git
 ```
 
 Minimal Image (~19.6 MB)
