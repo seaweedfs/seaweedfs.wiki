@@ -39,7 +39,7 @@ However, how to make SeaweedFS work with data already on cloud?
 
 # Design
 
-![SeaweedFS Remote Storage](https://raw.githubusercontent.com/chrislusf/seaweedfs/master/note/SeaweedFS_RemoteMount.png)
+![SeaweedFS Remote Storage](https://raw.githubusercontent.com/seaweedfs/seaweedfs/master/note/SeaweedFS_RemoteMount.png)
 
 # Benefits
 

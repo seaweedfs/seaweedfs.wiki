@@ -9,7 +9,7 @@ Of course, you can also backup to local disks on another machine.
 
 # Architecture
 
-![SeaweedFS Architecture](https://raw.githubusercontent.com/chrislusf/seaweedfs/master/note/SeaweedFS_Filer_Backup.png)
+![SeaweedFS Architecture](https://raw.githubusercontent.com/seaweedfs/seaweedfs/master/note/SeaweedFS_Filer_Backup.png)
 
 
 All file meta data changes in Filer are saved in the logs and can be subscribed. See [[Filer Change Data Capture]].
@@ -80,4 +80,3 @@ The backup destination will have the following directory structure.
   /2021-03-02/dir1/file1
   /2021-03-02/dir1/file4
 ```
-

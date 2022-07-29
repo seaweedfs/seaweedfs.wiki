@@ -2,7 +2,7 @@
 
 Here is the white paper for [SeaweedFS Architecture.pdf](SeaweedFS_Architecture.pdf)
 
-![SeaweedFS Architecture](https://raw.githubusercontent.com/chrislusf/seaweedfs/master/note/SeaweedFS_Architecture.png)
+![SeaweedFS Architecture](https://raw.githubusercontent.com/seaweedfs/seaweedfs/master/note/SeaweedFS_Architecture.png)
 
 # Make Cloud Storage Cheaper and Faster!
 
@@ -12,4 +12,4 @@ To reduce API cost and transmission cost, and minimize read-write latency, you c
 * Asynchronously propagate local updates to the cloud storage.
 * Works well with existing cloud ecosystems.
 
-![SeaweedFS Remote Storage](https://raw.githubusercontent.com/chrislusf/seaweedfs/master/note/SeaweedFS_RemoteMount.png)
+![SeaweedFS Remote Storage](https://raw.githubusercontent.com/seaweedfs/seaweedfs/master/note/SeaweedFS_RemoteMount.png)
