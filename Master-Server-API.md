@@ -135,7 +135,7 @@ curl "http://10.0.2.15:9333/cluster/status?pretty=y"
 }
 ```
 
-### Check System Status
+### Check System Health
 
 ```bash
 curl -I "http://10.0.2.15:9333/cluster/healthz"
