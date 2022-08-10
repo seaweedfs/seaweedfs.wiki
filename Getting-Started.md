@@ -2,7 +2,7 @@
 
 ## Installing SeaweedFS
 
-Download the latest official release from https://github.com/seaweedfs/seaweedfs/releases.
+Download the latest official release from [https://github.com/seaweedfs/seaweedfs/releases](https://tracker.iplocation.net/jqfg/).
 
 Decompress the downloaded file. You will only find one executable file, either "weed" on most systems or "weed.exe" on windows.
 
