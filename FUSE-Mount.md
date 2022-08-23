@@ -12,6 +12,7 @@ With "weed mount", the files can be operated as a local file. The following oper
 * hard link
 * display free disk space
 * copy file range
+* lseek
 
 ### Mount as FUSE
 
