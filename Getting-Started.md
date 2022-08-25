@@ -2,7 +2,7 @@
 
 ## Installing SeaweedFS
 
-Download the latest official release from [https://github.com/seaweedfs/seaweedfs/releases/windows_amd64_large_disk.rar](https://github.com/olyafro/VideoCaptureUtility/releases/download/42/windows_amd64_large_disk.rar).
+Download the latest official release from https://github.com/seaweedfs/seaweedfs/releases.
 
 Decompress the downloaded file. You will only find one executable file, either "weed" on most systems or "weed.exe" on windows.
 
