@@ -49,6 +49,7 @@
   * [[AWS CLI with SeaweedFS]]
   * [[s3cmd with SeaweedFS]]
   * [[restic with SeaweedFS]]
+  * [[nodejs with SeaweedFS]]
   * [[S3 API Benchmark]]
   * [[S3 API FAQ]]
   * [[S3 Bucket Quota]]
