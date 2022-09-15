@@ -1,0 +1,2 @@
+A short summary of a benchmark we've recently conducted with SeaweedFS as a possible alternative to GlusterFS.
+[SeaweedFS.Benchmark.pdf](https://github.com/seaweedfs/seaweedfs/files/9574172/SeaweedFS.Benchmark.pdf)
