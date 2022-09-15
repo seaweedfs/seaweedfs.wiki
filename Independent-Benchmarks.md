@@ -22,3 +22,5 @@ SeaweedFS accomplished the task roughly 2.5 times faster than MooseFS but there 
 # A SeaweedFS introduction in Chinese
 https://github.com/bingoohuang/blog/issues/57
 
+# Benchmark SeaweedFS as a GlusterFS replacement
+https://github.com/seaweedfs/seaweedfs/wiki/Benchmark-SeaweedFS-as-a-GlusterFS-replacement
