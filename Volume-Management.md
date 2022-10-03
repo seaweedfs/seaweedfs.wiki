@@ -60,6 +60,9 @@ The balancing plan will try to evenly spread the number of writable and readonly
 	func balanceReadOnlyVolumes(){
 		//similar to balanceWritableVolumes
 	}
-
-
 ```
+## Add volumes
+
+Run `weed shell` and `volume.mount -node <host>:<port> -volumeId <id>` to mount a volume file.
+
+You can also execute locally on volume server `kill -s HUP $(pgrep -f "weed volume")` to mount for all new volume files.
