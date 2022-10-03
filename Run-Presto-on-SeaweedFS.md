@@ -5,10 +5,10 @@ The installation steps are divided into 2 steps:
 * https://cwiki.apache.org/confluence/display/Hive/AdminManual+Metastore+Administration
 
 ### Configure Hive Metastore to support SeaweedFS
-1. Copy the seaweedfs-hadoop2-client-3.13.jar to hive lib directory,for example:
+1. Copy the seaweedfs-hadoop2-client-3.30.jar to hive lib directory,for example:
 ```
-cp seaweedfs-hadoop2-client-3.13.jar /opt/hadoop/share/hadoop/common/lib/
-cp seaweedfs-hadoop2-client-3.13.jar /opt/hive-metastore/lib/
+cp seaweedfs-hadoop2-client-3.30.jar /opt/hadoop/share/hadoop/common/lib/
+cp seaweedfs-hadoop2-client-3.30.jar /opt/hive-metastore/lib/
 ```
 2. Modify core-site.xml  
 modify core-site.xml to support SeaweedFS, 30888 is the filer port
@@ -50,9 +50,9 @@ metastore.thrift.port is the access port exposed by the Hive Metadata service it
 Follow instructions for installation of Presto:
 * https://prestosql.io/docs/current/installation/deployment.html
 ### Configure Presto to support SeaweedFS
-1. Copy the seaweedfs-hadoop2-client-3.13.jar to Presto directory,for example:
+1. Copy the seaweedfs-hadoop2-client-3.30.jar to Presto directory,for example:
 ```
-cp seaweedfs-hadoop2-client-3.13.jar /opt/presto-server-347/plugin/hive-hadoop2/
+cp seaweedfs-hadoop2-client-3.30.jar /opt/presto-server-347/plugin/hive-hadoop2/
 ```
 2. Modify core-site.xml
 
