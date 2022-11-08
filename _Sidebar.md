@@ -25,6 +25,7 @@
   * [[Filer Redis Setup]]
   * [[Super Large Directories]]
   * [[Path-Specific Filer Store]]
+  * [[Choosing a Filer Store]]
 * Advanced Filer Configurations
   * [[Migrate to Filer Store]]
   * [[Add New Filer Store|Customize Filer Store]]
