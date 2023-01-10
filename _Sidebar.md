@@ -99,7 +99,7 @@
 * Misc Use Case Examples
   * [[UrBackup with SeaweedFS]]
   * [[Docker Image Registry with SeaweedFS]]
-  * [[Seaweedfs in Docker Swarm]]
+  * [[SeaweedFS in Docker Swarm]]
   * [[Words from SeaweedFS Users]]
   * [[Independent Benchmarks]]
   
