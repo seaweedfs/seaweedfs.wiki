@@ -131,7 +131,6 @@ services:
       - "volume.fix.replication;"
       - "unlock"
     deploy:
-      replicas: 0
       restart_policy:
         condition: none
       labels: 
