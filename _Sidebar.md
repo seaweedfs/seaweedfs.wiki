@@ -102,4 +102,4 @@
   * [[SeaweedFS in Docker Swarm]]
   * [[Words from SeaweedFS Users]]
   * [[Independent Benchmarks]]
-  
+  * [[Hardware]] 
