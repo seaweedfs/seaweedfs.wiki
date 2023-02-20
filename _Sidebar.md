@@ -14,6 +14,7 @@
   * [[Store file with a Time To Live]]
   * [[Failover Master Server]]
   * [[Erasure coding for warm storage]]
+  * [[Server Startup Setup]]
 * Filer
   * [[Filer Setup]]
   * [[Directories and Files]]
