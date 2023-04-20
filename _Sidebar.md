@@ -22,6 +22,7 @@
   * [[Data Structure for Large Files]]
   * [[Filer Data Encryption]]
   * [[Filer Commands and Operations]]
+  * [[Customize Filer Store]]
 * [[Filer Stores]]
   * [[Filer Cassandra Setup]]
   * [[Filer Redis Setup]]
