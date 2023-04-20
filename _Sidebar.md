@@ -15,6 +15,7 @@
   * [[Failover Master Server]]
   * [[Erasure coding for warm storage]]
   * [[Server Startup Setup]]
+  * [[Environment Variables]]
 * Filer
   * [[Filer Setup]]
   * [[Directories and Files]]
