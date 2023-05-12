@@ -114,8 +114,8 @@ WantedBy=multi-user.target
 3. Start it and enabled it
 
 ```
-systemctl start seaweedmaster.service
-systemctl enable seaweedmaster.service
+systemctl start seaweedfiler.service
+systemctl enable seaweedfiler.service
 ```
 
 
