@@ -72,10 +72,11 @@
   * [[Hadoop Benchmark]]
   * [[HDFS via S3 connector]]
 * Replication and Backup
-  * [[Async Replication to another Filer]]
+  * [[Async Replication to another Filer]] [Deprecated]
   * [[Async Backup]]
   * [[Async Filer Metadata Backup]]
-  * [[Async Replication to Cloud]]
+  * [[Async Replication to Cloud]] [Deprecated]
+
 * Messaging
   * [[Filer Metadata Events]]
 * Use Cases
