@@ -158,3 +158,5 @@ Note that according to [Docker's documentation](https://docs.docker.com/storage/
 
 Now our SeaweedFS server will be persistent and accessible by localhost:9333, :8080 and :18080 on host machine.
 Dont forget to specify "-publicIp" for correct connectivity.
+
+[Using SeaweedFS in kubernetes(k8s)](https://github.com/seaweedfs/seaweedfs/wiki/Deployment-to-Kubernetes-and-Minikube)
