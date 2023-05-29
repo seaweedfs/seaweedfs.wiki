@@ -1,6 +1,7 @@
 * Introduction
   * [[Components]]
   * [[Getting Started]]
+  * [[Production Setup]]
   * [[Benchmarks]]
   * [[FAQ]]
 * API
@@ -93,7 +94,6 @@
   * [[Volume Management]]
   * [[Tiered Storage]]
   * [[Cloud Tier]]
-  * [[Production Setup]]
   * [[Cloud Monitoring]]
   * [[Load Command Line Options from a file]]
 * Security
