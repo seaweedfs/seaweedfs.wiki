@@ -79,6 +79,7 @@ spec:
         args: ["-log_dir", "/var/containerdata/logs", "master", "-port", "9333", "-mdir", "/var/containerdata/haystack/master", "-ip", "haystackservice"]
         ports:
         - containerPort: 9333
+        - containerPort: 19333
         volumeMounts:
         - mountPath: /var/containerdata
           name: vlm
