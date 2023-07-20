@@ -50,7 +50,8 @@ In `weed shell`:
   "s3SecretKey": "***",
   "s3Region": "us-east-2"
 }
-
+# For aliyun OSS
+> remote.configure -name=s5 -type=aliyun -aliyun.access_key=xxx -aliyun.secret_key=yyy -aliyun.endpoint=http://oss-cn-wulanchabu-internal.aliyuncs.com -aliyun.region=oss-cn-wulanchabu  -s3.storage_class=STANDARD -s3.support_tagging=false
 ```
 
 # Mount Remote Storage
