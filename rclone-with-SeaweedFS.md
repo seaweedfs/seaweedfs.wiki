@@ -6,7 +6,7 @@ On mac: `brew install rclone`
 ### Configuration
 See https://rclone.org/s3/
 
-Set config cat ~/.config/rclone/rclone.conf:
+Set config ~/.config/rclone/rclone.conf:
 ```
 [swfs]
 type = s3
