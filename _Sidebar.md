@@ -53,6 +53,7 @@
   * [[Amazon S3 API]]
   * [[AWS CLI with SeaweedFS]]
   * [[s3cmd with SeaweedFS]]
+  * [[rclone with SeaweedFS]]
   * [[restic with SeaweedFS]]
   * [[nodejs with Seaweed S3]]
   * [[S3 API Benchmark]]
