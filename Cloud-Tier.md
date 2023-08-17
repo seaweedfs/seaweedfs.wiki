@@ -50,9 +50,14 @@ Compared to direct S3 storage, this is both faster and cheaper!
 1. Use `volume.tier.download` in `weed shell` to move volumes to the local cluster.
 
 ## Configuring Storage Backend
-(Currently only s3 is developed. More is coming soon.)
 
-Multiple s3 buckets are supported. Usually you just need to configure one backend.
+The following storage backends are currently supported:
+- S3
+- Rclone
+
+### S3
+
+Multiple S3 buckets are supported. Usually you just need to configure one backend.
 
 ```
 # The storage backends are configured on the master, inside master.toml
@@ -74,6 +79,37 @@ Multiple s3 buckets are supported. Usually you just need to configure one backen
 	storage_class = "STANDARD_IA"
 
 ```
+
+### Rclone
+
+Here's an example of a configuration for an Rclone storage backend:
+
+```
+[storage.backend]
+	[storage.backend.rclone.default]
+	enabled = true
+	remote_name = "my-onedrive"
+	key_template = "SeaweedFS/{{ slice . 0 2 }}/{{ slice . 2 4 }}/{{ slice . 4 }}"  # optional
+```
+
+Where `my-remote` must correspond to what's configured in `~/.config/rclone/rclone.conf`:
+```
+[my-onedrive]
+type = onedrive
+...
+```
+
+The optional `key_template` property makes it possible to choose how the individual volume files are eventually named in the storage backend.  
+The template has to follow the [text/template](https://pkg.go.dev/text/template) syntax, where `.` is a UUID string representing the volume ID.  
+In this example, files would be named as such in OneDrive:
+```
+SeaweedFS/
+  5f/
+    e5/
+      03d8-0aba-4e42-b1c8-6116bf862f71
+```
+
+### Configuration
 
 After changing the master config, you need to **restart the volume servers** so that they pull the updated configuration
 from the master. If you forget to do this, you'll get an error message about no storage backends being configured.
