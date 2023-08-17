@@ -10,12 +10,12 @@ $ mvn install
 # build for hadoop2
 $cd $GOPATH/src/github.com/seaweedfs/seaweedfs/other/java/hdfs2
 $ mvn package
-$ ls -al target/seaweedfs-hadoop2-client-3.33.jar
+$ ls -al target/seaweedfs-hadoop2-client-3.55.jar
 
 # build for hadoop3
 $cd $GOPATH/src/github.com/seaweedfs/seaweedfs/other/java/hdfs3
 $ mvn package
-$ ls -al target/seaweedfs-hadoop3-client-3.33.jar
+$ ls -al target/seaweedfs-hadoop3-client-3.55.jar
 
 ```
 Maven
@@ -23,7 +23,7 @@ Maven
 <dependency>
   <groupId>com.github.chrislusf</groupId>
   <artifactId>seaweedfs-hadoop3-client</artifactId>
-  <version>3.33</version>
+  <version>3.55</version>
 </dependency>
 
 or 
@@ -31,23 +31,23 @@ or
 <dependency>
   <groupId>com.github.chrislusf</groupId>
   <artifactId>seaweedfs-hadoop2-client</artifactId>
-  <version>3.33</version>
+  <version>3.55</version>
 </dependency>
 
 ```
 
 Or you can download the latest version from MavenCentral
 * https://mvnrepository.com/artifact/com.github.chrislusf/seaweedfs-hadoop2-client
-  * [seaweedfs-hadoop2-client-3.33.jar](https://oss.sonatype.org/service/local/repositories/releases/content/com/github/chrislusf/seaweedfs-hadoop2-client/3.33/seaweedfs-hadoop2-client-3.33.jar)
+  * [seaweedfs-hadoop2-client-3.55.jar](https://oss.sonatype.org/service/local/repositories/releases/content/com/github/chrislusf/seaweedfs-hadoop2-client/3.55/seaweedfs-hadoop2-client-3.55.jar)
 * https://mvnrepository.com/artifact/com.github.chrislusf/seaweedfs-hadoop3-client
-  * [seaweedfs-hadoop3-client-3.33.jar](https://oss.sonatype.org/service/local/repositories/releases/content/com/github/chrislusf/seaweedfs-hadoop3-client/3.33/seaweedfs-hadoop3-client-3.33.jar)
+  * [seaweedfs-hadoop3-client-3.55.jar](https://oss.sonatype.org/service/local/repositories/releases/content/com/github/chrislusf/seaweedfs-hadoop3-client/3.55/seaweedfs-hadoop3-client-3.55.jar)
 
 # Test SeaweedFS on Hadoop
 
 Suppose you are getting a new Hadoop installation. Here are the minimum steps to get SeaweedFS to run.
 
-You would need to start a weed filer first, build the seaweedfs-hadoop2-client-3.33.jar 
-or seaweedfs-hadoop3-client-3.33.jar, and do the following:
+You would need to start a weed filer first, build the seaweedfs-hadoop2-client-3.55.jar 
+or seaweedfs-hadoop3-client-3.55.jar, and do the following:
 
 ```
 # optionally adjust hadoop memory allocation
@@ -60,12 +60,12 @@ $ echo "<configuration></configuration>" > etc/hadoop/mapred-site.xml
 # on hadoop2
 $ bin/hdfs dfs -Dfs.defaultFS=seaweedfs://localhost:8888 \
                -Dfs.seaweedfs.impl=seaweed.hdfs.SeaweedFileSystem \
-               -libjars ./seaweedfs-hadoop2-client-3.33.jar \
+               -libjars ./seaweedfs-hadoop2-client-3.55.jar \
                -ls /
 # or on hadoop3
 $ bin/hdfs dfs -Dfs.defaultFS=seaweedfs://localhost:8888 \
                -Dfs.seaweedfs.impl=seaweed.hdfs.SeaweedFileSystem \
-               -libjars ./seaweedfs-hadoop3-client-3.33.jar \
+               -libjars ./seaweedfs-hadoop3-client-3.55.jar \
                -ls /
 
 ```
@@ -112,9 +112,9 @@ $ bin/hadoop classpath
 # Copy SeaweedFS HDFS client jar to one of the folders
 $ cd ${HADOOP_HOME}
 # for hadoop2
-$ cp ./seaweedfs-hadoop2-client-3.33.jar share/hadoop/common/lib/
+$ cp ./seaweedfs-hadoop2-client-3.55.jar share/hadoop/common/lib/
 # or for hadoop3
-$ cp ./seaweedfs-hadoop3-client-3.33.jar share/hadoop/common/lib/
+$ cp ./seaweedfs-hadoop3-client-3.55.jar share/hadoop/common/lib/
 ```
 
 Now you can do this:
