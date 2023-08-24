@@ -97,6 +97,7 @@
   * [[Cloud Tier]]
   * [[Cloud Monitoring]]
   * [[Load Command Line Options from a file]]
+  * [[SRV Service Discovery]]
 * Security
   * [[Security Overview]]
   * [[Security Configuration]]
