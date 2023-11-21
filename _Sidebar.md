@@ -78,6 +78,7 @@
   * [[Async Backup]]
   * [[Async Filer Metadata Backup]]
   * [[Async Replication to Cloud]] [Deprecated]
+  * [[Backup and Recovery with K8up]]
 
 * Messaging
   * [[Filer Metadata Events]]
