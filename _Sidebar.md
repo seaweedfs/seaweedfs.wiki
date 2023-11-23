@@ -4,6 +4,7 @@
 * [[Production Setup]]
 * [[Benchmarks]]
 * [[FAQ]]
+* [[Applications]]
 
 ### API
 * [[Master Server API]]
