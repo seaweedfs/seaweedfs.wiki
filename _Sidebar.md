@@ -27,6 +27,7 @@
 * [[Data Structure for Large Files]]
 * [[Filer Data Encryption]]
 * [[Filer Commands and Operations]]
+* [[Filer JWT Use]]
 
 ### [[Filer Stores]]
 * [[Filer Cassandra Setup]]
