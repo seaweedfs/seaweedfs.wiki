@@ -77,6 +77,7 @@ Not included:
 | Multi byte ranges reads                | Yes       | No        |
 | DeleteObject deletes a folder          | Yes       | No        |
 | same path for both a file and a folder | No        | Yes       |
+| allows more than "/" as a delimiter    | No        | Yes       |
 
 ## Empty folders
 
