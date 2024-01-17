@@ -4,7 +4,7 @@
 
 AvaloniaSyncer is a cross-platform **file explorer** with folder synchronization and a simple and useful GUI. Supports SeaweedFS via **Filer**.
 
-![image](https://github.com/seaweedfs/seaweedfs/assets/3109851/aaf617c0-fa01-43b8-9d47-a65faa3b168e)
+![image](https://github.com/seaweedfs/seaweedfs/assets/3109851/f9de1530-d34a-4d93-adeb-9c9fa861330a)
 
 ## [Cloud CCTV Storage Platform](https://github.com/evercam/evercam-media)
 
