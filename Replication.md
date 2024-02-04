@@ -134,7 +134,7 @@ When a write is made to the filer, there is an additional step before step 1. an
 
 ## Fix replication
 
-If one replica is missing, there are no automatic repair right away. This is to prevent over replication due to transient volume sever failures or disconnections. In stead, the volume will just become read-only. For any new writes, just assign a different file id to a different volume.
+If one replica is missing, there are no automatic repair right away. This is to prevent over replication due to transient volume sever failures or disconnections. Instead, the volume will just become read-only. For any new writes, just assign a different file id to a different volume.
 
 To repair the missing replicas, you can use `volume.fix.replication` in `weed shell`.
 
