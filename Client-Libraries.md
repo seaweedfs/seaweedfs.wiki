@@ -25,6 +25,7 @@ Name | Author | Language
 [Python-weed](https://github.com/darkdarkfruit/python-weed) | Darkdarkfruit | Python
 [Django-weed](https://github.com/ProstoKSI/django-weed) | ProstoKSI | Python
 [Pyweed](https://github.com/utek/pyweed) | Utek | Python
+[Aioseaweedfs](https://code.pobblelabs.org/fossil/aioseaweed) | davestgermain | Python
 [Scala SeaweedFS client](https://github.com/chiradip/WeedFsScalaClient) | Chiradip | Scala
 [Seaweedrb](https://github.com/jguest/seaweedrb) | John Guest | Ruby
 [SeaweedFs.NET](https://github.com/piechpatrick/SeaweedFs.Client) | piechpatrick |  C#
