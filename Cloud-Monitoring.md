@@ -2,4 +2,4 @@ Seaweed Cloud Monitoring was a service provided by seaweedfs.com to attempt to h
 * Iterate faster without upgrading the whole cluster.
 * Help SeaweedFS admin to manage the clusters via internet.
 
-This service has now been deprecated and is no longer usable
+**This service has now been deprecated and is no longer usable**
