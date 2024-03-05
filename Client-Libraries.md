@@ -14,6 +14,7 @@ Name | Author | Language
 [@trubavuong/seaweedfs](https://www.npmjs.com/package/@trubavuong/seaweedfs) | Vuong Tru |  Javascript
 [@trubavuong/fastify-seaweedfs](https://www.npmjs.com/package/@trubavuong/fastify-seaweedfs) | Vuong Tru |  Javascript
 [seaweedfs client plug-in for egg.js](https://github.com/aliwalker/egg-seaweed-client) | aliwalker | Javascript
+[seaweedTS - Typescript library for seaweedfs](https://www.npmjs.com/package/seaweedts) | Nathan Nesbitt | Typescript
 [Weedo](https://github.com/ginuerzh/weedo) | Ginuerzh |  Go
 [goseaweed](https://github.com/tnextday/goseaweed) | tnextday |  Go
 [goseaweedfs](https://github.com/linxGnu/goseaweedfs) | linxGnu |  Go
