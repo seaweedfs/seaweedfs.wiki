@@ -1,1 +1,1 @@
-![Untitled-2023-09-24-1403](https://github.com/seaweedfs/seaweedfs/assets/36403983/41512a67-305c-4019-97ef-17a8ea836aca)
+![struc](https://github.com/seaweedfs/seaweedfs/assets/36403983/3f29f4ed-a085-4e5e-81fe-1581d1a8b3c7)
