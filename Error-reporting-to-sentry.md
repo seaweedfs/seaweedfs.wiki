@@ -1,4 +1,6 @@
-Since [https://github.com/seaweedfs/seaweedfs/commit/953f5713490343f3cb4d36eb17bae9e8716068b4](probably 3.65) release will be possible to send errors to sentry.
+# Overview
+
+Since [probably 3.65](https://github.com/seaweedfs/seaweedfs/commit/953f5713490343f3cb4d36eb17bae9e8716068b4) release will be possible to send errors to sentry.
 
 To enable reporting some environment variables must be set
 * SENTRY_DSN (from project settings)
