@@ -32,6 +32,7 @@
 ### [[Filer Stores]]
 * [[Filer Cassandra Setup]]
 * [[Filer Redis Setup]]
+* [[Filer YugabyteDB Setup]]
 * [[Super Large Directories]]
 * [[Path-Specific Filer Store]]
 * [[Choosing a Filer Store]]
