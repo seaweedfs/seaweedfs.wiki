@@ -48,6 +48,7 @@
 
 ### [[FUSE Mount]]
 * [[FIO benchmark]]
+* [[fstab]]
 
 ### [[WebDAV]]
 
