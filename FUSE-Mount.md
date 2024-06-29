@@ -311,3 +311,9 @@ Size: total number of volumes * volume size limit
 Used: (Logical Total Size of files - Logical Deleted File Size) * replication = physical disk size taken
 Available = Size - Used
 ```
+### Can't mount as non-root user  ###
+```
+Workaround is to use Linux capabilities on weed executable.
+setcap cap_net_raw,cap_net_admin,cap_dac_override+eip /usr/local/bin/weed
+After that you need to use "weed mount" with option allowOthers=false  
+```
