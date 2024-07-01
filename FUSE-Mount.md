@@ -312,6 +312,7 @@ Used: (Logical Total Size of files - Logical Deleted File Size) * replication = 
 Available = Size - Used
 ```
 ### Can't mount as non-root user  ###
+From https://github.com/seaweedfs/seaweedfs/issues/877
 ```
 Workaround is to use Linux capabilities on weed executable.
 setcap cap_net_raw,cap_net_admin,cap_dac_override+eip /usr/local/bin/weed
