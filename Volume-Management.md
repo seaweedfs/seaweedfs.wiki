@@ -65,4 +65,4 @@ The balancing plan will try to evenly spread the number of writable and readonly
 
 Run `weed shell` and `volume.mount -node <host>:<port> -volumeId <id>` to mount a volume file.
 
-You can also execute locally on volume server `pkill -HUP -f "weed volume"` to mount all new volume files.
+To mount all new volume files you can send a hang-up signal to the volume server causing a reload with a command such as `pkill -HUP -f "weed volume"`.
