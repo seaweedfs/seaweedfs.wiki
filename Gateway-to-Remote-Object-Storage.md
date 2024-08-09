@@ -43,7 +43,7 @@ It is OK to pause it, and resume.
 It is also OK to change the `-createBucketAt=xxx` value to a different one, since it only affects new bucket creation.
 
 ```
-$ weed filer.remote.sync -createBucketAt=cloud1
+$ weed filer.remote.gateway -createBucketAt=cloud1
 synchronize /buckets, default new bucket creation in cloud1 ...
 ```
 
