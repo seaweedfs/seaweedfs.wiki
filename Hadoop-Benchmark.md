@@ -26,7 +26,7 @@ Then get the seaweedfs hadoop client jar.
 
 ```
 cd share/hadoop/common/lib/
-wget https://oss.sonatype.org/service/local/repositories/releases/content/com/github/chrislusf/seaweedfs-hadoop2-client/3.59/seaweedfs-hadoop2-client-3.59.jar
+wget https://repo1.maven.org/maven2/com/seaweedfs/seaweedfs-hadoop2-client/3.71/seaweedfs-hadoop2-client-3.71.jar
 ```
 
 # TestDFSIO Benchmark
