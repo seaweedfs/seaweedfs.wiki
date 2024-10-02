@@ -73,6 +73,7 @@
 * [[S3 Bucket Quota]]
 * [[S3 API Audit log]]
 * [[S3 Nginx Proxy]]
+* [[Docker Compose for S3]]
 
 ### AWS IAM
 * [[Amazon IAM API]]
