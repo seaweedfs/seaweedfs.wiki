@@ -35,6 +35,25 @@ use_https = No
 signature_v2 = False
 ```
 
+### Reverse proxy sub-path configuration
+
+This is undefined behavior as AWS S3 servers always have sub-domains instead of sub-paths. \
+Use this only if you can't create (sub-)domain and use other port!
+
+For s3cmd, `X-Forwarded-Host` is required to be `your.server/s3` but not for other utils
+so it's better to use `signature_v2 = True` in s3cfg
+
+Example for Caddy web server
+```
+redir /s3 /s3/
+handle_path /s3/* {
+	reverse_proxy localhost:8333 {
+		header_up X-Forwarded-Host your.server/s3
+		header_up X-Forwarded-Prefix /s3
+	}
+}
+```
+
 ### Execute commands
 ```
 $ s3cmd mb s3://newbucket
