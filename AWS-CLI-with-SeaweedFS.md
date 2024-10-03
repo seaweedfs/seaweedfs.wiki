@@ -19,6 +19,23 @@ $ aws configure set default.s3.signature_version s3v4
 
 ```
 
+### Reverse proxy sub-path configuration
+
+This is undefined behavior as AWS S3 servers always have sub-domains instead of sub-paths. \
+Use this only if you can't create (sub-)domain and use other port!
+
+AWS CLI appends sub-path before actual path so need to add `X-Forwarded-Prefix` header (set to `/s3` for example)
+
+Example for Caddy web server
+```
+redir /s3 /s3/
+handle_path /s3/* {
+	reverse_proxy localhost:8333 {
+		header_up X-Forwarded-Prefix /s3
+	}
+}
+```
+
 ### Execute commands
 ```
 # list buckets
