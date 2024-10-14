@@ -60,7 +60,7 @@ PR ref: https://github.com/seaweedfs/seaweedfs/pull/5034
 5. Install k8up
 
     ```bash
-    repo add k8up-io https://k8up-io.github.io/k8up
+    helm repo add k8up-io https://k8up-io.github.io/k8up
     helm repo update
     
     kubectl apply -f https://github.com/k8up-io/k8up/releases/download/k8up-4.4.3/k8up-crd.yaml
