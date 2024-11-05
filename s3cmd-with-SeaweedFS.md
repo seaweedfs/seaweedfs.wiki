@@ -30,7 +30,7 @@ Make sure the `.s3cfg` file has these values
 # Setup endpoint
 host_base = localhost:8333
 host_bucket = localhost:8333
-use_https = No
+use_https = False
 # Enable S3 v4 signature APIs
 signature_v2 = False
 ```
