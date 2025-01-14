@@ -82,6 +82,9 @@ Multiple S3 buckets are supported. Usually you just need to configure one backen
 
 ### Rclone
 
+> NOTE: Since version 3.60 the rclone backend is removed
+> in standard builds to reduce size for common use cases. Use the `_full` weed binary.
+
 Here's an example of a configuration for an Rclone storage backend:
 
 ```
