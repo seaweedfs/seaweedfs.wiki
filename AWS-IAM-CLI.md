@@ -42,7 +42,6 @@ echo '
         "s3:List*"
       ],
       "Resource": [
-        "arn:aws:s3:::EXAMPLE-BUCKET",
         "arn:aws:s3:::EXAMPLE-BUCKET/*"
       ]
     }
