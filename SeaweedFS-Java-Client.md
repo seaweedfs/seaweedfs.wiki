@@ -13,7 +13,7 @@ $ mvn install
 
 Gradle
 ```gradle
-implementation 'com.github.chrislusf:seaweedfs-client:3.80'
+implementation 'com.seaweedfs:seaweedfs-client:3.80'
 ```
 
 Maven
