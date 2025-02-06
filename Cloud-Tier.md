@@ -76,6 +76,7 @@ Multiple S3 buckets are supported. Usually you just need to configure one backen
 	aws_secret_access_key = ""     # if empty, loads from the shared credentials file (~/.aws/credentials).
 	region = "us-west-2"
 	bucket = "one_bucket_two"          # an existing bucket
+        force_path_style = "false"     # The default value is true. If you are using Alibaba Cloud OSS (path style is no longer supported), please set it to false.
 	storage_class = "STANDARD_IA"
 
 ```
