@@ -5,7 +5,7 @@ For virtual-hosted style URL buckets, you'll need to add a [wildcard DNS record]
 
 Make sure the config sets the `X-Forwarded-Host` and optionally the `X-Forwarded-Port` if you are using a non-standard port. Otherwise, the AWS Signature v4 will not be correctly computed by the server, as it uses the Host header to compute the signature on the client side.
 
-Additionally, make sure that `proxy-request-buffering` is `off` (default is `on`), as the proxy will buffer the request, and send the request to the backend as a whole instead of chunked, and again the signature computed by the client side will be different as it would have taken into account the `Transfer-Encoding: chunked` header that is dropped by the proxy when it buffers.
+Additionally, make sure that `proxy_request_buffering` is `off` (default is `on`), as the proxy will buffer the request, and send the request to the backend as a whole instead of chunked, and again the signature computed by the client side will be different as it would have taken into account the `Transfer-Encoding: chunked` header that is dropped by the proxy when it buffers.
 
 ### Example Nginx config
 
@@ -31,11 +31,15 @@ server {
 	proxy_set_header Host $host;
 	proxy_set_header X-Real-IP $remote_addr;
 	proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Forwarded-Host $host;
+    proxy_set_header X-Forwarded-Port $server_port;
+
 	proxy_set_header X-Forwarded-Proto $scheme;
 
 	proxy_connect_timeout 300;
 	proxy_http_version 1.1;
 	proxy_set_header Connection "";
+    proxy_request_buffering off;
 	chunked_transfer_encoding off;
 
 	# If bucket subdomain is not empty,
