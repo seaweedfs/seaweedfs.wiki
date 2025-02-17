@@ -32,7 +32,7 @@ See https://github.com/seaweedfs/seaweedfs/wiki/Path-Specific-Configuration
 
 
 # Supported APIs
-Currently, the following APIs are supported.
+Currently, the following APIs are supported. Some addiotional endpoints might be supported but are not in this list.
 
 ```
 // Object operations
@@ -56,6 +56,9 @@ Currently, the following APIs are supported.
 * DeleteBucket
 * HeadBucket
 * ListBuckets
+* PutBucketLifecycleConfiguration (partially, only for TTL)
+* GetBucketLifecycleConfiguration (partially, only for TTL)
+* DeleteBucketLifecycleConfiguration (partially, only for TTL)
 
 // Multipart upload operations
 * NewMultipartUpload
