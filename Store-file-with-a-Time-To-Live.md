@@ -72,3 +72,7 @@ For deploying to production, the TTL volume maximum size should be taken into co
 It's recommended not to mix the TTL volumes and non TTL volumes in the same cluster. This is because the volume maximum size, default to 30GB, is configured on the volume master at the cluster level.
 
 We could implement the configuration for max volume size for each TTL. However, it could get fairly verbose. Maybe later if it is strongly desired.
+
+
+## Via S3 API
+This can also be set via the S3 api using LifecycleConfiguration. See the section about that [here](https://github.com/seaweedfs/seaweedfs/wiki/S3-API-FAQ#setting-ttl).
