@@ -16,6 +16,13 @@ s3.configure -apply -user admin -access_key some_access_key1 -secret_key some_se
 
 ## Create S3 credentials 
 
+Make sure you are using the admin:
+
+```bash
+export AWS_ACCESS_KEY_ID=some_access_key1
+export AWS_SECRET_ACCESS_KEY=some_secret_key1
+```
+
 Create user and access key
 ```
 aws --endpoint http://127.0.0.1:8111 iam create-access-key --user-name Bob
