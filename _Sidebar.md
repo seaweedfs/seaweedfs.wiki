@@ -97,8 +97,11 @@
 * [[Async Replication to Cloud]] [Deprecated]
 * [[Kubernetes Backups and Recovery with K8up]]
 
-### Messaging
+### Metadata Change Events
 * [[Filer Metadata Events]]
+
+### Messaging
+* [[Seaweed Message Queue]]
 
 ### Use Cases
 * [[Use Cases]]
