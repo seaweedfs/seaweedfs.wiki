@@ -5,6 +5,7 @@ Seaweed Message Queue has
 * Streamed publishing with async acknowledgements
 * Messages are stored in Parquet files, for both streaming and batch reading.
 * Unlimited storage.
+* Scalable stateless message brokers.
 
 # Architecture
 
