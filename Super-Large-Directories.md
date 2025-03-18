@@ -61,7 +61,7 @@ The consequences are:
 In `filer.toml` for Cassandra/Redis, there is an option `superLargeDirectories`. For example, if you will have a lot of user data under `/home/users`
 
 ```
-[cassandra]
+[cassandra2]
 ...
 superLargeDirectories = [
   "/home/users",
