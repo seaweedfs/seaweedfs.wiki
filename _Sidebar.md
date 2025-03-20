@@ -48,7 +48,7 @@
 
 ### [[FUSE Mount]]
 * [[FIO benchmark]]
-* [[fstab (poor systemd support)]]
+* [[fstab]]
 
 ### [[WebDAV]]
 
