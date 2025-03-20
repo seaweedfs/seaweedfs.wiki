@@ -1,5 +1,5 @@
 To mount SeaweedFS using `/etc/fstab` (such as on boot):
-
+ 
 * Follow the directions in https://github.com/seaweedfs/seaweedfs/wiki/FUSE-Mount for setting up a SeaweedFS mount subtype for FUSE (hint: `cp weed /sbin/weed`)
 * Install SeaweedFS as usual, making sure any specific settings (such as `security.toml`) are in the correct location to be read
 * Add the fstab entry as described below
