@@ -28,6 +28,7 @@ The Filer Store persists all file metadata and directory information.
 | ElasticSearch| O(logN)| unlimited | Distributed, Fast     || Yes| | Scalable, Searchable. Need to manually build. |
 | HBase        | O(logN)| unlimited | Distributed, Fast     | | Native| | Scalable |
 | TiKV         | O(logN)| unlimited | Distributed, Fast     |Atomic|Yes| Yes| Scalable. High Availability. Need to manually build. |
+| Tarantool    | O(logN)| unlimited | Local or Distributed, Fast ||Yes|| Scalable. High Availability. Need to manually build. |
 
 #### Switching between different Stores
 It is easy to switch between different filer stores.  
