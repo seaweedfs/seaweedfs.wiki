@@ -20,6 +20,11 @@ const s3client = new S3Client({
   region: `us-east-1`, 
   // force path style for compatibility reasons
   forcePathStyle: true,
+  // dual stack endpoint is not supported by seaweed
+  useDualstackEndpoint: false,
+  // checksum validation should be disabled, overwise `x-amz-checksum` will be injected directly into files
+  responseChecksumValidation: `WHEN_REQUIRED`,
+  requestChecksumCalculation: 'WHEN_REQUIRED',
   // credentials is mandatory and s3 authorization should be enabled with `s3.configure`
   credentials: {
     accessKeyId: `same as -accesskey`,
