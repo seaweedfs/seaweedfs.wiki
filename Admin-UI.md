@@ -1,4 +1,4 @@
-# This is still work in progress. Some features work, some not.
+# This is still work in progress. Some features work, some not. Everything is subject to change.
 
 # Weed Admin
 
