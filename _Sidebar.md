@@ -37,6 +37,10 @@
 * [[Choosing a Filer Store]]
 * [[Customize Filer Store]]
 
+### Management
+* [[Admin UI]]
+* [[Worker]]
+
 ### Advanced Filer Configurations
 * [[Migrate to Filer Store]]
 * [[Add New Filer Store|Customize Filer Store]]
