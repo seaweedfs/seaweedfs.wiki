@@ -1,3 +1,5 @@
+# This is still work in progress. Some features work, some not.
+
 # Weed Admin
 
 The `weed admin` command starts a modern web-based administration interface for SeaweedFS cluster management.
