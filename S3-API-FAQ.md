@@ -88,4 +88,66 @@ aws --endpoint-url http://127.0.0.1:8333 s3api put-bucket-lifecycle-configuratio
 
 Note that you don't need to add the part `/buckets/$BUCKET_NAME` in the configurations "Filter.Prefix" (contrary to using `fs.configure`, this is taken care of for you in the S3 API.
 
+## Does SeaweedFS support S3 object versioning?
+
+Yes, SeaweedFS supports S3 object versioning. You can enable versioning on a bucket using the `PutBucketVersioning` API. When enabled, SeaweedFS will store multiple versions of an object in the same bucket, providing data protection against accidental deletion or modification.
+
+Key features supported:
+- Enable/suspend versioning on buckets
+- List all versions of objects
+- Get, copy, and delete specific versions
+- Delete markers for soft deletion
+
+For detailed documentation and examples, see [[Amazon S3 API#s3-object-versioning]].
+
+## How does versioning affect storage usage?
+
+When versioning is enabled, each uploaded object creates a new version instead of overwriting the existing one. This means:
+- Storage usage will increase as you accumulate versions
+- All versions are preserved until explicitly deleted
+- Delete operations create delete markers (soft delete) rather than immediately removing data
+
+To manage storage growth, you should:
+- Monitor storage usage regularly
+- Implement lifecycle policies to automatically clean up old versions
+- Use version-specific deletions for permanent removal when needed
+
+## Does SeaweedFS support S3 Object Lock?
+
+Yes! SeaweedFS provides comprehensive support for S3 Object Lock features, including:
+
+### Object Lock Features
+- **Governance Mode**: Objects can be deleted/modified by users with `s3:BypassGovernanceRetention` permission
+- **Compliance Mode**: Objects cannot be deleted/modified by any user until retention expires
+- **Legal Hold**: Objects cannot be deleted/modified until legal hold is explicitly removed
+
+### Supported APIs
+- `GetObjectLockConfiguration` / `PutObjectLockConfiguration` (bucket-level)
+- `GetObjectRetention` / `PutObjectRetention` (object-level)
+- `GetObjectLegalHold` / `PutObjectLegalHold` (object-level)
+- Governance bypass via `x-amz-bypass-governance-retention` header
+
+### Requirements
+- Object Lock must be enabled when creating the bucket (cannot be added later)
+- Versioning is automatically enabled and required for Object Lock
+- Compatible with standard AWS S3 tools and SDKs
+
+For complete documentation, examples, and best practices, see [[S3 Object Lock and Retention]].
+
+## What's the difference between Governance and Compliance modes?
+
+**Governance Mode**:
+- Designed for internal governance and compliance requirements
+- Can be bypassed by users with proper permissions (`s3:BypassGovernanceRetention`)
+- Admin users can always bypass governance retention
+- Suitable for testing and development environments
+
+**Compliance Mode**:
+- Designed for regulatory compliance (SEC, FINRA, etc.)
+- Cannot be bypassed by any user, including root/admin
+- Provides the highest level of data protection
+- Suitable for production environments with strict compliance requirements
+
+Both modes prevent accidental deletion and provide audit trails for compliance purposes.
+
 
