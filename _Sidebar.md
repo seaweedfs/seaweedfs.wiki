@@ -66,6 +66,7 @@
 * [[Gateway to Remote Object Storage]]
 
 ### AWS S3 API
+* [[S3 Credentials]]
 * [[Amazon S3 API]]
 * [[S3 Object Lock and Retention]]
 * [[AWS CLI with SeaweedFS]]
