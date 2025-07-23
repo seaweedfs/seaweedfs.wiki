@@ -158,6 +158,159 @@ Each identity can have multiple access key/secret key pairs:
 ### Account Management
 Identities can be associated with accounts for better organization and cross-account access control.
 
+## Bucket-Specific Permissions
+
+SeaweedFS supports restricting user access to specific buckets using bucket-scoped actions. This allows you to create users who have full access to one bucket but no access to other buckets.
+
+### Single Bucket Full Access
+
+To create a user with full access to only one specific bucket, use bucket-scoped actions:
+
+```json
+{
+  "identities": [
+    {
+      "name": "bucket1_user",
+      "credentials": [
+        {
+          "accessKey": "bucket1_access_key",
+          "secretKey": "bucket1_secret_key"
+        }
+      ],
+      "actions": [
+        "Read:mybucket",
+        "Write:mybucket",
+        "List:mybucket",
+        "Tagging:mybucket",
+        "Admin:mybucket"
+      ]
+    }
+  ]
+}
+```
+
+This user can:
+- ✅ Read, write, list, and tag objects in `mybucket`
+- ✅ Create and delete objects in `mybucket`
+- ✅ Manage bucket settings for `mybucket`
+- ❌ Access any other buckets
+- ❌ Create new buckets (requires global Admin action)
+
+### Bucket-Specific Actions
+
+Actions can be scoped to specific buckets using the format `Action:BucketName`:
+
+| Action Format | Description | Example |
+|--------------|-------------|---------|
+| `Read:bucket1` | Read access to bucket1 only | Get objects from bucket1 |
+| `Write:bucket1` | Write access to bucket1 only | Put/delete objects in bucket1 |
+| `List:bucket1` | List access to bucket1 only | List objects in bucket1 |
+| `Admin:bucket1` | Admin access to bucket1 only | Bucket management for bucket1 |
+| `Tagging:bucket1` | Tagging access to bucket1 only | Manage object tags in bucket1 |
+
+### Multiple Bucket Access
+
+Users can have access to multiple specific buckets:
+
+```json
+{
+  "name": "multi_bucket_user",
+  "credentials": [{"accessKey": "key", "secretKey": "secret"}],
+  "actions": [
+    "Read:bucket1",
+    "Write:bucket1",
+    "List:bucket1",
+    "Read:bucket2",
+    "List:bucket2"
+  ]
+}
+```
+
+This user has:
+- Full read/write access to `bucket1`
+- Read-only access to `bucket2`
+- No access to any other buckets
+
+### Wildcard Support
+
+SeaweedFS supports wildcard patterns for flexible bucket access:
+
+```json
+{
+  "name": "prefix_user",
+  "credentials": [{"accessKey": "key", "secretKey": "secret"}],
+  "actions": [
+    "Read:user-*",
+    "Write:user-*",
+    "List:user-*"
+  ]
+}
+```
+
+This user can access all buckets starting with `user-` (like `user-data`, `user-logs`, etc.).
+
+### Object-Level Permissions
+
+You can restrict access to specific paths within a bucket:
+
+```json
+{
+  "name": "path_limited_user",
+  "credentials": [{"accessKey": "key", "secretKey": "secret"}],
+  "actions": [
+    "Read:mybucket/uploads/*",
+    "Write:mybucket/uploads/*",
+    "List:mybucket"
+  ]
+}
+```
+
+This user can:
+- Only read/write objects under `mybucket/uploads/` path
+- List the bucket to see the directory structure
+- Cannot access objects in other paths within the bucket
+
+### Configuration Methods
+
+Bucket-specific permissions work with all configuration methods:
+
+#### Dynamic Configuration (weed shell)
+```bash
+# Create user with access to specific bucket
+s3.configure -access_key=bucket1user -secret_key=bucket1pass -buckets=mybucket -user=bucket1_user -actions=Read,Write,List,Tagging,Admin -apply
+```
+
+#### Static Configuration File
+Use the JSON examples shown above in your configuration file.
+
+#### Admin UI
+1. Navigate to **Object Store → Users**
+2. Create a new user
+3. In the permissions section, specify bucket-scoped actions like `Read:mybucket`
+
+#### Environment Variables
+Environment variables create global admin access and cannot be scoped to specific buckets.
+
+### Best Practices
+
+1. **Principle of Least Privilege**: Grant only the minimum permissions needed
+2. **Use Specific Bucket Names**: Avoid wildcards unless necessary for flexibility
+3. **Separate Users for Different Buckets**: Create dedicated users for each bucket or application
+4. **Test Permissions**: Verify users can only access intended buckets
+5. **Monitor Access**: Use audit logs to track bucket access patterns
+
+### Troubleshooting
+
+**User can access other buckets:**
+- Verify no global actions (`Read`, `Write`, `Admin`) are granted
+- Check for wildcard patterns that might be too broad
+- Ensure bucket names in actions match exactly
+
+**User cannot access intended bucket:**
+- Verify bucket name spelling in actions
+- Check that all required actions are granted (e.g., `List` for listing objects)
+- Test with AWS CLI: `aws --endpoint-url=http://localhost:8333 s3 ls s3://mybucket`
+
 ## Anonymous Access
 
 By default, if no credentials are configured, SeaweedFS allows anonymous access to all S3 operations. To enable authentication:
