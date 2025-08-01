@@ -150,4 +150,70 @@ For complete documentation, examples, and best practices, see [[S3 Object Lock a
 
 Both modes prevent accidental deletion and provide audit trails for compliance purposes.
 
+## S3 authentication fails when using reverse proxy
+
+### Symptom
+
+When accessing SeaweedFS S3 API through a reverse proxy, you might encounter signature verification errors such as:
+- `SignatureDoesNotMatch` errors
+- Authentication failures for presigned URLs
+- Inconsistent behavior between direct access and proxied access
+
+### Common Causes and Solutions
+
+**1. Missing X-Forwarded-Host header**
+
+The reverse proxy must set the `X-Forwarded-Host` header to preserve the original host information for signature calculation.
+
+```nginx
+proxy_set_header X-Forwarded-Host $host;
+```
+
+**2. URL path prefix stripping without X-Forwarded-Prefix**
+
+If your reverse proxy strips URL prefixes (e.g., `/s3/bucket/object` → `/bucket/object`), you must set the `X-Forwarded-Prefix` header:
+
+```nginx
+# For /s3/ subpath
+location /s3/ {
+    proxy_set_header X-Forwarded-Prefix /s3;
+    rewrite ^/s3/(.*) /$1 break;
+    proxy_pass http://seaweedfs;
+}
+```
+
+**3. Request buffering enabled**
+
+Nginx request buffering can interfere with chunked transfer encoding and signature verification:
+
+```nginx
+proxy_request_buffering off;
+proxy_buffering off;
+```
+
+**4. Missing or incorrect forwarded headers**
+
+Ensure all necessary headers are forwarded:
+
+```nginx
+proxy_set_header Host $host;
+proxy_set_header X-Forwarded-Host $host;
+proxy_set_header X-Forwarded-Proto $scheme;
+proxy_set_header X-Forwarded-For $remote_addr;
+```
+
+### Testing Your Configuration
+
+You can test your reverse proxy configuration using AWS CLI:
+
+```bash
+# Test basic bucket listing
+aws s3 ls --endpoint-url https://yourdomain.com/s3
+
+# Test presigned URL generation and access
+aws s3 presign s3://test-bucket/test-object --endpoint-url https://yourdomain.com/s3
+```
+
+For detailed configuration examples, see the [[S3-Nginx-Proxy]] documentation.
+
 

@@ -283,6 +283,25 @@ SeaweedFS supports S3-compatible Cross-Origin Resource Sharing (CORS) configurat
 For detailed information about CORS configuration, see the dedicated [[S3-CORS]] page.
 
 
+# Reverse Proxy Support
+
+SeaweedFS S3 API supports deployment behind reverse proxies with full AWS Signature v4 authentication compatibility. This includes support for:
+
+- **X-Forwarded-Host**: Preserves original host header for signature verification
+- **X-Forwarded-Prefix**: Handles URL path prefix stripping by reverse proxies
+- **Standard forwarded headers**: X-Forwarded-For, X-Forwarded-Proto, etc.
+
+## Path Prefix Handling
+
+When using reverse proxies that strip URL prefixes (e.g., `/s3/`, `/api/s3/`), SeaweedFS automatically handles signature verification for both the original prefixed path and the stripped path. This ensures seamless operation with:
+
+- API gateways
+- Multi-tenant deployments  
+- Subpath hosting scenarios
+
+For detailed configuration examples and setup instructions, see the dedicated [[S3-Nginx-Proxy]] page.
+
+
 ## Multiple S3 Nodes
 
 If you need to setup multiple S3 nodes, you can just start multiple s3 instances pointing to a filer.
