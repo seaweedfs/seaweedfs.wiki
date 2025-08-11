@@ -237,6 +237,129 @@ Notice that the tag names follow http header key convention, with the first char
 | ---- | -- | -- |
 | mv.from | move from one file or directory to another location | Required field |
 
+### Copy files
+
+SeaweedFS supports efficient file copying using the `cp.from` parameter. This operation creates a complete copy of a file while preserving the original file.
+
+#### Basic Usage
+```bash
+# Copy a file to the same directory with a new name
+> curl -X POST 'http://localhost:8888/documents/report_backup.pdf?cp.from=/documents/report.pdf'
+
+# Copy a file to a different directory
+> curl -X POST 'http://localhost:8888/backup/important.txt?cp.from=/projects/important.txt'
+
+# Copy with automatic name resolution (uses source filename)
+> curl -X POST 'http://localhost:8888/backup/?cp.from=/projects/important.txt'
+# Creates: /backup/important.txt
+```
+
+#### Parameters
+| POST Parameter | Description | Default |
+| ---- | -- | -- |
+| cp.from | Source file path to copy from. Must be a valid file path. | Required field |
+
+#### How Copy Works
+
+**Small Files (< chunk size):**
+- Content is stored directly in the filer metadata
+- Copy operation duplicates the content bytes
+- Very fast, only metadata operation required
+
+**Large Files (chunked):**
+- File data is stored as chunks on volume servers
+- Copy operation reads data from source chunks and writes to new chunks
+- Creates independent chunk copies (not shared references)
+- Preserves file integrity and allows independent deletion
+
+#### Examples
+
+**Copy a configuration file:**
+```bash
+curl -X POST 'http://localhost:8888/config/app.conf.backup?cp.from=/config/app.conf'
+```
+
+**Copy a large media file:**
+```bash
+curl -X POST 'http://localhost:8888/media/backup/video.mp4?cp.from=/media/original/video.mp4'
+```
+
+**Copy with path resolution:**
+```bash
+# If destination ends with /, uses source filename
+curl -X POST 'http://localhost:8888/backup/?cp.from=/important/data.json'
+# Result: /backup/data.json
+```
+
+#### Response Codes
+
+| HTTP Code | Description |
+| ---- | -- |
+| 204 No Content | Copy operation completed successfully |
+| 400 Bad Request | Invalid source path, missing cp.from parameter, or directory copy attempt |
+| 404 Not Found | Source file does not exist |
+| 500 Internal Server Error | Volume server error or chunk copy failure |
+
+#### Performance Characteristics
+
+- **Small files**: Near-instant (metadata only)
+- **Large files**: Proportional to file size (requires data transfer)
+- **Network efficient**: Direct volume-to-volume transfer when possible
+- **Atomic operation**: Either completes fully or fails with no partial state
+
+#### Limitations
+
+- **Directory copying**: Not supported (returns 400 error)
+- **Cross-cluster copying**: Limited to same SeaweedFS cluster
+- **Concurrent access**: Source file should not be modified during copy
+
+#### Error Examples
+
+**Attempting to copy a directory:**
+```bash
+curl -X POST 'http://localhost:8888/new_folder/?cp.from=/existing_folder/'
+# Returns: 400 Bad Request - "directory copying not yet supported"
+```
+
+**Source file not found:**
+```bash
+curl -X POST 'http://localhost:8888/copy.txt?cp.from=/nonexistent.txt'
+# Returns: 400 Bad Request - "failed to get src entry"
+```
+
+**Missing cp.from parameter:**
+```bash
+curl -X POST 'http://localhost:8888/copy.txt'
+# Returns: Normal file upload behavior (not a copy operation)
+```
+
+#### Comparison with Move Operation
+
+| Operation | Source File | Use Case | Speed |
+| ---- | ---- | ---- | ---- |
+| `mv.from` | Deleted | Rename/relocate files | Very fast (metadata only) |
+| `cp.from` | Preserved | Backup/duplicate files | Depends on file size |
+
+#### Best Practices
+
+1. **Backup workflows**: Use copy for creating backups before modifications
+2. **Template files**: Copy configuration templates to create new instances
+3. **Data migration**: Copy files before cross-cluster transfers
+4. **Testing**: Copy production files to staging environments
+
+#### Shell Command Equivalent
+
+The SeaweedFS copy operation is similar to:
+```bash
+# SeaweedFS copy
+curl -X POST 'http://localhost:8888/dst?cp.from=/src'
+
+# Unix equivalent
+cp /src /dst
+```
+
+Note: Directory copying is not currently supported. Only individual files can be copied.
+
 ### Create an empty folder
 Folders usually are created automatically when uploading a file. To create an empty file, you can use this:
 ```

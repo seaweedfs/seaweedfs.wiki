@@ -24,6 +24,7 @@
 ### Filer
 * [[Filer Setup]]
 * [[Directories and Files]]
+* [[File Operations Quick Reference]]
 * [[Data Structure for Large Files]]
 * [[Filer Data Encryption]]
 * [[Filer Commands and Operations]]
