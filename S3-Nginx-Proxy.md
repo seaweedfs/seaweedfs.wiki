@@ -3,7 +3,7 @@ It's a common concept to put a proxy in front of S3 that handles requests. Nginx
 For virtual-hosted style URL buckets, you'll need to add a [wildcard DNS record](https://en.wikipedia.org/wiki/Wildcard_DNS_record) for your S3 subdomain.
 
 
-Make sure the config sets the `X-Forwarded-Host` and optionally the `X-Forwarded-Port` if you are using a non-standard port. Otherwise, the AWS Signature v4 will not be correctly computed by the server, as it uses the Host header to compute the signature on the client side.
+Make sure the config sets the `X-Forwarded-Host` and optionally the `X-Forwarded-Port` if you are using a non-standard port. SeaweedFS will automatically combine these headers to reconstruct the correct host information for signature verification.
 
 ## Reverse Proxy with URL Path Prefixes
 
@@ -31,6 +31,8 @@ This ensures both regular S3 requests and presigned URLs work correctly with rev
 ### Important Notes
 
 - The `X-Forwarded-Prefix` header should contain the stripped prefix (e.g., `/s3`)
+- `X-Forwarded-Port` is automatically combined with `X-Forwarded-Host` for non-standard ports
+- Standard ports (80 for HTTP, 443 for HTTPS) are omitted from the host header automatically
 - Both regular S3 authentication and presigned URLs are supported
 - This feature works with all S3 operations that require signature verification
 
