@@ -55,6 +55,20 @@ To be sure, you can look at the function defined in the files `weed/s3api/s3api_
 * PutObjectTagging
 * DeleteObjectTagging
 
+// Server-Side Encryption (NEW)
+* PutObject (with SSE-KMS, SSE-C)
+* GetObject (with automatic decryption)
+* HeadObject (with encryption metadata)
+* CopyObject (with encryption/decryption)
+* Multipart uploads with encryption
+
+// Conditional Operations (NEW)
+* All object operations support conditional headers:
+  - If-Match
+  - If-None-Match
+  - If-Modified-Since
+  - If-Unmodified-Since
+
 // Bucket operations
 * PutBucket
 * DeleteBucket
@@ -109,12 +123,80 @@ Not included:
 | allows more than "/" as a delimiter    | No        | Yes       |
 | Object Versioning                      | Yes       | Yes       |
 | MFA Delete for versioning              | No        | Yes       |
+| Server-Side Encryption (SSE-KMS)      | Yes       | Yes       |
+| Server-Side Encryption (SSE-C)        | Yes       | Yes       |
+| KMS Providers (Multi-cloud)           | Yes       | No        |
+| Conditional Headers (All operations)   | Yes       | Yes       |
+| Range requests with SSE-KMS           | Yes       | Yes       |
+| Range requests with SSE-C             | No        | No        |
 
 ## Empty folders
 
 SeaweedFS has directories while AWS S3 only has objects with "fake" directories. In AWS S3, if the last file is deleted in a directory, the directory will disappear also.
 
 To be consistent with AWS S3, SeaweedFS tries to check whether the folder is empty after each deletion. You can use `weed s3 -allowEmptyFolder` to toggle this behavior. 
+
+# Server-Side Encryption
+
+SeaweedFS supports AWS S3-compatible server-side encryption to protect your data at rest. Two encryption methods are available:
+
+- **[SSE-KMS](Server-Side-Encryption-SSE-KMS)**: External Key Management Service providers (AWS KMS, Google Cloud KMS, OpenBao/Vault)  
+- **[SSE-C](Server-Side-Encryption-SSE-C)**: Customer-provided encryption keys (maximum customer control)
+
+All encryption types support:
+- Automatic encryption/decryption
+- Bucket default encryption
+- Multipart upload encryption
+- Cross-encryption copy operations
+- AWS S3 compatibility
+
+For detailed setup guides and examples, see:
+- **[Server-Side Encryption Overview](Server-Side-Encryption)**
+- **[SSE-KMS Guide](Server-Side-Encryption-SSE-KMS)**
+
+## Quick Examples
+
+```bash
+# SSE-KMS (Key Management Service)  
+aws s3 cp file.txt s3://mybucket/kms-encrypted.txt --server-side-encryption aws:kms --ssekms-key-id alias/my-key
+
+# SSE-C (Customer-provided keys)
+aws s3 cp file.txt s3://mybucket/customer-encrypted.txt --sse-c AES256 --sse-c-key fileb://my-key.bin
+```
+
+# S3 Conditional Operations
+
+SeaweedFS supports AWS S3-compatible conditional headers for safe concurrent operations and efficient caching:
+
+- **If-Match**: Execute only if ETag matches (optimistic locking)
+- **If-None-Match**: Execute only if ETag doesn't match (prevent overwrites, caching)
+- **If-Modified-Since**: Execute only if modified after date (conditional downloads)
+- **If-Unmodified-Since**: Execute only if not modified after date (safe updates)
+
+Conditional operations enable:
+- **Optimistic concurrency control**: Prevent lost updates
+- **Efficient caching**: Reduce bandwidth with 304 Not Modified
+- **Atomic operations**: Operations only proceed when safe
+- **Data integrity**: Prevent accidental overwrites
+
+For detailed usage patterns and examples, see **[S3 Conditional Operations](S3-Conditional-Operations)**.
+
+## Quick Examples
+
+```bash
+# Get current ETag
+ETAG=$(aws s3api head-object --bucket mybucket --key file.txt --query ETag --output text)
+
+# Conditional update (optimistic locking)
+curl -X PUT -H "If-Match: $ETAG" -d "updated content" "http://localhost:8333/mybucket/file.txt"
+
+# Conditional download (caching)
+curl -H "If-None-Match: $ETAG" "http://localhost:8333/mybucket/file.txt"
+# Returns 304 Not Modified if unchanged
+
+# Prevent overwrite (atomic create)
+curl -X PUT -H "If-None-Match: *" -d "new content" "http://localhost:8333/mybucket/newfile.txt"
+```
 
 # S3 Authentication
 

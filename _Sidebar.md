@@ -69,6 +69,7 @@
 ### AWS S3 API
 * [[S3 Credentials]]
 * [[Amazon S3 API]]
+* [[S3 Conditional Operations]]
 * [[S3 Object Lock and Retention]]
 * [[AWS CLI with SeaweedFS]]
 * [[s3cmd with SeaweedFS]]
@@ -81,6 +82,11 @@
 * [[S3 API Audit log]]
 * [[S3 Nginx Proxy]]
 * [[Docker Compose for S3]]
+
+### Server-Side Encryption
+* [[Server-Side Encryption]]
+* [[Server-Side Encryption SSE-KMS]]
+* [[Server-Side Encryption SSE-C]]
 
 ### AWS IAM
 * [[Amazon IAM API]]
