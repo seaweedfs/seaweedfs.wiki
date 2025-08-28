@@ -14,7 +14,6 @@ The Advanced IAM System is built around three core components:
 
 ### Multi-Provider Authentication
 - **OIDC Integration**: Connect with Google, Keycloak, and other OIDC providers
-- **LDAP Support**: Enterprise directory integration (development in progress)
 - **Static Credentials**: Traditional access key/secret key authentication
 - **JWT Tokens**: Standards-compliant JWT token validation with proper audience handling
 
@@ -22,7 +21,7 @@ The Advanced IAM System is built around three core components:
 - **Role-Based Access Control (RBAC)**: Map external identities to internal roles
 - **Fine-Grained Policies**: Bucket, object, and action-level permissions
 - **Dynamic Role Mapping**: Automatic role assignment based on OIDC claims
-- **Cross-Account Access**: Support for assume role operations across accounts
+
 
 ### High Performance & Scalability
 - **Stateless Design**: JWT-based tokens eliminate server-side session storage
@@ -172,17 +171,7 @@ aws s3 ls --endpoint-url=http://localhost:8333
 }
 ```
 
-#### LDAP Provider (Development in Progress)
-```json
-{
-  "name": "company-ldap",
-  "type": "ldap",
-  "enabled": false,
-  "config": {
-    "note": "LDAP integration is currently under development"
-  }
-}
-```
+
 
 ### Role and Policy Configuration
 

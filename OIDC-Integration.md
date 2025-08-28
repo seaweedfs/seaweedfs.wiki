@@ -19,8 +19,11 @@ SeaweedFS OIDC integration works with any OIDC 1.0 compliant provider:
 ### Tested Providers
 - **Google Workspace/Cloud Identity**
 - **Keycloak (Red Hat SSO)**
+
+### Compatible Providers
+Any OIDC 1.0 compliant provider should work, including:
 - **Auth0**
-- **Okta**
+- **Okta** 
 - **Amazon Cognito**
 - **GitHub (OAuth 2.0 + OIDC)**
 
@@ -197,36 +200,25 @@ aws sts assume-role-with-web-identity \
 }
 ```
 
-### Auth0
+### Other OIDC Providers
 
-#### 1. Create Application in Auth0
-1. Go to [Auth0 Dashboard](https://manage.auth0.com/)
-2. Navigate to **Applications** → **Create Application**
-3. Choose **Single Page Application** or **Regular Web Application**
-4. Configure **Allowed Callback URLs**
-5. Note the **Domain** and **Client ID**
+For other OIDC 1.0 compliant providers (Auth0, Okta, etc.), use the general OIDC configuration pattern:
 
-#### 2. SeaweedFS Configuration
 ```json
 {
-  "name": "auth0-sso",
+  "name": "generic-oidc",
   "type": "oidc",
   "enabled": true,
   "config": {
-    "issuer": "https://your-domain.auth0.com/",
-    "clientId": "your-auth0-client-id",
-    "jwksUri": "https://your-domain.auth0.com/.well-known/jwks.json",
+    "issuer": "https://your-provider.com/",
+    "clientId": "your-client-id",
+    "jwksUri": "https://your-provider.com/.well-known/jwks.json",
     "roleMapping": {
       "rules": [
         {
-          "claim": "https://myapp.com/roles",
+          "claim": "roles",
           "value": "admin",
           "role": "s3-admin"
-        },
-        {
-          "claim": "https://myapp.com/groups",
-          "value": "developers",
-          "role": "dev-bucket-access"
         }
       ]
     }

@@ -15,10 +15,10 @@ weed s3 -filer=localhost:8888 -iam.config=/path/to/advanced-iam-config.json
 
 **Key Features:**
 - **Single Sign-On (SSO)**: OIDC integration with Google, Keycloak, etc.
-- **LDAP Integration**: Enterprise directory authentication
+
 - **AWS STS Compatibility**: Temporary credentials and assume role operations
 - **Fine-Grained Policies**: Bucket, object, and action-level permissions
-- **Role-Based Access Control**: Dynamic role mapping and cross-account access
+- **Role-Based Access Control**: Dynamic role mapping
 
 See **[[Advanced IAM System]]** for complete configuration and usage.
 
@@ -476,8 +476,8 @@ aws --endpoint-url=http://localhost:8333 s3 ls
 | **Temporary Credentials** | JWT tokens via STS | No |
 | **Role-Based Access** | Dynamic role mapping | Static actions only |
 | **Fine-Grained Policies** | AWS IAM-compatible | Basic actions only |
-| **Cross-Account Access** | Assume role operations | No |
-| **Enterprise Directory** | LDAP planned | No |
+| **Cross-Account Access** | Not yet available | No |
+| **Enterprise Directory** | Not yet available | No |
 | **Token Expiration** | Configurable | Permanent keys |
 | **Audit Logging** | Comprehensive | Basic |
 | **Configuration Complexity** | Medium | Low |

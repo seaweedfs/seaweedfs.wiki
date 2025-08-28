@@ -11,7 +11,7 @@ SeaweedFS STS implements core AWS STS APIs with the following features:
 - **Multiple Identity Sources**: OIDC and static credentials
 - **Role-Based Access Control**: Fine-grained permissions through roles
 - **Temporary Credentials**: Time-limited access tokens with automatic expiration
-- **Cross-Account Access**: Support for assume role operations across accounts
+
 
 ## Core Concepts
 
@@ -92,22 +92,17 @@ Policies specify what actions are allowed or denied on which resources:
     "defaultTokenDuration": "1h",
     "maxTokenDuration": "12h",
     "minTokenDuration": "15m",
-    "allowedClients": ["seaweedfs-web", "seaweedfs-cli", "custom-app"],
+
     "tokenValidation": {
       "clockSkew": "5m",
       "requireAudience": true,
       "requireSubject": true
     },
-    "sessionStore": {
-      "type": "memory",
-      "cleanupInterval": "10m",
-      "maxSessions": 10000
-    },
+
     "endpoints": {
       "assumeRoleWithWebIdentity": "/sts/assume-role-with-web-identity",
       "assumeRoleWithCredentials": "/sts/assume-role-with-credentials", 
-      "validateToken": "/sts/validate-token",
-      "revokeToken": "/sts/revoke-token"
+      "validateToken": "/sts/validate-token"
     }
   }
 }
@@ -217,7 +212,7 @@ Content-Type: application/x-amz-json-1.1
 
 ### AssumeRoleWithCredentials  
 
-Assumes a role using static credentials (development in progress for LDAP integration).
+Assumes a role using static credentials (API available for future extensions).
 
 #### Request
 ```bash
@@ -288,27 +283,7 @@ Content-Type: application/json
 }
 ```
 
-### RevokeToken
 
-Revokes a session token before its natural expiration.
-
-#### Request  
-```bash
-POST /sts/revoke-token
-Content-Type: application/json
-
-{
-  "sessionToken": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9..."
-}
-```
-
-#### Response
-```json
-{
-  "revoked": true,
-  "message": "Token successfully revoked"
-}
-```
 
 ## Usage Examples
 
@@ -590,37 +565,9 @@ SeaweedFS STS tokens contain the following claims:
 
 ## Advanced Features
 
-### Token Refresh
 
-```bash
-# Refresh token before expiration
-REFRESH_RESPONSE=$(curl -X POST http://localhost:8333/sts/refresh-token \
-  -H "Content-Type: application/json" \
-  -d '{"sessionToken": "'$CURRENT_TOKEN'", "durationSeconds": 3600}')
 
-# Extract new token
-NEW_TOKEN=$(echo $REFRESH_RESPONSE | jq -r '.sessionToken')
-```
 
-### Cross-Account Access
-
-```json
-{
-  "roles": [
-    {
-      "name": "cross-account-role",
-      "trustedAccounts": ["123456789012", "987654321098"],
-      "policies": [
-        {
-          "effect": "Allow",
-          "actions": ["s3:GetObject"],
-          "resources": ["arn:aws:s3:::shared-bucket/*"]
-        }
-      ]
-    }
-  ]
-}
-```
 
 ### Conditional Policies  
 
@@ -647,17 +594,7 @@ NEW_TOKEN=$(echo $REFRESH_RESPONSE | jq -r '.sessionToken')
 }
 ```
 
-### Multi-Factor Authentication
 
-```json
-{
-  "sts": {
-    "mfaRequired": true,
-    "mfaMaxAge": 300,
-    "mfaTrustDuration": "12h"
-  }
-}
-```
 
 ## Monitoring and Troubleshooting  
 
