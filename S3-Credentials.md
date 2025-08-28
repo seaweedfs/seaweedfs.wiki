@@ -1,6 +1,30 @@
 # S3 Credentials
 
-SeaweedFS S3 API supports multiple authentication methods with a clear priority system. This page explains how to configure S3 credentials for your SeaweedFS setup.
+SeaweedFS provides multiple approaches for S3 authentication, from traditional credentials to enterprise-grade identity management. This page covers all available authentication methods.
+
+## Authentication Approaches
+
+### 1. Advanced IAM System (Recommended for Enterprise)
+
+For enterprise deployments requiring SSO, LDAP integration, or fine-grained access control, use the **Advanced IAM System**:
+
+```bash
+# Start S3 server with advanced IAM
+weed s3 -filer=localhost:8888 -iam.config=/path/to/advanced-iam-config.json
+```
+
+**Key Features:**
+- **Single Sign-On (SSO)**: OIDC integration with Google, Keycloak, etc.
+- **LDAP Integration**: Enterprise directory authentication
+- **AWS STS Compatibility**: Temporary credentials and assume role operations
+- **Fine-Grained Policies**: Bucket, object, and action-level permissions
+- **Role-Based Access Control**: Dynamic role mapping and cross-account access
+
+See **[[Advanced IAM System]]** for complete configuration and usage.
+
+### 2. Traditional S3 Credentials (Simple Setup)
+
+For basic deployments, SeaweedFS supports traditional S3 credentials with multiple configuration methods and a clear priority system.
 
 ## Authentication Methods
 
@@ -190,11 +214,11 @@ To create a user with full access to only one specific bucket, use bucket-scoped
 ```
 
 This user can:
-- ✅ Read, write, list, and tag objects in `mybucket`
-- ✅ Create and delete objects in `mybucket`
-- ✅ Manage bucket settings for `mybucket`
-- ❌ Access any other buckets
-- ❌ Create new buckets (requires global Admin action)
+- Read, write, list, and tag objects in `mybucket`
+- Create and delete objects in `mybucket`
+- Manage bucket settings for `mybucket`
+- Cannot access any other buckets
+- Cannot create new buckets (requires global Admin action)
 
 ### Bucket-Specific Actions
 
@@ -325,10 +349,10 @@ SeaweedFS supports different reloading mechanisms depending on which authenticat
 
 | Configuration Method | Auto Reload | Manual Reload | Live Reload |
 |---------------------|-------------|---------------|-------------|
-| **Configuration File** (`-config` option) | ❌ No | ✅ SIGHUP | ❌ No |
-| **Filer Configuration** (credential manager) | ✅ Yes | ✅ Yes | ✅ Yes |
-| **Admin UI** (web interface) | ✅ Yes | ✅ Yes | ✅ Yes |
-| **Environment Variables** | ❌ No | ❌ No | ❌ No |
+| **Configuration File** (`-config` option) | No | SIGHUP | No |
+| **Filer Configuration** (credential manager) | Yes | Yes | Yes |
+| **Admin UI** (web interface) | Yes | Yes | Yes |
+| **Environment Variables** | No | No | No |
 
 ### Static Configuration Files
 
@@ -442,4 +466,59 @@ aws --endpoint-url=http://localhost:8333 s3 ls
 2. **Rotate Credentials Regularly**: Update access keys and secret keys periodically  
 3. **Principle of Least Privilege**: Grant only the minimum required permissions
 4. **Secure Storage**: Store configuration files with appropriate file permissions
-5. **Monitor Access**: Enable audit logging to track S3 API usage 
+5. **Monitor Access**: Enable audit logging to track S3 API usage
+
+## Comparison: Advanced IAM vs Traditional Credentials
+
+| Feature | Advanced IAM System | Traditional Credentials |
+|---------|-------------------|----------------------|
+| **SSO Integration** | OIDC supported | No |
+| **Temporary Credentials** | JWT tokens via STS | No |
+| **Role-Based Access** | Dynamic role mapping | Static actions only |
+| **Fine-Grained Policies** | AWS IAM-compatible | Basic actions only |
+| **Cross-Account Access** | Assume role operations | No |
+| **Enterprise Directory** | LDAP planned | No |
+| **Token Expiration** | Configurable | Permanent keys |
+| **Audit Logging** | Comprehensive | Basic |
+| **Configuration Complexity** | Medium | Low |
+| **Setup Time** | Medium | Fast |
+
+## Migration Between Authentication Methods
+
+### From Traditional to Advanced IAM
+
+1. **Plan Migration**: Assess current users and permissions
+2. **Configure Advanced IAM**: Set up providers, roles, and policies
+3. **Test in Staging**: Validate all access patterns
+4. **Gradual Rollout**: Move users to new authentication method
+5. **Monitor and Adjust**: Fine-tune policies and roles
+
+### Hybrid Approach
+
+The Advanced IAM System can be configured alongside existing traditional credential setups for a gradual migration approach.
+
+## Choosing the Right Approach
+
+### Use Advanced IAM System When:
+- Enterprise deployment with SSO requirements
+- Need for temporary credentials and role assumption
+- Complex access patterns requiring fine-grained policies
+- LDAP/Active Directory integration needed
+- Compliance requirements for audit logging
+- Multiple applications with different access needs
+
+### Use Traditional Credentials When:
+- Simple deployment with few users
+- Static access patterns
+- Rapid prototyping or development
+- No enterprise identity provider integration needed
+- Basic bucket-level access control sufficient
+
+## Related Documentation
+
+- **[[Advanced IAM System]]**: Enterprise-grade identity management
+- **[[OIDC Integration]]**: Single sign-on with identity providers
+- **[[STS Security Token Service]]**: Temporary credentials and assume role
+- **[[Amazon IAM API]]**: AWS IAM compatibility
+- **[[Security Configuration]]**: General security settings
+- **[[Security Overview]]**: SeaweedFS security architecture

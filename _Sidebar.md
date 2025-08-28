@@ -88,7 +88,10 @@
 * [[Server-Side Encryption SSE-KMS]]
 * [[Server-Side Encryption SSE-C]]
 
-### AWS IAM
+### Advanced IAM & Authentication
+* [[Advanced IAM System]]
+* [[OIDC Integration]]
+* [[STS Security Token Service]]
 * [[Amazon IAM API]]
 * [[AWS IAM CLI]]
 

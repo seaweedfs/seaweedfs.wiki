@@ -1,5 +1,7 @@
 To be compatible with Amazon S3 API, a separate "weed s3" command is provided. This provides much faster access when reading or writing files, compared to operating files on the cloud.
 
+SeaweedFS S3 API supports comprehensive authentication and authorization through multiple methods, from simple credentials to enterprise-grade identity management with SSO, LDAP integration, and fine-grained policies. See **[[S3 Credentials]]** and **[[Advanced IAM System]]** for complete authentication configuration.
+
 # How it works?
 `weed s3` will start a stateless gateway server to bridge the Amazon S3 API to SeaweedFS Filer.
 For convenience, `weed server -s3` will start a master, a volume server, a filer, and the S3 gateway. And `weed filer -s3` can start a filer and the S3 gateway together also.
