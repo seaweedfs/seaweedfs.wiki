@@ -115,6 +115,8 @@
 
 ### Messaging
 * [[Seaweed Message Queue]]
+* [[SQL Queries on Message Queue]]
+* [[SQL Quick Reference]]
 
 ### Use Cases
 * [[Use Cases]]
