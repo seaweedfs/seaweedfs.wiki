@@ -1,6 +1,7 @@
 # SSE-KMS: Server-Side Encryption with Key Management Service
 
-SeaweedFS SSE-KMS supports multiple external Key Management Service providers for enterprise-grade encryption key management. This guide covers setup and configuration for AWS KMS, Google Cloud KMS, and OpenBao/Vault.
+SeaweedFS SSE-KMS supports multiple external Key Management Service providers for enterprise-grade encryption key management. This guide covers setup and configuration for AWS KMS, Google Cloud KMS, OpenBao/Vault.
+and Azure Key Vault (experimental, build tag `azurekms`).
 
 ## Supported KMS Providers
 
@@ -9,7 +10,7 @@ SeaweedFS SSE-KMS supports multiple external Key Management Service providers fo
 | **AWS KMS** | Full support | AWS-centric deployments |
 | **Google Cloud KMS** | Full support | GCP-centric deployments |
 | **OpenBao/Vault** | Full support | Hybrid/on-premises environments |
-| **Azure Key Vault** | Planned | Future Azure deployments |
+| **Azure Key Vault** | Experimental (build tag `azurekms`) | Azure-centric deployments |
 
 ## Quick Start Guide
 
@@ -208,14 +209,31 @@ aws s3 cp file.txt s3://mybucket/file.txt \
 
 ---
 
-## Azure Key Vault Integration
+## Azure Key Vault Integration (Experimental)
 
-**Status**: Planned (not yet implemented)
+Azure Key Vault support exists behind the build tag `azurekms` and is considered experimental. To enable it, build SeaweedFS with the tag and configure the provider:
 
-Azure Key Vault integration is planned for future releases. When available, it will support:
-- Azure AD authentication
-- HSM-backed keys  
-- Integration with Azure Monitor
+```bash
+# Build with Azure KMS support (example)
+go build -tags azurekms ./weed
+```
+
+```json
+{
+  "kms": {
+    "providers": {
+      "azure": {
+        "type": "azure",
+        "vault_url": "https://<your-vault>.vault.azure.net/",
+        "tenant_id": "<tenant>",
+        "client_id": "<client>",
+        "client_secret": "<secret>",
+        "use_default_creds": false
+      }
+    }
+  }
+}
+```
 
 ---
 
