@@ -91,6 +91,7 @@
 ### AWS IAM
 * [[Amazon IAM API]]
 * [[AWS IAM CLI]]
+* [[Keycloak Integration]]
 
 ### Machine Learning
 * [[TensorFlow with SeaweedFS]]
