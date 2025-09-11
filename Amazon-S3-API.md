@@ -56,11 +56,12 @@ To be sure, you can look at the function defined in the files `weed/s3api/s3api_
 * DeleteObjectTagging
 
 // Server-Side Encryption (NEW)
-* PutObject (with SSE-KMS, SSE-C)
+* PutObject (with SSE-KMS, SSE-C, SSE-S3)
 * GetObject (with automatic decryption)
 * HeadObject (with encryption metadata)
 * CopyObject (with encryption/decryption)
 * Multipart uploads with encryption
+* Bucket default encryption
 
 // Conditional Operations (NEW)
 * All object operations support conditional headers:
@@ -123,12 +124,14 @@ Not included:
 | allows more than "/" as a delimiter    | No        | Yes       |
 | Object Versioning                      | Yes       | Yes       |
 | MFA Delete for versioning              | No        | Yes       |
-| Server-Side Encryption (SSE-KMS)      | Yes       | Yes       |
-| Server-Side Encryption (SSE-C)        | Yes       | Yes       |
-| KMS Providers (Multi-cloud)           | Yes       | No        |
+| Server-Side Encryption (SSE-KMS)       | Yes       | Yes       |
+| Server-Side Encryption (SSE-C)         | Yes       | Yes       |
+| Server-Side Encryption (SSE-S3)        | Yes       | Yes       |
+| KMS Providers (Multi-cloud)            | Yes       | No        |
 | Conditional Headers (All operations)   | Yes       | Yes       |
-| Range requests with SSE-KMS           | Yes       | Yes       |
-| Range requests with SSE-C             | No        | No        |
+| Range requests with SSE-KMS            | Yes       | Yes       |
+| Range requests with SSE-C              | Yes       | Yes       |
+| Range requests with SSE-S3             | Yes       | Yes       |
 
 ## Empty folders
 
@@ -138,10 +141,11 @@ To be consistent with AWS S3, SeaweedFS tries to check whether the folder is emp
 
 # Server-Side Encryption
 
-SeaweedFS supports AWS S3-compatible server-side encryption to protect your data at rest. Two encryption methods are available:
+SeaweedFS supports AWS S3-compatible server-side encryption to protect your data at rest. Three encryption methods are available:
 
-- **[SSE-KMS](Server-Side-Encryption-SSE-KMS)**: External Key Management Service providers (AWS KMS, Google Cloud KMS, OpenBao/Vault)  
+- **[SSE-KMS](Server-Side-Encryption-SSE-KMS)**: External Key Management Service providers (AWS KMS, Google Cloud KMS, OpenBao/Vault)
 - **[SSE-C](Server-Side-Encryption-SSE-C)**: Customer-provided encryption keys (maximum customer control)
+- **SSE-S3**: SeaweedFS-managed server-side encryption (explicit `AES256` header or bucket default encryption)
 
 All encryption types support:
 - Automatic encryption/decryption
@@ -153,6 +157,7 @@ All encryption types support:
 For detailed setup guides and examples, see:
 - **[Server-Side Encryption Overview](Server-Side-Encryption)**
 - **[SSE-KMS Guide](Server-Side-Encryption-SSE-KMS)**
+- **[SSE-C Guide](Server-Side-Encryption-SSE-C)**
 
 ## Quick Examples
 
@@ -162,6 +167,9 @@ aws s3 cp file.txt s3://mybucket/kms-encrypted.txt --server-side-encryption aws:
 
 # SSE-C (Customer-provided keys)
 aws s3 cp file.txt s3://mybucket/customer-encrypted.txt --sse-c AES256 --sse-c-key fileb://my-key.bin
+
+# SSE-S3 (Server-managed)
+aws s3 cp file.txt s3://mybucket/server-encrypted.txt --server-side-encryption AES256
 ```
 
 # S3 Conditional Operations
@@ -203,6 +211,7 @@ curl -X PUT -H "If-None-Match: *" -d "new content" "http://localhost:8333/mybuck
 By default, the access key and secret key to access `weed s3` is not authenticated. To enable credential based access, you can choose static or dynamic configuration:
 * **Dynamic Configuration**: setup auth with `s3.configure` in `weed shell`
 * **Static Configuration**: create a config.json file similar to the example below, and specify it via `weed s3 -config=config.json`
+* **OIDC/JWT (Web Identity)**: for Keycloak and other OpenID providers, see [[Keycloak Integration]] for STS and JWT to S3 usage
 
 ## Dynamic Configuration
 

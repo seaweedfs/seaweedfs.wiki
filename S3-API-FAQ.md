@@ -53,7 +53,6 @@ rclone lsf seaweedfs:my-bucket/dir
 
 If the directory `dir` exists in `my-bucket`, the orphaned metadata will be cleaned up. Note that due to slight API usage differences, `rclone ls` does not trigger cleanup, but `rclone lsf` will. 
 
-
 ## Setting TTL
 
 It is possible to set a TTL for a specific directory using the S3 API. They are set using [`PutBucketLifecycleConfiguration`](https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutBucketLifecycleConfiguration.html).
@@ -111,6 +110,19 @@ To manage storage growth, you should:
 - Monitor storage usage regularly
 - Implement lifecycle policies to automatically clean up old versions
 - Use version-specific deletions for permanent removal when needed
+
+## Does SeaweedFS support encrypted range requests?
+
+Yes. Range requests are supported for encrypted objects across all SSE modes:
+- **SSE-KMS**: Supported
+- **SSE-C**: Supported
+- **SSE-S3**: Supported
+
+## Does SeaweedFS support bucket default encryption?
+
+Yes. Bucket default encryption is supported. You can configure bucket-level default encryption using the standard S3 bucket encryption API, and uploads without explicit encryption headers will be encrypted according to the bucket policy. Applies to SSE-KMS and SSE-S3.
+
+For setup guides, see [[Server-Side-Encryption]].
 
 ## Does SeaweedFS support S3 Object Lock?
 

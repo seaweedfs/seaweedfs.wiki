@@ -81,5 +81,31 @@ http://localhost:8333/newbucket/t.txt?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Cre
 
 # access the url
 $ curl "http://localhost:8333/newbucket/t.txt?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=some_access_key1%2F20200726%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20200726T161749Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=e0cc153209e414ca8168661f57827aa03ab84e7041ef9270ff639bcc519d24f5"
-
 ```
+
+## Server-Side Encryption with AWS CLI
+
+### SSE-KMS
+```bash
+aws --endpoint-url http://localhost:8333 s3 cp file.txt s3://bucket/kms.txt \
+  --sse aws:kms \
+  --sse-kms-key-id "test-key-123"
+```
+
+### SSE-C
+```bash
+# Generate a 256-bit key
+openssl rand -base64 32 > key.b64
+aws --endpoint-url http://localhost:8333 s3 cp file.txt s3://bucket/ssec.txt \
+  --sse-c AES256 \
+  --sse-c-key fileb://key.b64
+```
+
+### SSE-S3 (Server-managed)
+```bash
+aws --endpoint-url http://localhost:8333 s3 cp file.txt s3://bucket/sse-s3.txt \
+  --sse AES256
+```
+
+## OIDC/JWT to S3
+For Keycloak and other OIDC providers, you can obtain a JWT and access S3 directly (or use STS to assume a role). See [[Keycloak Integration]].
