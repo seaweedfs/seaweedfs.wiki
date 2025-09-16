@@ -115,9 +115,13 @@
 * [[Filer Metadata Events]]
 
 ### Messaging
+* [[Structured Data Lake with SMQ and SQL]]
 * [[Seaweed Message Queue]]
 * [[SQL Queries on Message Queue]]
 * [[SQL Quick Reference]]
+* [[PostgreSQL-compatible Server weed db]]
+* [[Pub-Sub to SMQ to SQL]]
+* [[Kafka to Kafka Gateway to SMQ to SQL]]
 
 ### Use Cases
 * [[Use Cases]]
