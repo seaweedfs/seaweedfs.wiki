@@ -1,10 +1,10 @@
 # Server-Side Encryption with Customer-provided Keys (SSE-C)
 
-SeaweedFS supports AWS S3-compatible Server-Side Encryption with Customer-provided Keys (SSE-C), allowing clients to encrypt objects using their own encryption keys.
+With SSE-C, you bring your own keys and SeaweedFS does the heavy lifting. Your app sends the key with each request, and we encrypt/decrypt on the server side—without ever storing your key.
 
 ## Overview
 
-SSE-C enables client-side key management with server-side encryption:
+SSE-C gives you client-side key management with server-side encryption:
 
 - **Client provides**: AES-256 encryption key and MD5 hash
 - **SeaweedFS handles**: Encryption/decryption operations transparently  
@@ -12,7 +12,7 @@ SSE-C enables client-side key management with server-side encryption:
 
 ## Required Headers
 
-For all SSE-C operations, provide these headers:
+For all SSE-C operations, include these headers:
 
 ```http
 X-Amz-Server-Side-Encryption-Customer-Algorithm: AES256

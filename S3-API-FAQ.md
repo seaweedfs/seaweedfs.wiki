@@ -113,14 +113,14 @@ To manage storage growth, you should:
 
 ## Does SeaweedFS support encrypted range requests?
 
-Yes. Range requests are supported for encrypted objects across all SSE modes:
+Yes. Range requests work just fine with encrypted objects across all SSE modes:
 - **SSE-KMS**: Supported
 - **SSE-C**: Supported
 - **SSE-S3**: Supported
 
 ## Does SeaweedFS support bucket default encryption?
 
-Yes. Bucket default encryption is supported. You can configure bucket-level default encryption using the standard S3 bucket encryption API, and uploads without explicit encryption headers will be encrypted according to the bucket policy. Applies to SSE-KMS and SSE-S3.
+Yes. You can set a bucket-level default encryption policy using the standard S3 bucket encryption API. Uploads without explicit encryption headers will follow the bucket policy. This applies to SSE-KMS and SSE-S3.
 
 For setup guides, see [[Server-Side-Encryption]].
 

@@ -1,7 +1,6 @@
 # SSE-KMS: Server-Side Encryption with Key Management Service
 
-SeaweedFS SSE-KMS supports multiple external Key Management Service providers for enterprise-grade encryption key management. This guide covers setup and configuration for AWS KMS, Google Cloud KMS, OpenBao/Vault.
-and Azure Key Vault (experimental, build tag `azurekms`).
+SeaweedFS works with your existing Key Management Service (KMS) so you can keep keys where they belong. This guide walks you through AWS KMS, Google Cloud KMS, and OpenBao/Vault. Azure Key Vault is also available as experimental (build tag `azurekms`).
 
 ## Supported KMS Providers
 
@@ -16,7 +15,7 @@ and Azure Key Vault (experimental, build tag `azurekms`).
 
 ### 1. Configure SeaweedFS
 
-KMS providers are configured in the S3 config JSON file:
+Tell SeaweedFS about your KMS in the S3 config JSON file:
 
 ```json
 {

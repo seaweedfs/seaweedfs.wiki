@@ -141,11 +141,11 @@ To be consistent with AWS S3, SeaweedFS tries to check whether the folder is emp
 
 # Server-Side Encryption
 
-SeaweedFS supports AWS S3-compatible server-side encryption to protect your data at rest. Three encryption methods are available:
+Need encryption at rest? SeaweedFS speaks the same SSE dialects as Amazon S3, so your existing tools and SDKs just work. You can choose from three options:
 
-- **[SSE-KMS](Server-Side-Encryption-SSE-KMS)**: External Key Management Service providers (AWS KMS, Google Cloud KMS, OpenBao/Vault)
-- **[SSE-C](Server-Side-Encryption-SSE-C)**: Customer-provided encryption keys (maximum customer control)
-- **SSE-S3**: SeaweedFS-managed server-side encryption (explicit `AES256` header or bucket default encryption)
+- **[SSE-KMS](Server-Side-Encryption-SSE-KMS)**: Use an external KMS (AWS KMS, Google Cloud KMS, OpenBao/Vault)
+- **[SSE-C](Server-Side-Encryption-SSE-C)**: Bring your own keys for maximum control
+- **SSE-S3**: Let SeaweedFS manage keys (explicit `AES256` header or bucket default encryption)
 
 All encryption types support:
 - Automatic encryption/decryption
