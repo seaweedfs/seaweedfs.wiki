@@ -72,7 +72,7 @@ fs.configure -locationPrefix  /buckets/f341868e-baff-4e20-896a-08bc148e32f9/my-d
         "Prefix": "my-directory-whose-files-will-expire-in-20-days"
       },
       "Expiration": {
-        "Days": 20d
+        "Days": 20
       }
     }
   ]
