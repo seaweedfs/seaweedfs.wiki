@@ -1,8 +1,6 @@
 To use SeaweedFS S3 API, here is the simplest form:
 
 ```
-version: '3.8'
-
 services:
   seaweedfs-s3:
     image: chrislusf/seaweedfs
