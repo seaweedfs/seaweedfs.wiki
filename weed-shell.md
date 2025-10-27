@@ -120,7 +120,7 @@ volume 2480 fast-volume-1:8080 has 163827 entries, fast-volume-3:8080 missed 0 a
 volume 2480 fast-volume-3:8080 has 163827 entries, fast-volume-1:8080 missed 0 and partially deleted 0 entries
 ```
 2. `volume.fsck`
-Search for files that are in the filler, but there are no chunks on the volume servers
+Search for files that are in the filer, but there are no chunks on the volume servers
 ```
 lock;volume.fsck -findMissingChunksInFiler -verifyNeedles -collection logs-data -volumeId 2480 -v
 checking directory /buckets/logs-data/2023-02-13
