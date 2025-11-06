@@ -18,7 +18,7 @@
 * [[Store file with a Time To Live]]
 * [[Failover Master Server]]
 * [[Erasure coding for warm storage]]
-* [[Server Startup Setup]]
+* [[Server Startup via Systemd]]
 * [[Environment Variables]]
 
 ### Filer
