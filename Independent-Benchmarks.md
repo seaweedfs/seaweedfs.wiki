@@ -24,3 +24,6 @@ https://github.com/bingoohuang/blog/issues/57
 
 # Benchmark SeaweedFS as a GlusterFS replacement
 https://github.com/seaweedfs/seaweedfs/wiki/Benchmark-SeaweedFS-as-a-GlusterFS-replacement
+
+# Benchmark Object Stores
+https://it-notes.dragas.net/2025/11/06/self-hosting-your-mastodon-media-with-seaweedfs/
