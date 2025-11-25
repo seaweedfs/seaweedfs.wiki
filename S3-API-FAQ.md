@@ -231,4 +231,27 @@ aws s3 presign s3://test-bucket/test-object --endpoint-url https://yourdomain.co
 
 For detailed configuration examples, see the [[S3-Nginx-Proxy]] documentation.
 
+## TLS error: "client sent an HTTP request to an HTTPS server"
+
+SeaweedFS has two separate communication layers:
+- **gRPC (Control Plane)**: Metadata operations - configured via `[grpc.*]`
+- **HTTP/HTTPS (Data Plane)**: File data uploads/downloads - configured via `[https.*]`
+
+If you see this error when S3 API communicates with a TLS-enabled Filer, enable HTTPS client mode:
+
+```toml
+[https.filer]
+cert = "/path/to/filer.crt"
+key = "/path/to/filer.key"
+ca = "/path/to/ca.crt"
+
+[https.client]
+enabled = true
+cert = "/path/to/client.crt"
+key = "/path/to/client.key"
+ca = "/path/to/ca.crt"
+```
+
+The `[https.filer]` makes the Filer accept HTTPS, while `[https.client]` with `enabled = true` makes clients (S3 API, mount, etc.) use HTTPS for data operations. See [[Security-Configuration]] for details.
+
 

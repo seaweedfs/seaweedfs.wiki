@@ -1,5 +1,34 @@
 
 
+# Understanding Communication Layers
+
+SeaweedFS has two separate communication layers:
+
+## gRPC Communication (Control Plane)
+Used for metadata operations and cluster coordination:
+- S3 ↔ Filer: Getting bucket info, file metadata
+- Filer ↔ Master: Getting volume assignments, cluster info
+- Volume ↔ Master: Heartbeats, volume management
+- **Configured via**: `[grpc.*]` sections in security.toml
+
+## HTTP/HTTPS Communication (Data Plane)
+Used for actual file data uploads/downloads:
+- S3/Filer/Client → Volume Server: Uploading and downloading actual file content
+- **Configured via**: `[https.*]` sections in security.toml
+
+## Configuration Sections Summary
+
+| Configuration Block | Purpose |
+|---------------------|---------|
+| `[grpc.client]`, `[grpc.filer]`, `[grpc.master]`, `[grpc.volume]` | Secure gRPC communication for metadata/control plane |
+| `[https.client]` | Client-side configuration - tells S3/Filer/etc to use HTTPS when communicating with servers |
+| `[https.volume]` | Server-side configuration - makes Volume server accept HTTPS for data uploads |
+| `[https.master]`, `[https.filer]` | Server-side configuration - makes Master/Filer accept HTTPS (web UI, HTTP APIs) |
+
+**Important**: If you enable `[https.filer]` for the Filer server, you must also set `[https.client]` with `enabled = true` so that S3 API uses HTTPS when communicating with the Filer. Otherwise, you'll get "client sent an HTTP request to an HTTPS server" errors.
+
+# Configuration
+
 The first step is generating `security.toml` file via `weed scaffold -config=security`:
 
 ```
@@ -116,18 +145,21 @@ key = ""
 ca = ""
 
 # volume server https options
+# Configure these if you want the volume server to accept HTTPS connections
 [https.volume]
 cert = ""
 key = ""
 ca = ""
 
 # master server https options
+# Configure these if you want the master server to accept HTTPS connections
 [https.master]
 cert = ""
 key = ""
 ca = ""
 
 # filer server https options
+# Configure these if you want the filer server to accept HTTPS connections
 [https.filer]
 cert = ""
 key = ""
