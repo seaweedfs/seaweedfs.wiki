@@ -2,6 +2,39 @@
 
 Since SeaweedFS is a distributed system with many volume servers, the volume servers have the risk of being changed without proper access control. We want to have the freedom to place a volume server anywhere we want, with the confidence that nobody can tamper the data. 
 
+## Understanding Communication Layers
+
+SeaweedFS has two separate communication layers that must be secured independently:
+
+### gRPC Communication (Control Plane)
+Used for metadata operations and cluster coordination:
+- S3 ↔ Filer: Getting bucket info, file metadata
+- Filer ↔ Master: Getting volume assignments, cluster info
+- Volume ↔ Master: Heartbeats, volume management
+- **Configured via**: `[grpc.*]` sections in security.toml
+
+### HTTP/HTTPS Communication (Data Plane)
+Used for actual file data uploads/downloads:
+- S3/Filer/Client → Volume Server: Uploading and downloading actual file content
+- S3 → Filer: File data operations (when S3 acts as a proxy)
+- **Configured via**: `[https.*]` sections in security.toml
+
+### Configuration Sections Summary
+
+| Configuration Block | Purpose |
+|---------------------|---------|
+| `[grpc.client]` | Used by clients (S3, mount, filer.copy, backup, etc.) to connect to any gRPC server |
+| `[grpc.filer]`, `[grpc.master]`, `[grpc.volume]`, `[grpc.s3]` | Server-side gRPC mTLS - secures gRPC endpoints |
+| `[https.client]` | Client-side HTTPS configuration - tells clients (S3/Filer/etc.) to use HTTPS for HTTP connections |
+| `[https.volume]`, `[https.master]`, `[https.filer]` | Server-side HTTPS configuration - makes servers accept HTTPS connections |
+
+**Important**: 
+- `[https.client]` with `enabled = true` is required for clients to use HTTPS when connecting to HTTPS-enabled servers
+- If you enable `[https.filer]` on the Filer server, you must also enable `[https.client]` so that S3 API can connect via HTTPS
+- Otherwise, you'll get "client sent an HTTP request to an HTTPS server" errors
+
+## Security Features
+
 We will address the volume servers first. The following items are not covered, yet:
 - master server http REST services
 
