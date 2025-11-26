@@ -26,7 +26,7 @@ Maven
 ```
 Or you can download the latest version from MavenCentral
 
-https://mvnrepository.com/artifact/com.github.chrislusf/seaweedfs-client
+https://mvnrepository.com/artifact/com.seaweedfs/seaweedfs-client
 
 ## Features
 
