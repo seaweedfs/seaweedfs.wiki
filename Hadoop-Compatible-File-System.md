@@ -100,7 +100,7 @@ SeaweedFS uses a 3-digit replication string format: (data center)(rack)(volume s
 - `010`: 1 data center + 1 rack copy (3 total copies)
 - `020`: 2 rack copies (3 total copies)
 
-If `fs.seaweed.replication` is not set, SeaweedFS will use the HDFS `dfs.replication` parameter and convert it to the SeaweedFS format.
+If `fs.seaweed.replication` is not set, SeaweedFS will use the HDFS `dfs.replication` parameter and convert it to SeaweedFS format. If `fs.seaweed.replication` is set to an empty string, SeaweedFS will use the default replication configured on the SeaweedFS filer.
 
 **Configuration:**
 ```xml

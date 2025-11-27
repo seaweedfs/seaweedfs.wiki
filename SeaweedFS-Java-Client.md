@@ -67,7 +67,7 @@ You can specify replication level when writing files. SeaweedFS uses a replicati
 
 ```
   FilerClient filerClient = new FilerClient("localhost", 18888);
-  // Create output stream with replication (e.g., "001" = 1 copy, "002" = 2 copies, "010" = 1 data center + 1 rack copy, etc.)
+  // Create output stream with replication (e.g., "001" = 1 copy, "002" = 2 copies, "011" = 1 data center + 1 rack copy, etc.)
   SeaweedOutputStream seaweedOutputStream = new SeaweedOutputStream(filerClient, "/test/"+filename, "002");
   // next, you can use seaweedOutputStream as a normal OutputStream
 ```
@@ -77,15 +77,16 @@ Or set replication after creation:
 ```
   FilerClient filerClient = new FilerClient("localhost", 18888);
   SeaweedOutputStream seaweedOutputStream = new SeaweedOutputStream(filerClient, "/test/"+filename);
-  seaweedOutputStream.setReplication("002"); // Set 2 copies replication
+  seaweedOutputStream.setReplication("001"); // Set 2 copies replication
   // next, you can use seaweedOutputStream as a normal OutputStream
 ```
 
 Common replication values:
-- `"000"` or `""` (empty string): Use default replication (usually 1 copy)
+- `""` (empty string): Use SeaweedFS filer's default replication
+- `"000"`: No replication (1 copy)
 - `"001"`: 1 additional copy (2 total)
 - `"002"`: 2 additional copies (3 total) 
-- `"010"`: 1 data center + 1 rack copy (3 total)
+- `"011"`: 1 data center + 1 rack copy (3 total)
 - `"020"`: 2 rack copies (3 total)
 
 ## Watch file changes
