@@ -23,6 +23,36 @@ The above `weed copy` command is very efficient. It will contact the master serv
 
 This put very little loads on filer and the master server. Data is only transmitted between the local machine and the volume server.
 
+## Copy files within Filer
+
+SeaweedFS also supports copying files within the filer using the HTTP API. This is useful for creating backups, duplicates, or templates without downloading and re-uploading files.
+
+### HTTP API Copy
+
+```bash
+# Copy a file to a new location
+curl -X POST 'http://localhost:8888/path/to/destination?cp.from=/path/to/source'
+
+# Copy with automatic name resolution
+curl -X POST 'http://localhost:8888/backup/?cp.from=/important/config.json'
+# Creates: /backup/config.json
+```
+
+**Features:**
+- **Efficient**: Server-side copy without client data transfer
+- **Independent chunks**: Creates new chunk copies (not shared references)
+- **Atomic operation**: Either succeeds completely or fails with no partial state
+- **Preserves metadata**: File attributes, timestamps, and permissions maintained
+
+**Comparison of copy methods:**
+
+| Method | Use Case | Data Transfer | Performance |
+| ------ | -------- | ------------- | ----------- |
+| `weed filer.copy` | Local files → Filer | Client → Volume Server | Good for initial uploads |
+| `cp.from` HTTP API | File → File within Filer | Volume Server → Volume Server | Excellent for server-side copies |
+
+For more details, see the [Filer Server API documentation](Filer-Server-API.md#copy-files).
+
 ## Register a file on Filer
 
 As mentioned above, the (path, fileId, fileSize) can be registered on filer with this gRPC call.

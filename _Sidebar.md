@@ -18,12 +18,13 @@
 * [[Store file with a Time To Live]]
 * [[Failover Master Server]]
 * [[Erasure coding for warm storage]]
-* [[Server Startup Setup]]
+* [[Server Startup via Systemd]]
 * [[Environment Variables]]
 
 ### Filer
 * [[Filer Setup]]
 * [[Directories and Files]]
+* [[File Operations Quick Reference]]
 * [[Data Structure for Large Files]]
 * [[Filer Data Encryption]]
 * [[Filer Commands and Operations]]
@@ -37,6 +38,10 @@
 * [[Choosing a Filer Store]]
 * [[Customize Filer Store]]
 
+### Management
+* [[Admin UI]]
+* [[Worker]]
+
 ### Advanced Filer Configurations
 * [[Migrate to Filer Store]]
 * [[Add New Filer Store|Customize Filer Store]]
@@ -48,6 +53,7 @@
 
 ### [[FUSE Mount]]
 * [[FIO benchmark]]
+* [[fstab]]
 
 ### [[WebDAV]]
 
@@ -61,7 +67,12 @@
 * [[Gateway to Remote Object Storage]]
 
 ### AWS S3 API
+* [[S3 Credentials]]
 * [[Amazon S3 API]]
+* [[S3 Conditional Operations]]
+* [[S3 CORS]]
+* [[S3 Object Lock and Retention]]
+* [[S3 Object Versioning]]
 * [[AWS CLI with SeaweedFS]]
 * [[s3cmd with SeaweedFS]]
 * [[rclone with SeaweedFS]]
@@ -72,10 +83,17 @@
 * [[S3 Bucket Quota]]
 * [[S3 API Audit log]]
 * [[S3 Nginx Proxy]]
+* [[Docker Compose for S3]]
+
+### Server-Side Encryption
+* [[Server-Side Encryption]]
+* [[Server-Side Encryption SSE-KMS]]
+* [[Server-Side Encryption SSE-C]]
 
 ### AWS IAM
 * [[Amazon IAM API]]
 * [[AWS IAM CLI]]
+* [[Keycloak Integration]]
 
 ### Machine Learning
 * [[TensorFlow with SeaweedFS]]
@@ -95,8 +113,17 @@
 * [[Async Replication to Cloud]] [Deprecated]
 * [[Kubernetes Backups and Recovery with K8up]]
 
-### Messaging
+### Metadata Change Events
 * [[Filer Metadata Events]]
+
+### Messaging
+* [[Structured Data Lake with SMQ and SQL]]
+* [[Seaweed Message Queue]]
+* [[SQL Queries on Message Queue]]
+* [[SQL Quick Reference]]
+* [[PostgreSQL-compatible Server weed db]]
+* [[Pub-Sub to SMQ to SQL]]
+* [[Kafka to Kafka Gateway to SMQ to SQL]]
 
 ### Use Cases
 * [[Use Cases]]
@@ -117,6 +144,7 @@
 * [[Cloud Monitoring]]
 * [[Load Command Line Options from a file]]
 * [[SRV Service Discovery]]
+* [[Volume Files Structure]]
 
 ### Security
 * [[Security Overview]]

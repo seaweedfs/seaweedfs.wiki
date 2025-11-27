@@ -1,4 +1,4 @@
-When running large clusters, it is common to add more volume servers, or some volume servers are down, or some volume servers are replaced. These topology changes can cause missing volume replicas, or unbalanced number of volumes on volume servers.
+When managing large clusters, it's common to add more volume servers, have some servers go down, or replace others. These changes can lead to missing volume replicas or an uneven distribution of volumes across the servers.
 
 ## Optimize volumes
 See [[Optimization]] page on how to optimize for concurrent writes and concurrent reads.
@@ -14,7 +14,7 @@ scripts = """
   ec.rebuild -force
   ec.balance -force
   volume.balance -force
-  volume.fix.replication
+  volume.fix.replication -force
 """
 sleep_minutes = 17          # sleep minutes between each script execution
 
@@ -65,4 +65,4 @@ The balancing plan will try to evenly spread the number of writable and readonly
 
 Run `weed shell` and `volume.mount -node <host>:<port> -volumeId <id>` to mount a volume file.
 
-You can also execute locally on volume server `kill -s HUP $(pgrep -f "weed volume")` to mount for all new volume files.
+To mount all new volume files you can send a hang-up signal to the volume server causing a reload with a command such as `pkill -HUP -f "weed volume"`.

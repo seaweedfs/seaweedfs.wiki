@@ -85,7 +85,7 @@ docker run -p 8080:8080 -p 18080:18080 --name volume --link master chrislusf/sea
 But with Compose it's easiest.
 To startup just run:
 ```
-docker-compose -f docker/seaweedfs-compose.yml -p seaweedfs up
+docker compose -f docker/seaweedfs-compose.yml -p seaweedfs up
 ```
 
 ## Using SeaweedFS in docker
@@ -141,16 +141,14 @@ You can use docker volumes to persist data:
 ```bash
 # start our weed server daemonized
 docker run --name weed -d -p 9333:9333 -p 8080:8080 -p 18080:8080 \
-  -v seaweedvolume:/data chrislusf/seaweedfs server -dir="/data" \ 
-  -publicIp="$(curl -s cydev.ru/ip)"
+  -v seaweedvolume:/data chrislusf/seaweedfs server -dir="/data"
 ```
 
 Alternatively, you can mount a directory on the host machine into the container:
 ```bash
 # start our weed server daemonized
 docker run --name weed -d -p 9333:9333 -p 8080:8080 -p 18080:8080 \
-  -v /opt/weedfs/data:/data chrislusf/seaweedfs server -dir="/data" \ 
-  -publicIp="$(curl -s cydev.ru/ip)"
+  -v /opt/weedfs/data:/data chrislusf/seaweedfs server -dir="/data"
 ```
 Note that according to [Docker's documentation](https://docs.docker.com/storage/volumes/), volumes are the preferred mechanism for persisting data.
 

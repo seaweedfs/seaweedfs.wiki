@@ -2,16 +2,16 @@ A robust production setup requires more configuration -- and care -- than the
 [[Getting Started]] guide. There are multiple layers of components. Please follow
 the steps to set them up from bottom up, one by one.
 
-* Setup object storage
-  * Setup Masters
+* Set up object storage
+  * Set up Masters
   * Add volume servers
-* Setup file storage
+* Set up file storage
   * Choose filer store
   * Setup Filer
 
-And then, choose the component you want to setup
-* Setup S3
-* Setup FUSE mount
+And then, choose the component you want to set up
+* Set up S3
+* Set up FUSE mount
 * Cluster Maintenance
 
 ## Prerequisites
@@ -25,12 +25,12 @@ Make sure the ports are open. By default
 | Filer | 8888 | 18888 |
 | S3 | 8333 | |
 
-If you have multi-homed servers (many IP addresses and interfaces), you need
-to ensure SeaweedFS uses the correct IP, for cluster communication. Append
+If you have multi-homed servers (many IP addresses and interfaces),
+ensure SeaweedFS uses the correct IP for cluster communication. Append
 `-ip=xx.xx.xx.xx` to specify the appropriate address. 
 
 If you wish to use a different IP address for user-facing services, then 
-set `-publicIp=yy.yy.yy.yy` as well.
+set `-ip.bind=yy.yy.yy.yy` as well.
 
 ### For single node setup
 
@@ -46,17 +46,17 @@ empty spaces, you need to reduce the volume size.
 weed server -filer -s3 -ip=xx.xx.xx.xx -volume.max=0 -master.volumeSizeLimitMB=1024
 ```
 
-# Setup object storage
+# Set up object storage
 
-## Setup Masters
+## Set up Masters
 
 ### One master is fine
 
-If there are 2 machines, it is not possible to achieve consensus. Just do not bother to setup multiple masters. 
+If there are 2 machines, it is not possible to achieve consensus. Just do not bother to set up multiple masters. 
 
 Even for large clusters, it is totally fine to have one single master. The load on master is very light. It is unlikely to go down. You can always just restart it since it only has soft states collected from volume servers.
 
-### Setup masters
+### Set up masters
 
 OK. Your CTO just wants multiple masters. To do so, see [[Failover Master Server]] for details.
 
@@ -71,7 +71,7 @@ weed master -mdir=/data/seaweedfs/master -peers=ip1:9333,ip2:9333,ip3:9333 -ip=i
 Additional notes:
 * Depending on the available disk space on each volume server, the master may need
 to reduce maximum volume size, e.g., add `-volumeSizeLimitMB=1024`. This will ensure
-each volume has several volumes. On the note, you can't change `volumeSizeLimitMB` later.
+each volume server has several volumes. On the note, you can't change `volumeSizeLimitMB` later.
 
 * Since it is for production, you may also want to add `-metrics.address=<Prometheus gateway address>`. See [[System Metrics]].
 
@@ -110,17 +110,18 @@ Additional notes:
 * If the disk space is huge and there will be a lot of volumes, configure `-index=leveldb` to reduce memory load.
 * For busy volume servers, `-compactionMBps` can help to throttle the background jobs, e.g., compaction, balancing, encoding/decoding,etc.
 * After adding volume servers, there will not be data rebalancing. It is generally not a good idea to actively rebalance data, which cost network bandwidth and slows down other servers. Data are written to new servers after new volumes are created on them. You can use `weed shell` and run `volume.balance -force` to manually balance them.
+* Multiple volume servers on the same physical host count as separate servers for replication purposes. So if you have two physical hosts with multiple volume servers each, replication `001` (one replica in the same rack) does not guarantee that each copy will be stored on different physical hosts.
 
 ## Check the object store setup
 
 Now the object store setup is completed. You can visit `http://<master>:9333/` to check it around.
 
-* Make sure the Free volume count is not zero.
-* Try to assign some file ids to trigger a volume allocation. 
+* Ensure the Free volume count is not zero.
+* Try to assign some file IDs to trigger a volume allocation. 
 
 If you only use SeaweedFS object store, that is all.
 
-# Setup file storage
+# Set up file storage
 
 ## Choose filer store
 
@@ -128,7 +129,7 @@ If currently only one filer is needed, just use one filer with default filer sto
 
 You can always migrate to other scalable filer store by export and import the filer meta data. See [[Filer Stores]]
 
-Run `weed scaffold -config=filer` to generate an example `filer.toml` file.
+Run `weed scaffold -config=filer` to generate an example `filer.toml` file. This file choose `leveldb2` as the filer store by default which stores file meta in local on disk. `leveldb2` only support one filer.
 
 The filer store to choose depends on your requirements, your existing data stores, etc.
 
@@ -140,7 +141,7 @@ weed filer -ip=xxx.xxx.xxx.xxx -master=ip1:9333,ip2:9333,ip3:9333 -dataCenter=dc
 ```
 
 Additional notes:
-* Both `weed filer` and `weed master` has option `-defaultReplicaPlacement`. `weed master` uses it for the object store, while `weed filer` uses it for files. The `weed filer` default setting is "000", and overwrites the one `weed master` has.
+* Both `weed filer` and `weed master` has option `-defaultReplicaPlacement`. `weed master` uses it for the object store, while `weed filer` uses it for files. The `weed filer` setting will default to the value for `weed master`.
 * `-encryptVolumeData` option is when you need to encrypt the data on volume servers. See [[Filer Data Encryption]]
 
 ## Setup multiple filers
@@ -156,24 +157,25 @@ Follow [[Amazon S3 API]] to generate a json config file, to assign accessKey and
 Start s3 together with filer. This avoids the setup for s3 to support multiple filers.
 
 ```
-weed filer -s3 -s3.config=<config.json> -port=8333
+weed filer -s3 -s3.config=<config.json> -s3.port=8333
 ```
 
 The endpoint is `http://<s3_server_host>:8333`.
 
-## Setup FUSE mount
+## Set up FUSE mount
 
 Run
 
-`weed mount -filer=<filer_host:filer_port> -chunkCacheCountLimit=xxx -chunkSizeLimitMB=4`
+`weed mount -filer=<filer_host:filer_port> -cacheCapacityMB=xxx -chunkSizeLimitMB=4 -dir=mount_point_dir`
 
-* `-chunkCacheCountLimit` means how many entries cached in memory, default to 1000. With default `-chunkSizeLimitMB` set to 4, it may take up to 4x1000 MB memory. If all files are bigger than 4MB.
+* `-cacheCapacityMB` means file chunk read cache capacity in MB with tiered cache(memory + disk), default 0 which means chunk cache for read is disabled.
+* `-chunkSizeLimitMB` local write buffer size, also chunk large file, default 2 MB.
 * `-replication` is the replication level for each file. It overwrites replication settings on both filer and master.
 * `-volumeServerAccess=[direct|publicUrl|filerProxy]` is used if master, volume server, and filer are inside a cluster, but `weed mount` is outside of the cluster. With this option set to `filerProxy`, only filer needs to be exposed to outside. All read write access to volume servers will be proxied by filer.
 
 ## Cluster Maintenance
 
-In a cluster, volume servers can go down. But automatic rebalancing will be problematic. It can cause unexpected busy network activities. For example, the heartbeat of a volume server may come and go, causing unnecessary busy system. Current recommended strategy is to keep existing data readonly, and automatically add new writable volumes.
+In a cluster, volume servers can go down. But automatic rebalancing will be problematic. It can cause unexpected busy network activities. For example, the heartbeat of a volume server may come and go, causing an unnecessarily busy system. Currently recommended strategy is to keep the existing data readonly, and automatically add new writable volumes.
 
 There are `volume.balance` and `volume.fix.replication` commands in `weed shell`. You can configure them to run during off hours.
 

@@ -14,7 +14,7 @@ So when a filer was added or removed from the cluster, there is no configuration
 
 What's more, adding a fresh new filer will automatically synchronize the metadata with other filers. Resuming a paused filer will also resume the metadata synchronization from when it was stopped. Everything will/should just work!
 
-Note however that using multiple replicated embedded filers is only eventually consistent. So using this setup behind a load-balancer might not work as expected. 
+Note however that using multiple replicated embedded filers is only eventually consistent. So using this setup behind a load-balancer might not work as expected, although this can be solved with load balancer configuration, such as hashing connections based on the `uploadId` GET query, or temporary sticky sessions to ensure the objects requested are available.
 
 # Metadata synchronization
 
@@ -27,7 +27,7 @@ Knowing all the peers, one filer will keep its own metadata updated:
 
 This is tightly related to FUSE Mount, which streams filer meta data changes from one filer. When using multiple filers but without peer file metadata updates, a FUSE mount can only see the changes applied to the connected filer. 
 
-So aggregating metadata updates form its peers is required when the filers are using either shared or dedicated filer stores.
+So aggregating metadata updates from its peers is required when the filers are using either shared or dedicated filer stores.
 
 ```
   FUSE mount <----> filer1 -- filer2

@@ -28,14 +28,17 @@ The Filer Store persists all file metadata and directory information.
 | ElasticSearch| O(logN)| unlimited | Distributed, Fast     || Yes| | Scalable, Searchable. Need to manually build. |
 | HBase        | O(logN)| unlimited | Distributed, Fast     | | Native| | Scalable |
 | TiKV         | O(logN)| unlimited | Distributed, Fast     |Atomic|Yes| Yes| Scalable. High Availability. Need to manually build. |
+| Tarantool    | O(logN)| unlimited | Local or Distributed, Fast ||Yes|| Scalable. High Availability. Need to manually build. |
 
 #### Switching between different Stores
-It is easy to switch between different filer stores.
+It is easy to switch between different filer stores.  
+This is useful if you started with embedded DB and want to move to distributed one or in reverse.
 
 For example:
 ```sh
 
-# first save current filer meta data
+# make sure you don't create or modify files in filer before this to maintain consistency of metadata
+# save current filer meta data to local disk
 
 $ weed shell
 > fs.cd /
@@ -45,6 +48,7 @@ total 65 directories, 292 files
 meta data for http://localhost:8888/ is saved to localhost-8888-20190417-005421.meta
 > exit
 
+# you can turn off old filer if you have metadata saved to file
 # now switch to a new filer, and load the previously saved metadata
 $ weed shell
 > fs.meta.load localhost-8888-20190417-005421.meta
@@ -52,6 +56,12 @@ $ weed shell
 total 65 directories, 292 files
 localhost-8888-20190417-005421.meta is loaded to http://localhost:8888/
 
+# optionally, you can use concurrency to speed up the meta load process
+# -concurrency=N specifies the number of parallel meta load operations to filer
+# caution: this may not work correctly with some databases like Redis
+
+# $ weed shell
+# > fs.meta.load -concurrency=1 localhost-8888-20190417-005421.meta
 ```
 
 ### Extending Storage Options

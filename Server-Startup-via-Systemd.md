@@ -97,6 +97,7 @@ Type=simple
 User=root
 Group=root
 ExecStartPre=/bin/sleep 30
+ExecReload=/bin/kill -HUP $MAINPID
 
 ExecStart=/usr/local/bin/weed filer
 WorkingDirectory=/media/jmn/HDD/

@@ -50,6 +50,12 @@ mount -t weed fuse /mnt -o "filer='192.168.0.1:8888,192.168.0.2:8888',filer.path
 Now you can operate the SeaweedFS files, browsing or modifying directories and files, in local file system. 
 To unmount, just shut it down the "weed mount".
 
+#### Mount with fstab
+
+```
+weed#fuse /mnt fuse _netdev,filer='192.168.0.1:8888',filer.path=/ 0 0
+```
+
 #### Mount outside of a SeaweedFS cluster
 
 In addition to connecting to filer server, `weed mount` also directly connects to volume servers directly for better performance. 
@@ -310,4 +316,11 @@ The issue is with samba.conf. If you see NT_STATUS_ACCESS_DENIED error, try to a
 Size: total number of volumes * volume size limit
 Used: (Logical Total Size of files - Logical Deleted File Size) * replication = physical disk size taken
 Available = Size - Used
+```
+### Can't mount as non-root user  ###
+From https://github.com/seaweedfs/seaweedfs/issues/877
+```
+Workaround is to use Linux capabilities on weed executable.
+setcap cap_net_raw,cap_net_admin,cap_dac_override+eip /usr/local/bin/weed
+After that you need to use "weed mount" with option allowOthers=false  
 ```

@@ -99,6 +99,8 @@ Usage of fs.configure:
         assign writes with this ttl
   -volumeGrowthCount int
         the number of physical volumes to add if no writable volumes
+  -worm
+    	write-once-read-many, written files are readonly
 
 ```
 

@@ -235,7 +235,7 @@ curl "http://localhost:9333/dir/status?pretty=y"
 
 ### Check Volume Status
 ```
-curl localhost:9333/vol/status?pretty=y
+curl "localhost:9333/vol/status?pretty=y"
 {
   "Version": "30GB 2.24 ",
   "Volumes": {

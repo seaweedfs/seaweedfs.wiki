@@ -14,7 +14,7 @@ We will use 2 servers. Server 1 will host master, 2x volumes (2 disks, one volum
 # todo: use 2 step build process, copy over weed binary to fresh container (do not need curl and tar at runtime)
 FROM alpine
 RUN apk update && apk add wget tar
-RUN wget https://github.com/seaweedfs/seaweedfs/releases/download/3.59/linux_amd64_large_disk.tar.gz
+RUN wget https://github.com/seaweedfs/seaweedfs/releases/download/3.80/linux_amd64_large_disk.tar.gz
 RUN tar -xf linux_amd64_large_disk.tar.gz
 RUN chmod +x weed
 RUN mv weed /usr/bin/
@@ -144,7 +144,7 @@ services:
 I haven't tested this, but this is how I would go about making it HA:
 - Run master server on 3 or 5 physical servers
 - Run caddy as a sidecar on every server that runs a master
-- Install caddy from own Dockerfile, adding [redis plugin](github.com/gamalan/caddy-tlsredis) for distributed SSL cert storage and distributed locks for SSL cert issuing.
+- Install caddy from own Dockerfile, adding [redis plugin](https://github.com/gamalan/caddy-tlsredis) for distributed SSL cert storage and distributed locks for SSL cert issuing.
 - Run redis in high-availability mode, for example by [following this docker swarm guide](https://medium.com/@emmano3h/redis-high-availability-with-docker-swarm-2142a4d80b49). Caddy redis plugin probably doesn't allow multiple IP addresses, so might have to add `haproxy` sidecar to every caddy sidecar as well to load balance to redis cluster.
 - Update `command` of volume servers docker-compose file to add all master server IPs
 

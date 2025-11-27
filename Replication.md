@@ -83,17 +83,7 @@ No change to Submitting, Reading, and Deleting files.
 
 *Note: This subject to change.*
 
-Value | Meaning
----|---
-000 | no replication, just one copy
-001 | replicate once on the same rack
-010 | replicate once on a different rack in the same data center
-100 | replicate once on a different data center
-200 | replicate twice on two other different data center
-110 | replicate once on a different rack, and once on a different data center
-... | ...
-
-So if the replication type is xyz
+The replication type is defined by a 3 digit string as follows:
 
 Column | Meaning
 ---|---
@@ -101,9 +91,21 @@ Column | Meaning
 **y** | number of replica in other racks in the same data center
 **z** | number of replica in other servers in the same rack
 
-x,y,z each can be 0, 1, or 2. So there are 9 possible replication types, and can be easily extended. 
-Each replication type will physically create x+y+z+1 copies of volume data files.
+The replication string represents the additional number of copies of data that will be maintained by the seaweed cluster beyond the original data volume.  Data remains readable as long as at least on replica is accessible.  However, writes are permitted only if the number of replicas is achievable based on the replication configuration string.  The max value that can be specified is '255'. The total number of copies of this volume will be the sum of the digits + 1.  The original data is not counted.
 
+Here are some possible replication configuration examples and what they mean:
+
+Value | Meaning
+---|---
+000 | no replication, just one copy
+001 | replicate once on the same rack
+010 | replicate once on a different rack in the same data center
+052 | replicate to five different racks within the same data center and two different volumes within the same rack
+100 | replicate once on a different data center
+200 | replicate twice on two other different data center
+110 | replicate once on a different rack within the same data center and once on a different data center
+... | ...
+255 | replicate twice on two different data centers, five different racks and 5 different volumes servers with respect to where the original volume exists.
 
 ## Allocate File Key on specific data center
 

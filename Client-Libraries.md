@@ -14,6 +14,7 @@ Name | Author | Language
 [@trubavuong/seaweedfs](https://www.npmjs.com/package/@trubavuong/seaweedfs) | Vuong Tru |  Javascript
 [@trubavuong/fastify-seaweedfs](https://www.npmjs.com/package/@trubavuong/fastify-seaweedfs) | Vuong Tru |  Javascript
 [seaweedfs client plug-in for egg.js](https://github.com/aliwalker/egg-seaweed-client) | aliwalker | Javascript
+[seaweedTS - Typescript library for seaweedfs](https://www.npmjs.com/package/seaweedts) | Nathan Nesbitt | Typescript
 [Weedo](https://github.com/ginuerzh/weedo) | Ginuerzh |  Go
 [goseaweed](https://github.com/tnextday/goseaweed) | tnextday |  Go
 [goseaweedfs](https://github.com/linxGnu/goseaweedfs) | linxGnu |  Go
@@ -25,6 +26,7 @@ Name | Author | Language
 [Python-weed](https://github.com/darkdarkfruit/python-weed) | Darkdarkfruit | Python
 [Django-weed](https://github.com/ProstoKSI/django-weed) | ProstoKSI | Python
 [Pyweed](https://github.com/utek/pyweed) | Utek | Python
+[Aioseaweedfs](https://code.pobblelabs.org/fossil/aioseaweed) | davestgermain | Python
 [Scala SeaweedFS client](https://github.com/chiradip/WeedFsScalaClient) | Chiradip | Scala
 [Seaweedrb](https://github.com/jguest/seaweedrb) | John Guest | Ruby
 [SeaweedFs.NET](https://github.com/piechpatrick/SeaweedFs.Client) | piechpatrick |  C#

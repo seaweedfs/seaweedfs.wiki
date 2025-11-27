@@ -18,10 +18,11 @@ create keyspace seaweedfs WITH replication = {
 use seaweedfs;
 
 CREATE TABLE filemeta (
+  dirhash bigint,
   directory varchar,
   name varchar,
   meta blob,
-  PRIMARY KEY (directory, name)
+  PRIMARY KEY ((dirhash, directory), name)
 ) WITH CLUSTERING ORDER BY (name ASC);
 
 ```
@@ -33,7 +34,7 @@ Try run ```weed filer -h``` to see an example filer.toml file. The file should b
 Here is the shortest example for Cassandra
 
 ```bash
-[cassandra]
+[cassandra2]
 enabled = true
 keyspace="seaweedfs"
 hosts=[
