@@ -81,7 +81,36 @@ Both reads and writes are working fine.
        <!-- [direct|publicUrl|filerProxy] -->
        <value>direct</value>
     </property>
+    <property>
+       <name>fs.seaweed.replication</name>
+       <value>002</value>
+    </property>
 </configuration>
+
+# Replication Configuration
+
+SeaweedFS supports configurable replication for data durability. You can set the replication level using the `fs.seaweed.replication` property in `core-site.xml`.
+
+SeaweedFS uses a 3-digit replication string format: (data center)(rack)(volume server) copies.
+
+**Examples:**
+- `000` or empty: Use default replication (usually 1 copy)
+- `001`: 1 additional copy (2 total copies)
+- `002`: 2 additional copies (3 total copies)
+- `010`: 1 data center + 1 rack copy (3 total copies)
+- `020`: 2 rack copies (3 total copies)
+
+If `fs.seaweed.replication` is not set, SeaweedFS will use the HDFS `dfs.replication` parameter and convert it to the SeaweedFS format.
+
+**Configuration:**
+```xml
+<property>
+   <name>fs.seaweed.replication</name>
+   <value>002</value>
+</property>
+```
+
+You can also set replication programmatically when creating files, though this is less common for HDFS-compatible usage.
 ```
 # Deploy the SeaweedFS HDFS client jar
 ```
