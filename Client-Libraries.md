@@ -43,4 +43,4 @@ SeaweedFS uses GRPC internally. You can use them too. Just check https://github.
 When developing HDFS compatible file system, which allows replacing HDFS with SeaweedFS, a Java implementation of the GRPC client API is developed.
 
 * Java GRPC client Source code: https://github.com/seaweedfs/seaweedfs/tree/master/other/java/client
-* Java GRPC client Maven Repo: https://mvnrepository.com/artifact/com.seaweedfs/seaweedfs-client
+* Java GRPC client Maven Repo: https://central.sonatype.com/artifact/com.seaweedfs/seaweedfs-client

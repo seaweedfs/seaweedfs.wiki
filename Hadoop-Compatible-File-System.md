@@ -24,8 +24,8 @@ Maven
 ```
 
 Or you can download the latest version from MavenCentral
-* https://mvnrepository.com/artifact/com.seaweedfs/seaweedfs-hadoop3-client
-  * [seaweedfs-hadoop3-client-4.00.jar](https://oss.sonatype.org/service/local/repositories/releases/content/com.seaweedfs/seaweedfs-hadoop3-client/4.00/seaweedfs-hadoop3-client-4.00.jar)
+* https://central.sonatype.com/artifact/com.seaweedfs/seaweedfs-hadoop3-client
+  * [seaweedfs-hadoop3-client-4.00.jar](https://repo1.maven.org/maven2/com/seaweedfs/seaweedfs-hadoop3-client/4.00/seaweedfs-hadoop3-client-4.00.jar)
 
 # Test SeaweedFS on Hadoop
 
