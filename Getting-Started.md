@@ -147,7 +147,7 @@ cd ..
 Build the image
 ```bash
 cd docker
-docker build -f Dockerfile.local --no-cache -t localregistry/seaweedfs
+docker build -f Dockerfile.local --no-cache -t localregistry/seaweedfs .
 ```
 
 ### In production
