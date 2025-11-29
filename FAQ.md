@@ -113,7 +113,7 @@ To upgrade to `large disk` version,
 * start master with a larger volume size limit
 * start volume servers, with reasonable maximum number of volumes
 
-### What's the difference between `large_disk` and `large_disk_full`?**
+### What's the difference between `large_disk` and `large_disk_full`?
 
 - **`large_disk`**: Normal volumes are limited to 30GB each. This `large_disk` build enables support for volumes larger than 30GB (the `5BytesOffset` flag). It uses 17 bytes per file entry instead of 16 bytes, allowing volume sizes up to 8TB. 
 
