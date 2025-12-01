@@ -149,6 +149,7 @@
 ### Security
 * [[Security Overview]]
 * [[Security Configuration]]
+* [[Cryptography and FIPS Compliance]]
 * [[Run Blob Storage on Public Internet]]
 
 ### Misc Use Case Examples

@@ -1,6 +1,8 @@
 # Overview
 
-Since SeaweedFS is a distributed system with many volume servers, the volume servers have the risk of being changed without proper access control. We want to have the freedom to place a volume server anywhere we want, with the confidence that nobody can tamper the data. 
+Since SeaweedFS is a distributed system with many volume servers, the volume servers have the risk of being changed without proper access control. We want to have the freedom to place a volume server anywhere we want, with the confidence that nobody can tamper the data.
+
+> **Looking for FIPS 140-2/140-3 compliance information?** See [[Cryptography and FIPS Compliance]]. 
 
 ## Understanding Communication Layers
 
