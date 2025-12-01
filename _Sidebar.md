@@ -29,6 +29,7 @@
 * [[Filer Data Encryption]]
 * [[Filer Commands and Operations]]
 * [[Filer JWT Use]]
+* [[TUS Resumable Uploads]]
 
 ### [[Filer Stores]]
 * [[Filer Cassandra Setup]]
