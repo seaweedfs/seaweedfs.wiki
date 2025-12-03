@@ -203,29 +203,64 @@ Examples:
 | response-content-disposition | used as response content-disposition | empty |
 
 
-### PUT/DELETE file tagging
-```
-# put 2 pairs of meta data
-curl -X PUT -H "Seaweed-Name1: value1" -H "Seaweed-some: some string value" http://localhost:8888/path/to/a/file?tagging
-# read the meta data from HEAD request
-curl -I "http://localhost:8888/path/to/a/file"
-...
-Seaweed-Name1: value1
-Seaweed-Some: some string value
-...
-# delete all "Seaweed-" prefixed meta data
-curl -X DELETE http://localhost:8888/path/to/a/file?tagging
-# delete specific "Seaweed-" prefixed meta data
-curl -X DELETE http://localhost:8888/path/to/a/file?tagging=Name1,Some
+### PUT/DELETE file tagging (Custom Attributes)
 
+The Filer provides a tagging API to attach custom metadata to files and directories using `Seaweed-` prefixed headers. This is useful for storing application-specific attributes like expiration dates, ownership, or classification tags.
+
+#### Setting Custom Attributes
+
+```bash
+# Add custom attributes to an existing file
+curl -X PUT \
+    -H "Seaweed-Expire: 2025-12-01" \
+    -H "Seaweed-Author: john" \
+    -H "Seaweed-Project: demo" \
+    "http://localhost:8888/path/to/file?tagging"
+
+# You can also set attributes during file upload
+curl -F "file=@myfile.txt" \
+    -H "Seaweed-Expire: 2025-12-01" \
+    "http://localhost:8888/path/to/myfile.txt"
 ```
+
+#### Reading Custom Attributes
+
+Custom attributes are returned as response headers when you HEAD or GET a file:
+
+```bash
+curl -I "http://localhost:8888/path/to/file"
+# Response includes:
+# Seaweed-Expire: 2025-12-01
+# Seaweed-Author: john
+# Seaweed-Project: demo
+```
+
+#### Deleting Custom Attributes
+
+```bash
+# Delete all Seaweed-prefixed attributes
+curl -X DELETE "http://localhost:8888/path/to/file?tagging"
+
+# Delete specific attributes
+curl -X DELETE "http://localhost:8888/path/to/file?tagging=Expire,Author"
+```
+
+#### Summary
+
 | Method | Request | Header | Operation |
 | ---- | ---- | -- | -- |
-| PUT | <file_url>?tagging | Prefixed with "Seaweed-" | set the meta data  |
-| DELETE | <file_url>?tagging |  | remove all the "Seaweed-" prefixed header  |
-| DELETE | <file_url>?tagging=Some,Name |  | remove the headers "Seaweed-Some", "Seaweed-Name" |
+| PUT | `<file_url>?tagging` | Prefixed with "Seaweed-" | Set custom attributes |
+| DELETE | `<file_url>?tagging` |  | Remove all "Seaweed-" prefixed attributes |
+| DELETE | `<file_url>?tagging=Key1,Key2` |  | Remove specific attributes |
 
-Notice that the tag names follow http header key convention, with the first character capitalized.
+Notice that the attribute names follow HTTP header key convention, with the first character capitalized (e.g., `Seaweed-my-key` becomes `Seaweed-My-Key`).
+
+#### Performance
+
+Custom attributes are stored in the filer's metadata database alongside other file metadata. They are:
+- Efficiently stored with no separate lookups required
+- Replicated with other metadata for consistency
+- Not indexed by default (queries by attribute require custom implementation)
 
 ### Move files and directories
 ```bash

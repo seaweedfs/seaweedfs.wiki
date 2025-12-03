@@ -13,6 +13,48 @@ With "weed mount", the files can be operated as a local file. The following oper
 * display free disk space
 * copy file range
 * lseek
+* extended attributes (xattr)
+
+### Extended Attributes (xattr)
+
+SeaweedFS supports POSIX extended attributes on files and directories via FUSE mount. You can use standard tools like `setfattr`, `getfattr`, and `xattr` to manage custom metadata.
+
+#### Examples
+
+```bash
+# Set a custom attribute
+setfattr -n user.expire -v "2025-12-01" /mnt/seaweedfs/path/to/file
+
+# Get a custom attribute
+getfattr -n user.expire /mnt/seaweedfs/path/to/file
+
+# List all extended attributes
+getfattr -d /mnt/seaweedfs/path/to/file
+
+# Remove an extended attribute
+setfattr -x user.expire /mnt/seaweedfs/path/to/file
+
+# On macOS, use xattr instead
+xattr -w user.expire "2025-12-01" /mnt/seaweedfs/path/to/file
+xattr -p user.expire /mnt/seaweedfs/path/to/file
+xattr -l /mnt/seaweedfs/path/to/file
+xattr -d user.expire /mnt/seaweedfs/path/to/file
+```
+
+#### Limits
+
+| Limit | Value |
+| ----- | ----- |
+| Max attribute name size | 255 bytes |
+| Max attribute value size | 64 KB (65536 bytes) |
+
+#### Disabling xattr
+
+If you don't need extended attributes, you can disable them with the `-disableXAttr` flag:
+
+```bash
+weed mount -filer=localhost:8888 -dir=/mnt/seaweedfs -disableXAttr
+```
 
 ### Mount as FUSE
 

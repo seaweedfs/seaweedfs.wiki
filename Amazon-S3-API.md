@@ -55,6 +55,11 @@ To be sure, you can look at the function defined in the files `weed/s3api/s3api_
 * PutObjectTagging
 * DeleteObjectTagging
 
+// User Metadata
+* PutObject (with x-amz-meta-* headers)
+* GetObject / HeadObject (returns x-amz-meta-* headers)
+* CopyObject (with metadata directive)
+
 // Server-Side Encryption (NEW)
 * PutObject (with SSE-KMS, SSE-C, SSE-S3)
 * GetObject (with automatic decryption)
@@ -113,6 +118,54 @@ To be sure, you can look at the function defined in the files `weed/s3api/s3api_
 
 Not included:
 * Policy
+
+# User Metadata (Custom Attributes)
+
+SeaweedFS supports S3 user-defined metadata via `x-amz-meta-*` headers. This allows you to attach custom key-value pairs to objects.
+
+## Setting User Metadata
+
+```bash
+# Using AWS CLI
+aws s3 cp myfile.txt s3://mybucket/myfile.txt \
+    --metadata "expire=2025-12-01,author=john,project=demo"
+
+# Using curl
+curl -X PUT \
+    -H "x-amz-meta-expire: 2025-12-01" \
+    -H "x-amz-meta-author: john" \
+    --data-binary @myfile.txt \
+    "http://localhost:8333/mybucket/myfile.txt"
+```
+
+## Reading User Metadata
+
+User metadata is returned in response headers when you GET or HEAD an object:
+
+```bash
+# Using AWS CLI
+aws s3api head-object --bucket mybucket --key myfile.txt
+
+# Using curl
+curl -I "http://localhost:8333/mybucket/myfile.txt"
+# Response includes:
+# x-amz-meta-expire: 2025-12-01
+# x-amz-meta-author: john
+```
+
+## Updating User Metadata
+
+To update metadata, use CopyObject with `x-amz-metadata-directive: REPLACE`:
+
+```bash
+aws s3 cp s3://mybucket/myfile.txt s3://mybucket/myfile.txt \
+    --metadata "expire=2026-01-01" \
+    --metadata-directive REPLACE
+```
+
+## Limits
+
+Metadata keys are case-insensitive and stored in canonical format (e.g., `x-amz-meta-My-Key` becomes `X-Amz-Meta-My-Key`).
 
 # Feature difference
 
