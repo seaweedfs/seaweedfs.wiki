@@ -82,6 +82,7 @@
 * [[S3 API Benchmark]]
 * [[S3 API FAQ]]
 * [[S3 Bucket Quota]]
+* [[S3 Rate Limiting]]
 * [[S3 API Audit log]]
 * [[S3 Nginx Proxy]]
 * [[Docker Compose for S3]]
