@@ -190,7 +190,7 @@ Metadata keys are case-insensitive and stored in canonical format (e.g., `x-amz-
 
 SeaweedFS has directories while AWS S3 only has objects with "fake" directories. In AWS S3, if the last file is deleted in a directory, the directory will disappear also.
 
-To be consistent with AWS S3, SeaweedFS tries to check whether the folder is empty after each deletion. You can use `weed s3 -allowEmptyFolder` to toggle this behavior. 
+To be consistent with AWS S3, SeaweedFS automatically cleans up empty folders asynchronously after file deletions.
 
 # Server-Side Encryption
 

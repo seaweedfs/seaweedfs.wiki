@@ -143,7 +143,6 @@ PR ref: https://github.com/seaweedfs/seaweedfs/pull/5034
         enableAuth: true
         port: 8333
         httpsPort: 0
-        allowEmptyFolder: false
         createBuckets:
           - name: shared
             anonymousRead: false
@@ -561,7 +560,6 @@ PR ref: https://github.com/seaweedfs/seaweedfs/pull/5034
           enableAuth: false
           port: 8333
           httpsPort: 0
-          allowEmptyFolder: false
         livenessProbe:
           periodSeconds: 5
         readinessProbe:
