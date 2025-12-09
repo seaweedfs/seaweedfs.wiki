@@ -116,7 +116,7 @@ services:
     image: chrislusf/seaweedfs:latest
     ports:
       - 8080:8080
-    command: volume -mserver=master:9333
+    command: volume -master=master:9333
     depends_on:
       - master
 
@@ -186,7 +186,7 @@ services:
     image: chrislusf/seaweedfs:latest
     ports:
       - 8080:8080
-    command: volume -mserver=master:9333
+    command: volume -master=master:9333
     depends_on:
       - master
 

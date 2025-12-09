@@ -42,14 +42,14 @@ weed master -ip=localhost -port=9333 -mdir=./1 -peers=localhost:9333,localhost:9
 weed master -ip=localhost -port=9334 -mdir=./2 -peers=localhost:9333,localhost:9334,localhost:9335
 weed master -ip=localhost -port=9335 -mdir=./3 -peers=localhost:9333,localhost:9334,localhost:9335
 # now start the volume servers, specifying any one of the master server
-weed volume -dir=./1 -port=8080 -mserver=localhost:9333,localhost:9334,localhost:9335
-weed volume -dir=./2 -port=8081 -mserver=localhost:9333,localhost:9334,localhost:9335
-weed volume -dir=./3 -port=8082 -mserver=localhost:9333,localhost:9334,localhost:9335
+weed volume -dir=./1 -port=8080 -master=localhost:9333,localhost:9334,localhost:9335
+weed volume -dir=./2 -port=8081 -master=localhost:9333,localhost:9334,localhost:9335
+weed volume -dir=./3 -port=8082 -master=localhost:9333,localhost:9334,localhost:9335
 
 # The full list of masters is recommended, but not required.
 # You can only specify any master servers.
-weed volume -dir=./3 -port=8082 -mserver=localhost:9333
-weed volume -dir=./3 -port=8082 -mserver=localhost:9333,localhost:9334
+weed volume -dir=./3 -port=8082 -master=localhost:9333
+weed volume -dir=./3 -port=8082 -master=localhost:9333,localhost:9334
 ```
 
 These 6 commands will actually functioning the same as the previous 3 commands from the cheatsheet.

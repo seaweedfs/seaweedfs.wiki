@@ -108,7 +108,7 @@ spec:
       containers:
       - name: weedvol
         image: 192.168.42.23:80/weed:latest
-        args: ["-log_dir", "/var/containerdata/logs", "volume", "-port", "8080", "-mserver", "haystackservice:9333", "-dir", "/var/containerdata/haystack/volume", "-ip", "haystackservice"]
+        args: ["-log_dir", "/var/containerdata/logs", "volume", "-port", "8080", "-master", "haystackservice:9333", "-dir", "/var/containerdata/haystack/volume", "-ip", "haystackservice"]
         ports:
         - containerPort: 8080
         - containerPort: 18080

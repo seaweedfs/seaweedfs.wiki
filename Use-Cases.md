@@ -54,9 +54,9 @@ weed volume -whiteList="::1,127.0.0.1"
 
 ```bash
 weed master -mdir="/tmp/mdata" -defaultReplication="001" -ip="localhost" -port=9334
-weed volume -dir=/tmp/vol1/ -mserver="localhost:9334" -ip="localhost" -port=8081
-weed volume -dir=/tmp/vol2/ -mserver="localhost:9334" -ip="localhost" -port=8082
-weed volume -dir=/tmp/vol3/ -mserver="localhost:9334" -ip="localhost" -port=8083
+weed volume -dir=/tmp/vol1/ -master="localhost:9334" -ip="localhost" -port=8081
+weed volume -dir=/tmp/vol2/ -master="localhost:9334" -ip="localhost" -port=8082
+weed volume -dir=/tmp/vol3/ -master="localhost:9334" -ip="localhost" -port=8083
 ```
 
 ```bash
@@ -99,8 +99,8 @@ start
 
 ```bash
 weed master -mdir="/tmp/mdata" -defaultReplication="001" -ip="localhost" -port=9334
-weed volume -dir=/tmp/vol1/ -mserver="localhost:9334" -ip="localhost" -port=8081
-weed volume -dir=/tmp/vol2/ -mserver="localhost:9334" -ip="localhost" -port=8082
+weed volume -dir=/tmp/vol1/ -master="localhost:9334" -ip="localhost" -port=8081
+weed volume -dir=/tmp/vol2/ -master="localhost:9334" -ip="localhost" -port=8082
 ```
 
 so we finished moving data of localhost:8083 to localhost:8081/localhost:8082 

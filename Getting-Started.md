@@ -36,9 +36,9 @@ Usually volume servers are spread on different computers. They can have differen
 Usually you would need to specify the available disk space, the Weed Master location, and the storage folder.
 
 ```bash
-./weed volume -max=100 -mserver="localhost:9333" -dir="./data"
+./weed volume -max=100 -master="localhost:9333" -dir="./data"
 ```
-If you are using a custom gRPC port for master, the address format for `mserver` is `<host>:<port>.<grpcPort>`. By default the gRPC port is `port + 10000`.
+If you are using a custom gRPC port for master, the address format for `-master` is `<host>:<port>.<grpcPort>`. By default the gRPC port is `port + 10000`.
 
 ### Cheat Sheet: Setup One Master Server and One Volume Server
 
@@ -79,7 +79,7 @@ Use with docker is easy as run locally, you can pass all args like above. But yo
 docker run -p 9333:9333 --name master chrislusf/seaweedfs master -ip=master
 ```
 ```
-docker run -p 8080:8080 -p 18080:18080 --name volume --link master chrislusf/seaweedfs volume -max=5 -mserver="master:9333" -port=8080
+docker run -p 8080:8080 -p 18080:18080 --name volume --link master chrislusf/seaweedfs volume -max=5 -master="master:9333" -port=8080
 ```
 #### With Compose ####
 But with Compose it's easiest.

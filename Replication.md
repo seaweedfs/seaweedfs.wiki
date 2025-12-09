@@ -68,13 +68,13 @@ Basically, the way it works is:
 2. start volume servers as this:
 
    ```bash
-   ./weed volume -port=8081 -dir=/tmp/1 -max=100 -mserver="master_address:9333" -dataCenter=dc1 -rack=rack1
-   ./weed volume -port=8082 -dir=/tmp/2 -max=100 -mserver="master_address:9333" -dataCenter=dc1 -rack=rack1
+   ./weed volume -port=8081 -dir=/tmp/1 -max=100 -master="master_address:9333" -dataCenter=dc1 -rack=rack1
+   ./weed volume -port=8082 -dir=/tmp/2 -max=100 -master="master_address:9333" -dataCenter=dc1 -rack=rack1
    ```
 On another rack,
    ```bash
-   ./weed volume -port=8081 -dir=/tmp/1 -max=100 -mserver="master_address:9333" -dataCenter=dc1 -rack=rack2
-   ./weed volume -port=8082 -dir=/tmp/2 -max=100 -mserver="master_address:9333" -dataCenter=dc1 -rack=rack2
+   ./weed volume -port=8081 -dir=/tmp/1 -max=100 -master="master_address:9333" -dataCenter=dc1 -rack=rack2
+   ./weed volume -port=8082 -dir=/tmp/2 -max=100 -master="master_address:9333" -dataCenter=dc1 -rack=rack2
    ```
 
 No change to Submitting, Reading, and Deleting files.

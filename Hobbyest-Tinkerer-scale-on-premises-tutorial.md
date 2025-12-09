@@ -41,7 +41,7 @@ Creating a hobbyist-scale storage network with heterogeneous commodity hardware 
 
 1. On each storage node, start a volume server that connects to the master:
    ```
-   weed volume -mserver=master_node_IP:9333 -port=8080 -dir=/data1/seaweedfs/volume
+   weed volume -master=master_node_IP:9333 -port=8080 -dir=/data1/seaweedfs/volume
    ```
    Adjust the directory as needed for your setup.  I typically have data drives mounted with a consistent naming strategy and separate from the operating system storage.
 

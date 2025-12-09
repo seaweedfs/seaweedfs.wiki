@@ -48,7 +48,7 @@ services:
     ports:
       - 8080:8080
       - 18080:18080
-    command: weed volume -mserver=<public IP of server 1>:9333 -dir=/data/seaweedfs/volume -ip=<public ip of this server (server2)>
+    command: weed volume -master=<public IP of server 1>:9333 -dir=/data/seaweedfs/volume -ip=<public ip of this server (server2)>
 ```
 
 5. `docker-compose up` on both servers and check that the master sees the volume
@@ -124,7 +124,7 @@ services:
     ports:
       - 8080:8080
       - 18080:18080
-    command: weed volume -mserver=<master server ip>:9333 -dir=/data/seaweedfs/volume -ip=<publicIp>
+    command: weed volume -master=<master server ip>:9333 -dir=/data/seaweedfs/volume -ip=<publicIp>
 
   volume-sdb:
     build: .
@@ -136,7 +136,7 @@ services:
     ports:
       - 8081:8081
       - 18081:18081
-    command: weed volume -mserver=<master server ip>:9333 -dir=/data/seaweedfs/volume -ip=<publicIp>  -port=8081
+    command: weed volume -master=<master server ip>:9333 -dir=/data/seaweedfs/volume -ip=<publicIp>  -port=8081
 ```
 
 ## High availability
