@@ -261,10 +261,16 @@ curl -X PUT -H "If-None-Match: *" -d "new content" "http://localhost:8333/mybuck
 
 # S3 Authentication
 
-By default, the access key and secret key to access `weed s3` is not authenticated. To enable credential based access, you can choose static or dynamic configuration:
-* **Dynamic Configuration**: setup auth with `s3.configure` in `weed shell`
-* **Static Configuration**: create a config.json file similar to the example below, and specify it via `weed s3 -config=config.json`
-* **OIDC/JWT (Web Identity)**: for Keycloak and other OpenID providers, see [[Keycloak Integration]] for STS and JWT to S3 usage
+> **For a complete overview of S3 configuration options, see [[S3 Configuration]].**
+
+By default, the access key and secret key to access `weed s3` is not authenticated. To enable credential based access, you can choose from:
+
+| Method | Option | Documentation |
+|--------|--------|---------------|
+| **Static Configuration** | `-s3.config=config.json` | [[S3 Credentials]] |
+| **Dynamic Configuration** | `s3.configure` in weed shell | See below |
+| **Admin UI** | Web interface | [[Admin UI]] |
+| **OIDC/JWT (Web Identity)** | `-s3.iam.config=iam.json` | [[OIDC Integration]] |
 
 ## Dynamic Configuration
 

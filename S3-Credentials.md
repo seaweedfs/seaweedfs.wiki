@@ -1,5 +1,13 @@
 # S3 Credentials
 
+> **This page covers basic S3 credentials** using the `-s3.config` / `-config` option.
+> 
+> For advanced IAM features (OIDC, STS, IAM policies), see [[OIDC Integration]] which uses the `-s3.iam.config` / `-iam.config` option.
+>
+> For a comparison of both options, see [[S3 Configuration]].
+
+---
+
 SeaweedFS S3 API supports multiple authentication methods with a clear priority system. This page explains how to configure S3 credentials for your SeaweedFS setup.
 
 ## Authentication Methods

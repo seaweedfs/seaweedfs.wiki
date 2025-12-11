@@ -108,4 +108,4 @@ aws --endpoint-url http://localhost:8333 s3 cp file.txt s3://bucket/sse-s3.txt \
 ```
 
 ## OIDC/JWT to S3
-For Keycloak and other OIDC providers, you can obtain a JWT and access S3 directly (or use STS to assume a role). See [[Keycloak Integration]].
+For Keycloak and other OIDC providers, you can obtain a JWT and access S3 directly (or use STS to assume a role). See [[OIDC Integration]].

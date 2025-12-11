@@ -68,17 +68,11 @@
 * [[Gateway to Remote Object Storage]]
 
 ### AWS S3 API
-* [[S3 Credentials]]
 * [[Amazon S3 API]]
 * [[S3 Conditional Operations]]
 * [[S3 CORS]]
 * [[S3 Object Lock and Retention]]
 * [[S3 Object Versioning]]
-* [[AWS CLI with SeaweedFS]]
-* [[s3cmd with SeaweedFS]]
-* [[rclone with SeaweedFS]]
-* [[restic with SeaweedFS]]
-* [[nodejs with Seaweed S3]]
 * [[S3 API Benchmark]]
 * [[S3 API FAQ]]
 * [[S3 Bucket Quota]]
@@ -87,15 +81,24 @@
 * [[S3 Nginx Proxy]]
 * [[Docker Compose for S3]]
 
+### S3 Authentication & IAM
+* [[S3 Configuration]] - Start Here
+* [[S3 Credentials]] (`-s3.config`)
+* [[OIDC Integration]] (`-s3.iam.config`)
+* [[Amazon IAM API]]
+* [[AWS IAM CLI]]
+
 ### Server-Side Encryption
 * [[Server-Side Encryption]]
 * [[Server-Side Encryption SSE-KMS]]
 * [[Server-Side Encryption SSE-C]]
 
-### AWS IAM
-* [[Amazon IAM API]]
-* [[AWS IAM CLI]]
-* [[Keycloak Integration]]
+### S3 Client Tools
+* [[AWS CLI with SeaweedFS]]
+* [[s3cmd with SeaweedFS]]
+* [[rclone with SeaweedFS]]
+* [[restic with SeaweedFS]]
+* [[nodejs with Seaweed S3]]
 
 ### Machine Learning
 * [[TensorFlow with SeaweedFS]]
