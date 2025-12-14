@@ -194,11 +194,37 @@ See [[S3 Credentials]] for detailed information on each method.
 
 ---
 
+## Embedded IAM API
+
+Starting with SeaweedFS 3.x, the IAM API is embedded in the S3 server by default. This allows managing users, access keys, and policies using AWS IAM CLI commands on the same endpoint as S3.
+
+```bash
+# Start S3 with embedded IAM (default)
+weed s3 -filer=localhost:8888
+
+# IAM and S3 use the same endpoint
+aws --endpoint http://localhost:8333 iam create-user --user-name bob
+aws --endpoint http://localhost:8333 s3 ls
+```
+
+### Disabling Embedded IAM
+
+If you don't need IAM API functionality, you can disable it:
+
+```bash
+weed s3 -iam=false -filer=localhost:8888
+```
+
+See [[Amazon IAM API]] for detailed IAM usage.
+
+---
+
 ## Related Documentation
 
 - [[S3 Credentials]] - Detailed documentation for basic credentials
 - [[OIDC Integration]] - OIDC/STS integration guide
 - [[Amazon S3 API]] - S3 API compatibility reference
-- [[Amazon IAM API]] - IAM API support
+- [[Amazon IAM API]] - IAM API support (embedded in S3)
+- [[AWS IAM CLI]] - AWS CLI examples for IAM
 - [[Admin UI]] - Web-based credential management
 

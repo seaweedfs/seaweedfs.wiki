@@ -1,34 +1,107 @@
-# Installation
+# AWS IAM CLI with SeaweedFS
 
-See [AWS-CLI-with-SeaweedFS](https://github.com/seaweedfs/seaweedfs/wiki/AWS-CLI-with-SeaweedFS#installation)
+This guide shows how to use the AWS CLI to manage IAM users, access keys, and policies in SeaweedFS.
 
-# Execute commands
+## Installation
 
-## Pre-requisite
+See [AWS-CLI-with-SeaweedFS](https://github.com/seaweedfs/seaweedfs/wiki/AWS-CLI-with-SeaweedFS#installation) for AWS CLI installation instructions.
 
-* Remove `-s3.config` params
-* Create an admin through `weed shell`, and use these credentials to access IAM
+## Prerequisites
 
-e.g.:
-```
-s3.configure -apply -user admin -access_key some_access_key1 -secret_key some_secret_key1 -actions Admin
-```
+### 1. Start SeaweedFS with S3/IAM
 
-## Create S3 credentials 
-
-Make sure you are using the admin:
+The IAM API is embedded in the S3 server by default:
 
 ```bash
-export AWS_ACCESS_KEY_ID=some_access_key1
-export AWS_SECRET_ACCESS_KEY=some_secret_key1
+# Start with embedded IAM (default)
+weed s3 -filer=localhost:8888
+
+# Or with weed server
+weed server -s3
 ```
 
-Create user and access key
+### 2. Create Admin Credentials
+
+Create an admin user to manage IAM:
+
+```bash
+echo 's3.configure -apply -user admin -access_key admin_access_key -secret_key admin_secret_key -actions Admin' | weed shell
 ```
-aws --endpoint http://127.0.0.1:8111 iam create-access-key --user-name Bob
+
+### 3. Configure AWS CLI
+
+Set the endpoint to your S3 server (IAM uses the same endpoint):
+
+```bash
+export AWS_ACCESS_KEY_ID=admin_access_key
+export AWS_SECRET_ACCESS_KEY=admin_secret_key
+
+# IAM and S3 use the same endpoint
+export AWS_ENDPOINT=http://localhost:8333
+```
+
+---
+
+## User Management
+
+### Create a User
+
+```bash
+aws --endpoint $AWS_ENDPOINT iam create-user --user-name bob
+```
+
+Output:
+```json
+{
+    "User": {
+        "UserName": "bob"
+    }
+}
+```
+
+### List Users
+
+```bash
+aws --endpoint $AWS_ENDPOINT iam list-users
+```
+
+Output:
+```json
+{
+    "Users": [
+        { "UserName": "admin" },
+        { "UserName": "bob" }
+    ]
+}
+```
+
+### Get User Details
+
+```bash
+aws --endpoint $AWS_ENDPOINT iam get-user --user-name bob
+```
+
+### Delete User
+
+```bash
+aws --endpoint $AWS_ENDPOINT iam delete-user --user-name bob
+```
+
+---
+
+## Access Key Management
+
+### Create Access Key
+
+```bash
+aws --endpoint $AWS_ENDPOINT iam create-access-key --user-name bob
+```
+
+Output:
+```json
 {
     "AccessKey": {
-        "UserName": "Bob",
+        "UserName": "bob",
         "AccessKeyId": "X8R439UM7OSQJX28I9QTP",
         "Status": "Active",
         "SecretAccessKey": "FLh9yeeYhzA7qsiyLIXsvuhv4g2cSgoUJJe/EqZw1z"
@@ -36,9 +109,56 @@ aws --endpoint http://127.0.0.1:8111 iam create-access-key --user-name Bob
 }
 ```
 
-Create read only access to the bucket
+### List Access Keys
+
+```bash
+aws --endpoint $AWS_ENDPOINT iam list-access-keys --user-name bob
 ```
-echo '
+
+Output:
+```json
+{
+    "AccessKeyMetadata": [
+        {
+            "UserName": "bob",
+            "AccessKeyId": "X8R439UM7OSQJX28I9QTP",
+            "Status": "Active"
+        }
+    ]
+}
+```
+
+### Delete Access Key
+
+```bash
+aws --endpoint $AWS_ENDPOINT iam delete-access-key --user-name bob --access-key-id X8R439UM7OSQJX28I9QTP
+```
+
+### Self-Service: Manage Your Own Keys
+
+Users can manage their own access keys without admin privileges:
+
+```bash
+# Set credentials for the user
+export AWS_ACCESS_KEY_ID=bob_access_key
+export AWS_SECRET_ACCESS_KEY=bob_secret_key
+
+# Create a new key for yourself (no --user-name needed)
+aws --endpoint $AWS_ENDPOINT iam create-access-key
+
+# List your own keys
+aws --endpoint $AWS_ENDPOINT iam list-access-keys
+```
+
+---
+
+## Policy Management
+
+### Create and Attach a Read-Only Policy
+
+```bash
+# Create policy document
+cat > readonly-policy.json << 'EOF'
 {
   "Version": "2012-10-17",
   "Statement": [
@@ -49,22 +169,93 @@ echo '
         "s3:List*"
       ],
       "Resource": [
-        "arn:aws:s3:::EXAMPLE-BUCKET/*"
+        "arn:aws:s3:::my-bucket",
+        "arn:aws:s3:::my-bucket/*"
       ]
     }
   ]
 }
-' > S3-read-only-example-bucket.policy
-aws --endpoint http://127.0.0.1:8111 iam put-user-policy --user-name Bob --policy-name ExamplePolicy --policy-document file://S3-read-only-example-bucket.policy
+EOF
+
+# Attach to user
+aws --endpoint $AWS_ENDPOINT iam put-user-policy \
+  --user-name bob \
+  --policy-name ReadOnlyPolicy \
+  --policy-document file://readonly-policy.json
 ```
 
-Checking
+### Create Read-Write Policy for Specific Bucket
+
+```bash
+cat > readwrite-policy.json << 'EOF'
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": [
+        "s3:Get*",
+        "s3:Put*",
+        "s3:Delete*",
+        "s3:List*"
+      ],
+      "Resource": [
+        "arn:aws:s3:::data-bucket",
+        "arn:aws:s3:::data-bucket/*"
+      ]
+    }
+  ]
+}
+EOF
+
+aws --endpoint $AWS_ENDPOINT iam put-user-policy \
+  --user-name bob \
+  --policy-name DataBucketAccess \
+  --policy-document file://readwrite-policy.json
 ```
+
+### Get User Policy
+
+```bash
+aws --endpoint $AWS_ENDPOINT iam get-user-policy \
+  --user-name bob \
+  --policy-name ReadOnlyPolicy
+```
+
+### Delete User Policy
+
+```bash
+aws --endpoint $AWS_ENDPOINT iam delete-user-policy \
+  --user-name bob \
+  --policy-name ReadOnlyPolicy
+```
+
+---
+
+## Verify Configuration
+
+Check the current S3/IAM configuration:
+
+```bash
 echo 's3.configure' | weed shell
+```
+
+Output:
+```json
 {
   "identities": [
     {
-      "name": "Bob",
+      "name": "admin",
+      "credentials": [
+        {
+          "accessKey": "admin_access_key",
+          "secretKey": "admin_secret_key"
+        }
+      ],
+      "actions": ["Admin"]
+    },
+    {
+      "name": "bob",
       "credentials": [
         {
           "accessKey": "X8R439UM7OSQJX28I9QTP",
@@ -72,31 +263,59 @@ echo 's3.configure' | weed shell
         }
       ],
       "actions": [
-        "Read:EXAMPLE-BUCKET",
-        "List:EXAMPLE-BUCKET"
+        "Read:my-bucket",
+        "List:my-bucket"
       ]
     }
   ]
 }
 ```
 
-## Show S3 credentials
+---
 
-List access keys
-```
-aws --endpoint http://127.0.0.1:8111 iam list-access-keys
+## Complete Workflow Example
+
+```bash
+# 1. Set admin credentials
+export AWS_ACCESS_KEY_ID=admin_key
+export AWS_SECRET_ACCESS_KEY=admin_secret
+export AWS_ENDPOINT=http://localhost:8333
+
+# 2. Create a new user
+aws --endpoint $AWS_ENDPOINT iam create-user --user-name alice
+
+# 3. Create access key for the user
+aws --endpoint $AWS_ENDPOINT iam create-access-key --user-name alice
+
+# 4. Create a read-only policy
+cat > alice-policy.json << 'EOF'
 {
-    "AccessKeyMetadata": [
-        {
-            "UserName": "iam",
-            "AccessKeyId": "B04R0WM64L0DAJ0N9LFZ",
-            "Status": "Active"
-        },
-        {
-            "UserName": "Bob",
-            "AccessKeyId": "X8R439UM7OSQJX28I9QTP",
-            "Status": "Active"
-        }
-    ]
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": ["s3:Get*", "s3:List*"],
+      "Resource": ["arn:aws:s3:::shared-bucket/*"]
+    }
+  ]
 }
+EOF
+
+# 5. Attach policy to user
+aws --endpoint $AWS_ENDPOINT iam put-user-policy \
+  --user-name alice \
+  --policy-name SharedBucketReadOnly \
+  --policy-document file://alice-policy.json
+
+# 6. Verify
+echo 's3.configure' | weed shell
 ```
+
+---
+
+## Related Documentation
+
+- [[Amazon IAM API]] - IAM API reference
+- [[S3 Credentials]] - Credential management options
+- [[AWS CLI with SeaweedFS]] - General AWS CLI setup
+- [[S3 Configuration]] - S3 server configuration

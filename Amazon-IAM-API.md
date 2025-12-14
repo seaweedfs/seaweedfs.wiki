@@ -1,28 +1,180 @@
-To be compatible with Amazon IAM API, a separate "weed iam" command is provided.
+# Amazon IAM API
 
-# How it works?
-`weed iam` will start a stateless gateway server to bridge the Amazon IAM API to SeaweedFS Filer. 
+SeaweedFS provides AWS IAM API compatibility for managing users, access keys, and policies.
 
-# Supported APIs only POST actions
+## Embedded IAM (Default)
 
+Starting with SeaweedFS 3.x, the IAM API is **embedded in the S3 server by default**. This means:
+
+- IAM API is available on the same port as S3 (default: 8333)
+- No need to run a separate IAM server
+- Simplified deployment - single process handles both S3 and IAM
+
+### Starting S3 with Embedded IAM
+
+```bash
+# IAM is enabled by default
+weed s3 -filer=localhost:8888
+
+# Or with weed server
+weed server -s3
+
+# To explicitly disable embedded IAM
+weed s3 -iam=false -filer=localhost:8888
 ```
-* CreateAccessKey
-* ListAccessKeys
-* DeleteAccessKey
-* CreateUser
-* ListUsers
-* GetUser
-* UpdateUser
-* DeleteUser
-* CreatePolicy
-* PutUserPolicy
-* GetUserPolicy
-* DeleteUserPolicy
+
+### Accessing the Embedded IAM API
+
+The IAM API is available at the root path (`/`) of the S3 server using POST requests with an `Action` parameter:
+
+```bash
+# IAM endpoint is the same as S3 endpoint
+export AWS_ENDPOINT=http://localhost:8333
 ```
 
-# Authentication
+---
 
-By default, the access key and secret key to access weed iam is not authenticated. To enable credential based access, create an admin credentials to the example below
+## Standalone IAM (Deprecated)
+
+> **Note**: The standalone `weed iam` command is deprecated. Please use the embedded IAM in the S3 server instead.
+
+For backwards compatibility, you can still run a separate IAM server:
+
+```bash
+weed iam -filer=localhost:8888 -port=8111
 ```
-echo 's3.configure -access_key some_access_key1 -secret_key some_secret_key1 -user iam -actions Admin -apply' | weed shell
+
+---
+
+## Supported IAM Actions
+
+| Action | Description | Self-Service |
+|--------|-------------|--------------|
+| `CreateUser` | Create a new IAM user | Admin only |
+| `DeleteUser` | Delete an IAM user | Admin only |
+| `GetUser` | Get user details | Yes (own user) |
+| `UpdateUser` | Update user properties | Admin only |
+| `ListUsers` | List all users | Admin only |
+| `CreateAccessKey` | Create access key for user | Yes (own keys) |
+| `DeleteAccessKey` | Delete access key | Yes (own keys) |
+| `ListAccessKeys` | List access keys for user | Yes (own keys) |
+| `CreatePolicy` | Validate a policy document | Admin only |
+| `PutUserPolicy` | Attach inline policy to user | Admin only |
+| `GetUserPolicy` | Get user's inline policy | Admin only |
+| `DeleteUserPolicy` | Remove user's inline policy | Admin only |
+
+### Self-Service Operations
+
+Users can manage their own access keys without admin privileges:
+- Create, delete, and list their own access keys
+- View their own user information
+
+Operations on other users require `Admin` action permission.
+
+---
+
+## Authentication
+
+### Setting Up Admin Credentials
+
+Before using the IAM API, create an admin user with the `Admin` action:
+
+```bash
+echo 's3.configure -access_key admin_key -secret_key admin_secret -user admin -actions Admin -apply' | weed shell
 ```
+
+### Using the IAM API
+
+Set environment variables for AWS CLI:
+
+```bash
+export AWS_ACCESS_KEY_ID=admin_key
+export AWS_SECRET_ACCESS_KEY=admin_secret
+export AWS_ENDPOINT=http://localhost:8333  # S3/IAM endpoint
+```
+
+---
+
+## Examples
+
+### Create a User and Access Key
+
+```bash
+# Create user
+aws --endpoint $AWS_ENDPOINT iam create-user --user-name alice
+
+# Create access key for user
+aws --endpoint $AWS_ENDPOINT iam create-access-key --user-name alice
+```
+
+### Attach a Policy to User
+
+```bash
+# Create policy document
+cat > policy.json << 'EOF'
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": ["s3:Get*", "s3:List*"],
+      "Resource": ["arn:aws:s3:::my-bucket/*"]
+    }
+  ]
+}
+EOF
+
+# Attach policy to user
+aws --endpoint $AWS_ENDPOINT iam put-user-policy \
+  --user-name alice \
+  --policy-name ReadOnlyPolicy \
+  --policy-document file://policy.json
+```
+
+### List Users and Access Keys
+
+```bash
+# List all users
+aws --endpoint $AWS_ENDPOINT iam list-users
+
+# List access keys for a user
+aws --endpoint $AWS_ENDPOINT iam list-access-keys --user-name alice
+```
+
+### Self-Service: User Managing Their Own Keys
+
+A non-admin user can manage their own access keys:
+
+```bash
+# Set credentials for the user
+export AWS_ACCESS_KEY_ID=alice_access_key
+export AWS_SECRET_ACCESS_KEY=alice_secret_key
+
+# User can create additional access keys for themselves
+aws --endpoint $AWS_ENDPOINT iam create-access-key
+# (no --user-name needed, defaults to authenticated user)
+
+# List own access keys
+aws --endpoint $AWS_ENDPOINT iam list-access-keys
+```
+
+---
+
+## Configuration Storage
+
+IAM configurations are stored on the filer at `/etc/iam/identity.json`. Changes are automatically propagated to all S3 servers subscribed to filer metadata events.
+
+You can view the current configuration:
+
+```bash
+echo 's3.configure' | weed shell
+```
+
+---
+
+## Related Documentation
+
+- [[AWS IAM CLI]] - AWS CLI examples for IAM operations
+- [[S3 Credentials]] - Managing S3 access credentials
+- [[S3 Configuration]] - S3 server configuration options
+- [[Amazon S3 API]] - S3 API compatibility
