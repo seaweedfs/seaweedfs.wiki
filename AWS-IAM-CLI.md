@@ -87,6 +87,18 @@ aws --endpoint $AWS_ENDPOINT iam get-user --user-name bob
 aws --endpoint $AWS_ENDPOINT iam delete-user --user-name bob
 ```
 
+### Enable/Disable User
+
+Disable or re-enable a user without deleting them:
+
+```bash
+# Disable a user (all their access keys will stop working)
+aws --endpoint $AWS_ENDPOINT iam set-user-status --user-name bob --status Inactive
+
+# Re-enable the user
+aws --endpoint $AWS_ENDPOINT iam set-user-status --user-name bob --status Active
+```
+
 ---
 
 ## Access Key Management
@@ -132,6 +144,24 @@ Output:
 
 ```bash
 aws --endpoint $AWS_ENDPOINT iam delete-access-key --user-name bob --access-key-id X8R439UM7OSQJX28I9QTP
+```
+
+### Update Access Key Status
+
+Deactivate or reactivate an access key without deleting it:
+
+```bash
+# Deactivate an access key
+aws --endpoint $AWS_ENDPOINT iam update-access-key \
+  --user-name bob \
+  --access-key-id X8R439UM7OSQJX28I9QTP \
+  --status Inactive
+
+# Reactivate the access key
+aws --endpoint $AWS_ENDPOINT iam update-access-key \
+  --user-name bob \
+  --access-key-id X8R439UM7OSQJX28I9QTP \
+  --status Active
 ```
 
 ### Self-Service: Manage Your Own Keys
