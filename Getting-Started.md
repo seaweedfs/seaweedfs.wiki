@@ -18,7 +18,7 @@ This gives you a complete SeaweedFS setup including S3 compatibility, all access
 
 ---
 
-## Traditional Setup (For Advanced Users)
+## Multi-Component Setup (For Production and Advanced Users)
 
 For production deployments or if you prefer separating components, follow the manual setup instructions below.
 
