@@ -126,29 +126,6 @@ aws s3 --endpoint-url=http://localhost:8333 cp s3://my-bucket/myfile.txt ./
 - **Purpose**: Cluster topology and volume management
 - **Monitor volume distribution** across servers
 
-## WebDAV Access
-
-Mount the WebDAV server on your system:
-
-### macOS
-1. Open Finder
-2. Press Cmd+K (or Go → Connect to Server)
-3. Enter: `http://localhost:7333/`
-4. Files are accessible at `/buckets/`
-
-### Linux
-```bash
-sudo apt-get install davfs2
-sudo mount -t davfs http://localhost:7333/ /mnt/webdav
-# Files at /mnt/webdav/buckets/
-```
-
-### Windows
-1. In File Explorer, right-click on "This PC"
-2. Select "Map network drive"
-3. Enter: `\\localhost:7333`
-4. Files are accessible as network drive
-
 ## Common Options
 
 ```bash
