@@ -1,8 +1,26 @@
 # Getting Started
 
-## Installing SeaweedFS
+## Quick Start with `weed mini` (Recommended for Beginners)
 
-Download the latest official release from https://github.com/seaweedfs/seaweedfs/releases.
+The easiest way to get started with SeaweedFS is using the `weed mini` command, which starts all components in one process with sensible defaults:
+
+```bash
+weed mini -dir=/data
+```
+
+This gives you a complete SeaweedFS setup including S3 compatibility, all accessible via simple web interfaces. See [Quick-Start-with-weed-mini.md](Quick-Start-with-weed-mini.md) for detailed instructions.
+
+**Perfect for:**
+- Learning SeaweedFS
+- Development and testing
+- S3 beginners
+- Prototyping
+
+---
+
+## Traditional Setup (For Advanced Users)
+
+For production deployments or if you prefer separating components, follow the manual setup instructions below.
 
 Decompress the downloaded file. You will only find one executable file, either "weed" on most systems or "weed.exe" on windows.
 

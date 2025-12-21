@@ -1,6 +1,7 @@
 ###  Introduction
 * [[Components]]
 * [[Getting Started]]
+* [[Quick Start with weed mini]]
 * [[Production Setup]]
 * [[Benchmarks]]
 * [[FAQ]]
