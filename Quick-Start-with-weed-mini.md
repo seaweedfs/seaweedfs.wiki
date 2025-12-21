@@ -1,5 +1,7 @@
 # Quick Start with `weed mini`
 
+> **⚠️ Warning**: The `weed mini` command is designed for learning, development, and testing only. It may not guarantee backward compatibility between versions and **should not be used in production environments**. For production deployments, use the [Multi-Component Setup](Getting-Started.md#multi-component-setup-for-production-and-advanced-users).
+
 ## Overview
 
 `weed mini` is an all-in-one SeaweedFS command designed specifically for S3 beginners, small deployments, and development environments. It starts all essential SeaweedFS components in a single process with optimized defaults.

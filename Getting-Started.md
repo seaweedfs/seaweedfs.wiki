@@ -2,6 +2,8 @@
 
 ## Quick Start with `weed mini` (Recommended for Beginners)
 
+> **⚠️ Warning**: The `weed mini` command is for learning and development only. It may not guarantee backward compatibility and **should not be used in production**. For production use, see [Multi-Component Setup](#multi-component-setup-for-production-and-advanced-users) below.
+
 The easiest way to get started with SeaweedFS is using the `weed mini` command, which starts all components in one process with sensible defaults:
 
 ```bash
