@@ -2,7 +2,10 @@
 
 Add your name here if your company is using SeaweedFS.
 
+* [Zyner](https://zyner.org), non profit organization in Sweden focusing on IT.
+
 * https://www.jonahnz.com
+
 * [4Sight Imaging](https://www.4sightimaging.com/)
 
 * [Hypixel](https://hypixel.net/threads/dev-blog-5-storing-your-skyblock-island.2190753/)
