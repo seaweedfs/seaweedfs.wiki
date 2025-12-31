@@ -76,6 +76,8 @@ weed mini -s3.config=/path/to/s3.json
 weed s3 -filer=localhost:8888 -iam.config=/path/to/iam.json
 # OR
 weed server -s3 -s3.iam.config=/path/to/iam.json
+# OR
+weed mini -s3.iam.config=/path/to/iam.json
 ```
 
 ### Configuration Format
