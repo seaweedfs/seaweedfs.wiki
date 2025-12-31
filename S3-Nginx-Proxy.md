@@ -157,6 +157,7 @@ server {
 	ssl_certificate /{path_to_ssl_cert}/cert.pem;
 	ssl_certificate_key /{path_to_ssl_cert}/key.pem;
 }
+```
 
 ## Kubernetes Ingress
 
