@@ -1,6 +1,7 @@
 
 
 For an overview of SeaweedFS security architecture and communication layers, see [[Security-Overview]].
+For FIPS 140-3 compliance information, see [[Cryptography-and-FIPS-Compliance]].
 
 The first step is generating `security.toml` file via `weed scaffold -config=security`:
 

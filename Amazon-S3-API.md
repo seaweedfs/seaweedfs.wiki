@@ -60,7 +60,7 @@ To be sure, you can look at the function defined in the files `weed/s3api/s3api_
 * GetObject / HeadObject (returns x-amz-meta-* headers)
 * CopyObject (with metadata directive)
 
-// Server-Side Encryption (NEW)
+// Server-Side Encryption
 * PutObject (with SSE-KMS, SSE-C, SSE-S3)
 * GetObject (with automatic decryption)
 * HeadObject (with encryption metadata)
@@ -68,7 +68,7 @@ To be sure, you can look at the function defined in the files `weed/s3api/s3api_
 * Multipart uploads with encryption
 * Bucket default encryption
 
-// Conditional Operations (NEW)
+// Conditional Operations
 * All object operations support conditional headers:
   - If-Match
   - If-None-Match
@@ -114,10 +114,17 @@ To be sure, you can look at the function defined in the files `weed/s3api/s3api_
 * GetObjectLegalHold
 * PutObjectLegalHold
 * BypassGovernanceRetention (via x-amz-bypass-governance-retention header)
+
+// Bucket Policies
+* PutBucketPolicy
+* GetBucketPolicy
+* DeleteBucketPolicy
+* Supported Conditions:
+  - s3:ExistingObjectTag
 ```
 
 Not included:
-* Policy
+
 
 # User Metadata (Custom Attributes)
 
