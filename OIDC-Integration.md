@@ -85,6 +85,8 @@ The IAM configuration file has these main sections:
         "jwksUri": "https://idp.example.com/.well-known/jwks.json",
         "userInfoUri": "https://idp.example.com/userinfo",
         "scopes": ["openid", "profile", "email", "groups"],
+        "tlsCaCert": "/etc/seaweedfs/certs/ca.pem",
+        "tlsInsecureSkipVerify": false,
         "roleMapping": {
           "rules": [
             { "claim": "groups", "value": "admins", "role": "arn:aws:iam::role/S3AdminRole" }
@@ -96,6 +98,12 @@ The IAM configuration file has these main sections:
   ]
 }
 ```
+
+| Field | Description |
+|-------|-------------|
+| `tlsCaCert` | Optional path to a CA certificate file for verifying the provider's TLS certificate. |
+| `tlsInsecureSkipVerify` | Optional boolean to skip TLS verification (default: false). Use only for testing. |
+
 
 ### Policies
 
