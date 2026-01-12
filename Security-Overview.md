@@ -127,7 +127,7 @@ HTTP requests to the filer.
 
 ### JWT Scoping
 
-Starting with recent versions (PR #8014), the Filer HTTP JWT can optionally include claims to restrict access to specific paths and HTTP methods.
+The Filer HTTP JWT can optionally include claims to restrict access to specific paths and HTTP methods.
 
 *   `allowed_prefixes`: A list of path prefixes. If present, the request path must match at least one of these prefixes.
 *   `allowed_methods`: A list of HTTP methods (e.g., "GET", "POST"). If present, the request method must match one of these methods.
