@@ -79,36 +79,48 @@ The initial IAM config will be created automatically for the `mini` user with th
 3. Navigate to the IAM/Credentials section
 4. Create new identities with S3 credentials
 
+## Default S3 Access
+
+By default, `weed mini` starts in **"Allow All" mode** if no S3 credentials are configured. This is designed for maximum ease of use in development and testing environments.
+
+- **No credentials configured**: All S3 operations are allowed without authentication.
+- **Credentials added**: As soon as *any* credentials are configured (either initially via flags/env vars or dynamically via the Admin UI/Shell), **authentication is automatically enabled** and all requests will then require valid credentials.
+
+### Enabling Authentication
+
+To enable authentication for `weed mini`, use one of the following methods:
+1. **Environment Variables**: Set `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` before starting.
+2. **Config File**: Use the `-s3.config` flag with a JSON credentials file.
+3. **Dynamic Configuration**: Start normally, then add users through the **Admin UI** or **weed shell**. The server will automatically switch from "Allow All" to "Authentication Required" mode.
+
+---
+
 ## Using S3 Endpoint
 
-### Configure S3 Client
+### Unauthenticated Access (Default)
+
+If you haven't configured any credentials, you can use the S3 endpoint with the `--no-sign-request` flag in the AWS CLI:
+
+```bash
+# Create a bucket
+aws s3 --endpoint-url=http://localhost:8333 --no-sign-request mb s3://my-bucket
+
+# List contents
+aws s3 --endpoint-url=http://localhost:8333 --no-sign-request ls s3://my-bucket/
+```
+
+### Authenticated Access
+
+If you have configured credentials, you'll need to use your access keys:
 
 ```bash
 # Using AWS CLI
 aws configure
 # AWS Access Key ID: <your-access-key>
 # AWS Secret Access Key: <your-secret-key>
-# Default region: [leave blank]
-# Default output format: [leave blank]
 
 # Use the local endpoint
-aws s3 --endpoint-url=http://localhost:8333 ls
-```
-
-### Create and Use Buckets
-
-```bash
-# Create a bucket
-aws s3 --endpoint-url=http://localhost:8333 mb s3://my-bucket
-
-# Upload a file
-aws s3 --endpoint-url=http://localhost:8333 cp myfile.txt s3://my-bucket/
-
-# List bucket contents
 aws s3 --endpoint-url=http://localhost:8333 ls s3://my-bucket/
-
-# Download a file
-aws s3 --endpoint-url=http://localhost:8333 cp s3://my-bucket/myfile.txt ./
 ```
 
 ## Web Interfaces

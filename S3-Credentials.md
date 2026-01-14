@@ -321,11 +321,25 @@ Environment variables create global admin access and cannot be scoped to specifi
 
 ## Anonymous Access
 
-By default, if no credentials are configured, SeaweedFS allows anonymous access to all S3 operations. To enable authentication:
+By default, the SeaweedFS S3 gateway handles anonymous access differently depending on whether any credentials have been configured:
 
-1. Configure at least one identity using any of the methods above
-2. Authentication will be automatically enabled
-3. All requests will require valid credentials
+### Allow-All Mode (Default for `weed mini`)
+
+If no S3 credentials have been configured through any of the methods above (config files, filer, or environment variables), the S3 gateway defaults to **Allow-All Mode**. In this mode:
+- All S3 operations are permitted without authentication.
+- This is the default state when starting `weed mini` without any flags or environment variables.
+
+### Authentication Required Mode
+
+As soon as **at least one identity** is configured using any method:
+1. **Authentication is automatically enabled** globally for the S3 gateway.
+2. **Anonymous access is restricted**: All requests will require valid credentials by default.
+3. To allow specific anonymous access to certain buckets after authentication is enabled, you must use [[S3-CORS]] or bucket-level policies.
+
+### Toggling Behavior
+
+- **Initial State**: If you start `weed mini` (or `weed s3`) with credentials, it starts in "Authentication Required" mode.
+- **Dynamic Transition**: If you start `weed mini` without credentials (in "Allow-All" mode) and then add a user via the **Admin UI** or **weed shell**, the server will **automatically transition** to "Authentication Required" mode. All subsequent requests will require valid credentials.
 
 ## Configuration Reloading
 

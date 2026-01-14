@@ -268,12 +268,15 @@ curl -X PUT -H "If-None-Match: *" -d "new content" "http://localhost:8333/mybuck
 
 # S3 Authentication
 
-> **For a complete overview of S3 configuration options, see [[S3 Configuration]].**
+> **For a complete overview of S3 configuration options and priority, see [[S3 Configuration]].**
 
-By default, the access key and secret key to access `weed s3` is not authenticated. To enable credential based access, you can choose from:
+By default, the SeaweedFS S3 gateway starts in **"Allow All" mode** if no credentials have been configured. This means all S3 operations are permitted without authentication.
+
+As soon as **at least one identity** is configured (via config file, env vars, or shell), the gateway **automatically transitions** to "Authentication Required" mode.
 
 | Method | Option | Documentation |
 |--------|--------|---------------|
+| **Allow All (Default)** | (No config) | See [[S3 Credentials]] |
 | **Static Configuration** | `-s3.config=config.json` | [[S3 Credentials]] |
 | **Dynamic Configuration** | `s3.configure` in weed shell | See below |
 | **Admin UI** | Web interface | [[Admin UI]] |
