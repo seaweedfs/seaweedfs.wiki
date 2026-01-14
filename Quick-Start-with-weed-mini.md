@@ -81,7 +81,7 @@ The initial IAM config will be created automatically for the `mini` user with th
 
 ## Default S3 Access
 
-By default, `weed mini` starts in **"Allow All" mode** if no S3 credentials are configured. This is designed for maximum ease of use in development and testing environments.
+By default, the SeaweedFS S3 gateway starts in **"Allow All" mode** if no S3 credentials are configured. This is designed for maximum ease of use in development and testing environments, and it applies to all S3 instances, including `weed mini`.
 
 - **No credentials configured**: All S3 operations are allowed without authentication.
 - **Credentials added**: As soon as *any* credentials are configured (either initially via flags/env vars or dynamically via the Admin UI/Shell), **authentication is automatically enabled** and all requests will then require valid credentials.
