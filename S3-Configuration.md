@@ -193,6 +193,7 @@ With config file:
 | Filer storage | Medium | Yes | Dynamic management |
 | [[Admin UI]] | Medium | Yes | Web-based management |
 | Environment variables | Fallback | No | Development/testing |
+| **Allow All** | Lowest (Fallback) | N/A | Quick start / Dev / Local testing |
 
 See [[S3 Credentials]] for detailed information on each method.
 
