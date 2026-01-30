@@ -82,6 +82,9 @@
 * [[S3 Nginx Proxy]]
 * [[Docker Compose for S3]]
 
+### S3 Table Bucket
+* [[S3 Table Bucket]]
+
 ### S3 Authentication & IAM
 * [[S3 Configuration]] - Start Here
 * [[S3 Credentials]] (`-s3.config`)
