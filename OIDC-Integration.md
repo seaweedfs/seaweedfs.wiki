@@ -10,7 +10,7 @@
 
 This guide shows how to integrate OpenID Connect (OIDC) identity providers with SeaweedFS S3 Gateway using the advanced IAM and STS configuration. It supports:
 
-- Direct OIDC authentication to S3 with Bearer tokens
+- Direct OIDC authentication to S3 with Bearer tokens (RSA and ECDSA)
 - OIDC to STS role assumption using trust policies and role mapping
 
 ## Supported Identity Providers
