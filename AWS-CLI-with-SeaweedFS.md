@@ -16,7 +16,11 @@ Default output format [None]:
 Also, make sure using AWS signature version 4:
 ```
 $ aws configure set default.s3.signature_version s3v4
+```
 
+And configure the S3 endpoint:
+```bash
+export S3_ENDPOINT=http://localhost:8333
 ```
 
 ### Reverse proxy sub-path configuration
@@ -39,31 +43,31 @@ handle_path /s3/* {
 ### Execute commands
 ```
 # list buckets
-$ aws --endpoint-url http://localhost:8333 s3 ls
+$ aws --endpoint-url $S3_ENDPOINT s3 ls
 2019-01-02 01:59:25 newbucket
 
 # list files inside the bucket
-$ aws --endpoint-url http://localhost:8333 s3 ls s3://newbucket
+$ aws --endpoint-url $S3_ENDPOINT s3 ls s3://newbucket
 2019-01-02 12:52:44       6804 password
 
 # make a bucket
-$ aws --endpoint-url http://localhost:8333 s3 mb s3://newbucket3
+$ aws --endpoint-url $S3_ENDPOINT s3 mb s3://newbucket3
 make_bucket: newbucket3
 
 # add an object
-$ aws --endpoint-url http://localhost:8333 s3 cp /etc/passwd s3://newbucket3
+$ aws --endpoint-url $S3_ENDPOINT s3 cp /etc/passwd s3://newbucket3
 upload: ../../../../../etc/passwd to s3://newbucket3/passwd
 
 # copy an object
-$ aws --endpoint-url http://localhost:8333 s3 cp s3://newbucket3/passwd s3://newbucket3/passwd.txt
+$ aws --endpoint-url $S3_ENDPOINT s3 cp s3://newbucket3/passwd s3://newbucket3/passwd.txt
 copy: s3://newbucket3/passwd to s3://newbucket3/passwd.txt
 
 # remove an object
-$ aws --endpoint-url http://localhost:8333 s3 rm s3://newbucket3/passwd
+$ aws --endpoint-url $S3_ENDPOINT s3 rm s3://newbucket3/passwd
 delete: s3://newbucket3/passwd
 
 # remove a bucket
-$ aws --endpoint-url http://localhost:8333 s3 rb s3://newbucket3
+$ aws --endpoint-url $S3_ENDPOINT s3 rb s3://newbucket3
 remove_bucket: newbucket3
 
 ```
@@ -76,7 +80,7 @@ If [authentication](https://github.com/seaweedfs/seaweedfs/wiki/Amazon-S3-API#au
 ```
 
 # presign url, default to 1 hour
-$ aws --endpoint-url http://localhost:8333 s3 presign s3://newbucket/t.txt
+$ aws --endpoint-url $S3_ENDPOINT s3 presign s3://newbucket/t.txt
 http://localhost:8333/newbucket/t.txt?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=some_access_key1%2F20200726%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20200726T161749Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=e0cc153209e414ca8168661f57827aa03ab84e7041ef9270ff639bcc519d24f5
 
 # access the url
@@ -87,7 +91,7 @@ $ curl "http://localhost:8333/newbucket/t.txt?X-Amz-Algorithm=AWS4-HMAC-SHA256&X
 
 ### SSE-KMS
 ```bash
-aws --endpoint-url http://localhost:8333 s3 cp file.txt s3://bucket/kms.txt \
+aws --endpoint-url $S3_ENDPOINT s3 cp file.txt s3://bucket/kms.txt \
   --sse aws:kms \
   --sse-kms-key-id "test-key-123"
 ```
@@ -96,14 +100,14 @@ aws --endpoint-url http://localhost:8333 s3 cp file.txt s3://bucket/kms.txt \
 ```bash
 # Generate a 256-bit key
 openssl rand -base64 32 > key.b64
-aws --endpoint-url http://localhost:8333 s3 cp file.txt s3://bucket/ssec.txt \
+aws --endpoint-url $S3_ENDPOINT s3 cp file.txt s3://bucket/ssec.txt \
   --sse-c AES256 \
   --sse-c-key fileb://key.b64
 ```
 
 ### SSE-S3 (Server-managed)
 ```bash
-aws --endpoint-url http://localhost:8333 s3 cp file.txt s3://bucket/sse-s3.txt \
+aws --endpoint-url $S3_ENDPOINT s3 cp file.txt s3://bucket/sse-s3.txt \
   --sse AES256
 ```
 

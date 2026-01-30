@@ -133,8 +133,11 @@ SeaweedFS supports S3 user-defined metadata via `x-amz-meta-*` headers. This all
 ## Setting User Metadata
 
 ```bash
+# Set environment variables
+export S3_ENDPOINT=http://localhost:8333
+
 # Using AWS CLI
-aws s3 cp myfile.txt s3://mybucket/myfile.txt \
+aws --endpoint-url $S3_ENDPOINT s3 cp myfile.txt s3://mybucket/myfile.txt \
     --metadata "expire=2025-12-01,author=john,project=demo"
 
 # Using curl
@@ -142,7 +145,7 @@ curl -X PUT \
     -H "x-amz-meta-expire: 2025-12-01" \
     -H "x-amz-meta-author: john" \
     --data-binary @myfile.txt \
-    "http://localhost:8333/mybucket/myfile.txt"
+    "$S3_ENDPOINT/mybucket/myfile.txt"
 ```
 
 ## Reading User Metadata
@@ -151,10 +154,10 @@ User metadata is returned in response headers when you GET or HEAD an object:
 
 ```bash
 # Using AWS CLI
-aws s3api head-object --bucket mybucket --key myfile.txt
+aws --endpoint-url $S3_ENDPOINT s3api head-object --bucket mybucket --key myfile.txt
 
 # Using curl
-curl -I "http://localhost:8333/mybucket/myfile.txt"
+curl -I "$S3_ENDPOINT/mybucket/myfile.txt"
 # Response includes:
 # x-amz-meta-expire: 2025-12-01
 # x-amz-meta-author: john
@@ -165,7 +168,7 @@ curl -I "http://localhost:8333/mybucket/myfile.txt"
 To update metadata, use CopyObject with `x-amz-metadata-directive: REPLACE`:
 
 ```bash
-aws s3 cp s3://mybucket/myfile.txt s3://mybucket/myfile.txt \
+aws --endpoint-url $S3_ENDPOINT s3 cp s3://mybucket/myfile.txt s3://mybucket/myfile.txt \
     --metadata "expire=2026-01-01" \
     --metadata-directive REPLACE
 ```
@@ -223,13 +226,13 @@ For detailed setup guides and examples, see:
 
 ```bash
 # SSE-KMS (Key Management Service)  
-aws s3 cp file.txt s3://mybucket/kms-encrypted.txt --server-side-encryption aws:kms --ssekms-key-id alias/my-key
+aws --endpoint-url $S3_ENDPOINT s3 cp file.txt s3://mybucket/kms-encrypted.txt --server-side-encryption aws:kms --ssekms-key-id alias/my-key
 
 # SSE-C (Customer-provided keys)
-aws s3 cp file.txt s3://mybucket/customer-encrypted.txt --sse-c AES256 --sse-c-key fileb://my-key.bin
+aws --endpoint-url $S3_ENDPOINT s3 cp file.txt s3://mybucket/customer-encrypted.txt --sse-c AES256 --sse-c-key fileb://my-key.bin
 
 # SSE-S3 (Server-managed)
-aws s3 cp file.txt s3://mybucket/server-encrypted.txt --server-side-encryption AES256
+aws --endpoint-url $S3_ENDPOINT s3 cp file.txt s3://mybucket/server-encrypted.txt --server-side-encryption AES256
 ```
 
 # S3 Conditional Operations
@@ -253,17 +256,17 @@ For detailed usage patterns and examples, see **[S3 Conditional Operations](S3-C
 
 ```bash
 # Get current ETag
-ETAG=$(aws s3api head-object --bucket mybucket --key file.txt --query ETag --output text)
+ETAG=$(aws --endpoint-url $S3_ENDPOINT s3api head-object --bucket mybucket --key file.txt --query ETag --output text)
 
 # Conditional update (optimistic locking)
-curl -X PUT -H "If-Match: $ETAG" -d "updated content" "http://localhost:8333/mybucket/file.txt"
+curl -X PUT -H "If-Match: $ETAG" -d "updated content" "$S3_ENDPOINT/mybucket/file.txt"
 
 # Conditional download (caching)
-curl -H "If-None-Match: $ETAG" "http://localhost:8333/mybucket/file.txt"
+curl -H "If-None-Match: $ETAG" "$S3_ENDPOINT/mybucket/file.txt"
 # Returns 304 Not Modified if unchanged
 
 # Prevent overwrite (atomic create)
-curl -X PUT -H "If-None-Match: *" -d "new content" "http://localhost:8333/mybucket/newfile.txt"
+curl -X PUT -H "If-None-Match: *" -d "new content" "$S3_ENDPOINT/mybucket/newfile.txt"
 ```
 
 # S3 Authentication

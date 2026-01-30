@@ -79,6 +79,7 @@ Use AWS standard environment variables as a fallback when no other configuration
 ```bash
 export AWS_ACCESS_KEY_ID=your_access_key
 export AWS_SECRET_ACCESS_KEY=your_secret_key
+export S3_ENDPOINT=http://localhost:8333
 weed s3 -filer=localhost:8888
 ```
 
@@ -317,7 +318,7 @@ Environment variables create global admin access and cannot be scoped to specifi
 **User cannot access intended bucket:**
 - Verify bucket name spelling in actions
 - Check that all required actions are granted (e.g., `List` for listing objects)
-- Test with AWS CLI: `aws --endpoint-url=http://localhost:8333 s3 ls s3://mybucket`
+- Test with AWS CLI: `aws --endpoint-url $S3_ENDPOINT s3 ls s3://mybucket`
 
 ## Anonymous Access
 
@@ -455,7 +456,7 @@ weed shell
 Test credentials:
 ```bash
 # Test with AWS CLI
-aws --endpoint-url=http://localhost:8333 s3 ls
+aws --endpoint-url $S3_ENDPOINT s3 ls
 ```
 
 ## Security Best Practices

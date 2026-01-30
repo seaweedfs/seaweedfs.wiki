@@ -25,12 +25,15 @@ X-Amz-Server-Side-Encryption-Customer-Key-MD5: <md5-of-key>
 ### Upload Encrypted Object
 
 ```bash
+# Set endpoint environment variable
+export S3_ENDPOINT=http://localhost:8333
+
 # Generate a 256-bit key
 KEY=$(openssl rand -base64 32)
 KEY_MD5=$(echo -n "$KEY" | base64 -d | md5sum | cut -d' ' -f1)
 
 # Upload encrypted object
-curl -X PUT "http://localhost:8333/bucket/encrypted-file.txt" \
+curl -X PUT "$S3_ENDPOINT/bucket/encrypted-file.txt" \
   -H "X-Amz-Server-Side-Encryption-Customer-Algorithm: AES256" \
   -H "X-Amz-Server-Side-Encryption-Customer-Key: $KEY" \
   -H "X-Amz-Server-Side-Encryption-Customer-Key-MD5: $KEY_MD5" \
@@ -42,7 +45,7 @@ curl -X PUT "http://localhost:8333/bucket/encrypted-file.txt" \
 
 ```bash
 # Download and decrypt object (must use same key)
-curl "http://localhost:8333/bucket/encrypted-file.txt" \
+curl "$S3_ENDPOINT/bucket/encrypted-file.txt" \
   -H "X-Amz-Server-Side-Encryption-Customer-Algorithm: AES256" \
   -H "X-Amz-Server-Side-Encryption-Customer-Key: $KEY" \
   -H "X-Amz-Server-Side-Encryption-Customer-Key-MD5: $KEY_MD5"
@@ -52,7 +55,7 @@ curl "http://localhost:8333/bucket/encrypted-file.txt" \
 
 ```bash
 # Get metadata for encrypted object
-curl -I "http://localhost:8333/bucket/encrypted-file.txt" \
+curl -I "$S3_ENDPOINT/bucket/encrypted-file.txt" \
   -H "X-Amz-Server-Side-Encryption-Customer-Algorithm: AES256" \
   -H "X-Amz-Server-Side-Encryption-Customer-Key: $KEY" \
   -H "X-Amz-Server-Side-Encryption-Customer-Key-MD5: $KEY_MD5"
@@ -62,7 +65,7 @@ curl -I "http://localhost:8333/bucket/encrypted-file.txt" \
 
 ```bash
 # Copy encrypted object to new location (same key)
-curl -X PUT "http://localhost:8333/bucket/copied-file.txt" \
+curl -X PUT "$S3_ENDPOINT/bucket/copied-file.txt" \
   -H "x-amz-copy-source: /bucket/encrypted-file.txt" \
   -H "X-Amz-Server-Side-Encryption-Customer-Algorithm: AES256" \
   -H "X-Amz-Server-Side-Encryption-Customer-Key: $KEY" \
@@ -75,7 +78,7 @@ curl -X PUT "http://localhost:8333/bucket/copied-file.txt" \
 NEW_KEY=$(openssl rand -base64 32)
 NEW_KEY_MD5=$(echo -n "$NEW_KEY" | base64 -d | md5sum | cut -d' ' -f1)
 
-curl -X PUT "http://localhost:8333/bucket/reencrypted-file.txt" \
+curl -X PUT "$S3_ENDPOINT/bucket/reencrypted-file.txt" \
   -H "x-amz-copy-source: /bucket/encrypted-file.txt" \
   -H "X-Amz-Server-Side-Encryption-Customer-Algorithm: AES256" \
   -H "X-Amz-Server-Side-Encryption-Customer-Key: $NEW_KEY" \
@@ -89,17 +92,17 @@ curl -X PUT "http://localhost:8333/bucket/reencrypted-file.txt" \
 
 ```bash
 # Upload with SSE-C
-aws s3 cp file.txt s3://mybucket/file.txt \
+aws --endpoint-url $S3_ENDPOINT s3 cp file.txt s3://mybucket/file.txt \
   --sse-c AES256 \
   --sse-c-key fileb://customer-key.bin
 
 # Download with SSE-C
-aws s3 cp s3://mybucket/file.txt downloaded-file.txt \
+aws --endpoint-url $S3_ENDPOINT s3 cp s3://mybucket/file.txt downloaded-file.txt \
   --sse-c AES256 \
   --sse-c-key fileb://customer-key.bin
 
 # Copy with SSE-C (same key)
-aws s3 cp s3://mybucket/file.txt s3://mybucket/file-copy.txt \
+aws --endpoint-url $S3_ENDPOINT s3 cp s3://mybucket/file.txt s3://mybucket/file-copy.txt \
   --sse-c AES256 \
   --sse-c-key fileb://customer-key.bin \
   --sse-c-copy-source AES256 \
@@ -128,7 +131,7 @@ X-Amz-Server-Side-Encryption-Customer-Key: dGVzdA==      # Error! (too short)
 
 **Missing key for encrypted object:**
 ```bash
-curl http://localhost:8333/bucket/encrypted-file.txt     # Error!
+curl "$S3_ENDPOINT/bucket/encrypted-file.txt"     # Error!
 ```
 
 ## Related Documentation

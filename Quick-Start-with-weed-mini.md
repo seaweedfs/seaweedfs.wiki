@@ -67,6 +67,7 @@ Set AWS credentials before starting:
 ```bash
 export AWS_ACCESS_KEY_ID=your-access-key
 export AWS_SECRET_ACCESS_KEY=your-secret-key
+export S3_ENDPOINT=http://localhost:8333
 weed mini -dir=/data
 ```
 
@@ -91,8 +92,11 @@ By default, the SeaweedFS S3 gateway starts in **"Allow All" mode** if no S3 cre
 To enable authentication for `weed mini`, use one of the following methods:
 1. **Environment Variables**: Set `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` before starting.
    ```bash
-   AWS_ACCESS_KEY_ID=any AWS_SECRET_ACCESS_KEY=any weed mini -dir=/data
-   ```
+export AWS_ACCESS_KEY_ID=any
+export AWS_SECRET_ACCESS_KEY=any
+export S3_ENDPOINT=http://localhost:8333
+weed mini -dir=/data
+```
 2. **Config File**: Use the `-s3.config` flag with a JSON credentials file.
    ```bash
    weed mini -dir=/data -s3.config=s3.config
@@ -109,10 +113,10 @@ If you haven't configured any credentials, you can use the S3 endpoint with the 
 
 ```bash
 # Create a bucket
-aws s3 --endpoint-url=http://localhost:8333 --no-sign-request mb s3://my-bucket
+aws --endpoint-url $S3_ENDPOINT s3 mb s3://my-bucket --no-sign-request
 
 # List contents
-aws s3 --endpoint-url=http://localhost:8333 --no-sign-request ls s3://my-bucket/
+aws --endpoint-url $S3_ENDPOINT s3 ls s3://my-bucket/ --no-sign-request
 ```
 
 ### Authenticated Access
@@ -126,7 +130,7 @@ aws configure
 # AWS Secret Access Key: <your-secret-key>
 
 # Use the local endpoint
-aws s3 --endpoint-url=http://localhost:8333 ls s3://my-bucket/
+aws --endpoint-url $S3_ENDPOINT s3 ls s3://my-bucket/
 ```
 
 ## Web Interfaces

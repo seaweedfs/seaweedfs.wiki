@@ -64,11 +64,11 @@ fs.configure -locationPrefix  /buckets/f341868e-baff-4e20-896a-08bc148e32f9/my-d
   ]
 }
 ```
-Save that in a `.json` file and call it, for example, via the `aws` cli:
+Save that in a `.json` file and call it, for example, via the `aws` cli (ensure `$S3_ENDPOINT` is set, e.g., `export S3_ENDPOINT=http://localhost:8333`):
 
-```
+```bash
 BUCKET_NAME=f341868e-baff-4e20-896a-08bc148e32f9
-aws --endpoint-url http://127.0.0.1:8333 s3api put-bucket-lifecycle-configuration --bucket $BUCKET_NAME --lifecycle-configuration "file://lifecycle_policy.json"
+aws --endpoint-url $S3_ENDPOINT s3api put-bucket-lifecycle-configuration --bucket $BUCKET_NAME --lifecycle-configuration "file://lifecycle_policy.json"
 ```
 
 Note that you don't need to add the part `/buckets/$BUCKET_NAME` in the configurations "Filter.Prefix" (contrary to using `fs.configure`, this is taken care of for you in the S3 API.
@@ -209,10 +209,10 @@ You can test your reverse proxy configuration using AWS CLI:
 
 ```bash
 # Test basic bucket listing
-aws s3 ls --endpoint-url https://yourdomain.com/s3
+aws --endpoint-url $S3_ENDPOINT s3 ls
 
 # Test presigned URL generation and access
-aws s3 presign s3://test-bucket/test-object --endpoint-url https://yourdomain.com/s3
+aws --endpoint-url $S3_ENDPOINT s3 presign s3://test-bucket/test-object
 ```
 
 For detailed configuration examples, see the [[S3-Nginx-Proxy]] documentation.

@@ -12,6 +12,11 @@ Object Lock is a feature that allows you to store objects using a WORM (Write On
 - **Immutable Setting**: Object Lock can only be enabled when creating a bucket, not on existing buckets
 - **S3 API**: All Object Lock operations are available through the S3 API
 
+### Configuration
+```bash
+export S3_ENDPOINT=http://localhost:8333
+```
+
 ## Key Features
 
 ### 1. Retention Modes
@@ -63,12 +68,12 @@ Object Lock must be enabled when creating a bucket:
 
 ```bash
 # Create bucket with Object Lock enabled
-aws s3api create-bucket \
+aws --endpoint-url $S3_ENDPOINT s3api create-bucket \
     --bucket my-secure-bucket \
     --object-lock-enabled-for-bucket
 
 # Enable versioning (automatically done with Object Lock)
-aws s3api put-bucket-versioning \
+aws --endpoint-url $S3_ENDPOINT s3api put-bucket-versioning \
     --bucket my-secure-bucket \
     --versioning-configuration Status=Enabled
 ```
@@ -105,7 +110,7 @@ Grant users permission to bypass governance retention:
 #### Set Governance Retention
 ```bash
 # Set 30-day governance retention
-aws s3api put-object-retention \
+aws --endpoint-url $S3_ENDPOINT s3api put-object-retention \
     --bucket my-secure-bucket \
     --key important-document.pdf \
     --retention '{
@@ -117,7 +122,7 @@ aws s3api put-object-retention \
 #### Set Compliance Retention
 ```bash
 # Set 7-year compliance retention
-aws s3api put-object-retention \
+aws --endpoint-url $S3_ENDPOINT s3api put-object-retention \
     --bucket my-secure-bucket \
     --key regulatory-record.json \
     --retention '{
@@ -128,7 +133,7 @@ aws s3api put-object-retention \
 
 #### Get Object Retention
 ```bash
-aws s3api get-object-retention \
+aws --endpoint-url $S3_ENDPOINT s3api get-object-retention \
     --bucket my-secure-bucket \
     --key important-document.pdf
 ```
@@ -137,7 +142,7 @@ aws s3api get-object-retention \
 
 #### Apply Legal Hold
 ```bash
-aws s3api put-object-legal-hold \
+aws --endpoint-url $S3_ENDPOINT s3api put-object-legal-hold \
     --bucket my-secure-bucket \
     --key investigation-file.doc \
     --legal-hold Status=ON
@@ -145,7 +150,7 @@ aws s3api put-object-legal-hold \
 
 #### Remove Legal Hold
 ```bash
-aws s3api put-object-legal-hold \
+aws --endpoint-url $S3_ENDPOINT s3api put-object-legal-hold \
     --bucket my-secure-bucket \
     --key investigation-file.doc \
     --legal-hold Status=OFF
@@ -153,7 +158,7 @@ aws s3api put-object-legal-hold \
 
 #### Check Legal Hold Status
 ```bash
-aws s3api get-object-legal-hold \
+aws --endpoint-url $S3_ENDPOINT s3api get-object-legal-hold \
     --bucket my-secure-bucket \
     --key investigation-file.doc
 ```
@@ -163,7 +168,7 @@ aws s3api get-object-legal-hold \
 #### Delete Object with Governance Bypass
 ```bash
 # User with bypass permission can delete governance-protected objects
-aws s3api delete-object \
+aws --endpoint-url $S3_ENDPOINT s3api delete-object \
     --bucket my-secure-bucket \
     --key document.pdf \
     --bypass-governance-retention
@@ -172,7 +177,7 @@ aws s3api delete-object \
 #### Bulk Delete with Governance Bypass
 ```bash
 # Delete multiple objects with governance bypass
-aws s3api delete-objects \
+aws --endpoint-url $S3_ENDPOINT s3api delete-objects \
     --bucket my-secure-bucket \
     --delete file://delete-objects.json \
     --bypass-governance-retention
@@ -182,14 +187,14 @@ aws s3api delete-objects \
 
 #### List Object Versions
 ```bash
-aws s3api list-object-versions \
+aws --endpoint-url $S3_ENDPOINT s3api list-object-versions \
     --bucket my-secure-bucket \
     --prefix documents/
 ```
 
 #### Get Specific Version
 ```bash
-aws s3api get-object \
+aws --endpoint-url $S3_ENDPOINT s3api get-object \
     --bucket my-secure-bucket \
     --key document.pdf \
     --version-id "3/L4kqtJlcpXroDTDmpUMLUo"
@@ -197,7 +202,7 @@ aws s3api get-object \
 
 #### Delete Specific Version
 ```bash
-aws s3api delete-object \
+aws --endpoint-url $S3_ENDPOINT s3api delete-object \
     --bucket my-secure-bucket \
     --key document.pdf \
     --version-id "3/L4kqtJlcpXroDTDmpUMLUo"
@@ -371,16 +376,16 @@ SeaweedFS Object Lock is fully compatible with AWS S3 Object Lock:
 
 ```bash
 # Check bucket Object Lock configuration
-aws s3api get-object-lock-configuration --bucket my-secure-bucket
+aws --endpoint-url $S3_ENDPOINT s3api get-object-lock-configuration --bucket my-secure-bucket
 
 # Check bucket versioning status
-aws s3api get-bucket-versioning --bucket my-secure-bucket
+aws --endpoint-url $S3_ENDPOINT s3api get-bucket-versioning --bucket my-secure-bucket
 
 # Check object retention
-aws s3api get-object-retention --bucket my-secure-bucket --key file.pdf
+aws --endpoint-url $S3_ENDPOINT s3api get-object-retention --bucket my-secure-bucket --key file.pdf
 
 # Check legal hold status
-aws s3api get-object-legal-hold --bucket my-secure-bucket --key file.pdf
+aws --endpoint-url $S3_ENDPOINT s3api get-object-legal-hold --bucket my-secure-bucket --key file.pdf
 ```
 
 ## Migration Guide
@@ -388,7 +393,7 @@ aws s3api get-object-legal-hold --bucket my-secure-bucket --key file.pdf
 ### From Non-Object Lock Buckets
 
 1. **Create New Bucket**: Create new bucket with Object Lock enabled
-2. **Copy Data**: Use `aws s3 sync` to copy data to new bucket
+2. **Copy Data**: Use `aws --endpoint-url $S3_ENDPOINT s3 sync` to copy data to new bucket
 3. **Apply Retention**: Set retention policies on copied objects
 4. **Update Applications**: Update applications to use new bucket
 5. **Cleanup**: Remove old bucket after validation
@@ -399,10 +404,10 @@ Object Lock configurations can be migrated using standard S3 API calls:
 
 ```bash
 # Export current configuration
-aws s3api get-object-lock-configuration --bucket source-bucket > config.json
+aws --endpoint-url $S3_ENDPOINT s3api get-object-lock-configuration --bucket source-bucket > config.json
 
 # Apply to SeaweedFS bucket
-aws s3api put-object-lock-configuration \
+aws --endpoint-url $S3_ENDPOINT s3api put-object-lock-configuration \
     --bucket target-bucket \
     --object-lock-configuration file://config.json
 ```

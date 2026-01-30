@@ -2,12 +2,15 @@
 
 SeaweedFS supports S3 object versioning, which allows you to keep multiple variants of an object in the same bucket. This provides data protection against accidental deletion or modification.
 
-## Enable Versioning
+### Configuration
+```bash
+export S3_ENDPOINT=http://localhost:8333
+```
 
 To enable versioning on a bucket, use the `PutBucketVersioning` API:
 
 ```bash
-aws s3api put-bucket-versioning \
+aws --endpoint-url $S3_ENDPOINT s3api put-bucket-versioning \
     --bucket my-bucket \
     --versioning-configuration Status=Enabled
 ```
@@ -17,7 +20,7 @@ aws s3api put-bucket-versioning \
 To check the versioning status of a bucket:
 
 ```bash
-aws s3api get-bucket-versioning --bucket my-bucket
+aws --endpoint-url $S3_ENDPOINT s3api get-bucket-versioning --bucket my-bucket
 ```
 
 Response:
@@ -32,7 +35,7 @@ Response:
 To suspend versioning (not disable completely):
 
 ```bash
-aws s3api put-bucket-versioning \
+aws --endpoint-url $S3_ENDPOINT s3api put-bucket-versioning \
     --bucket my-bucket \
     --versioning-configuration Status=Suspended
 ```
@@ -42,7 +45,7 @@ aws s3api put-bucket-versioning \
 To list all versions of objects in a bucket:
 
 ```bash
-aws s3api list-object-versions --bucket my-bucket
+aws --endpoint-url $S3_ENDPOINT s3api list-object-versions --bucket my-bucket
 ```
 
 Response includes both object versions and delete markers:
@@ -73,7 +76,7 @@ Response includes both object versions and delete markers:
 
 ### Get a specific version of an object:
 ```bash
-aws s3api get-object \
+aws --endpoint-url $S3_ENDPOINT s3api get-object \
     --bucket my-bucket \
     --key example.txt \
     --version-id v_1234567890abcdef \
@@ -82,7 +85,7 @@ aws s3api get-object \
 
 ### Copy a specific version:
 ```bash
-aws s3api copy-object \
+aws --endpoint-url $S3_ENDPOINT s3api copy-object \
     --copy-source my-bucket/example.txt?versionId=v_1234567890abcdef \
     --bucket my-bucket \
     --key example-copy.txt
@@ -90,7 +93,7 @@ aws s3api copy-object \
 
 ### Delete a specific version:
 ```bash
-aws s3api delete-object \
+aws --endpoint-url $S3_ENDPOINT s3api delete-object \
     --bucket my-bucket \
     --key example.txt \
     --version-id v_1234567890abcdef

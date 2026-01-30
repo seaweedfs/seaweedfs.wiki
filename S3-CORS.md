@@ -42,7 +42,7 @@ This global configuration:
 
 SeaweedFS uses the following priority order:
 
-1. **Bucket-level CORS** (if configured via `aws s3api put-bucket-cors`) - highest priority
+1. **Bucket-level CORS** (if configured via `aws --endpoint-url $S3_ENDPOINT s3api put-bucket-cors`) - highest priority
 2. **Global CORS** (from `-s3.allowedOrigins` parameter) - fallback if no bucket config
 3. **No CORS** (if neither is configured) - no CORS headers applied
 
@@ -85,7 +85,8 @@ A CORS configuration consists of one or more CORS rules. Each rule defines:
 Use the `PutBucketCors` API to set CORS configuration for a bucket:
 
 ```bash
-aws s3api put-bucket-cors \
+# Ensure $S3_ENDPOINT is set (e.g., export S3_ENDPOINT=http://localhost:8333)
+aws --endpoint-url $S3_ENDPOINT s3api put-bucket-cors \
     --bucket my-bucket \
     --cors-configuration file://cors-config.json
 ```
@@ -111,7 +112,7 @@ Example `cors-config.json`:
 Retrieve the current CORS configuration for a bucket:
 
 ```bash
-aws s3api get-bucket-cors --bucket my-bucket
+aws --endpoint-url $S3_ENDPOINT s3api get-bucket-cors --bucket my-bucket
 ```
 
 Response:
@@ -135,7 +136,7 @@ Response:
 Remove CORS configuration from a bucket:
 
 ```bash
-aws s3api delete-bucket-cors --bucket my-bucket
+aws --endpoint-url $S3_ENDPOINT s3api delete-bucket-cors --bucket my-bucket
 ```
 
 ## CORS Rule Examples

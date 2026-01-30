@@ -54,8 +54,11 @@ weed s3 -config=s3_kms_config.json -port=8333
 ### 3. Test the Integration
 
 ```bash
+# Ensure $S3_ENDPOINT is set
+export S3_ENDPOINT=http://localhost:8333
+
 # Upload object with SSE-KMS
-aws s3 cp test-file.txt s3://mybucket/test-file.txt \
+aws --endpoint-url $S3_ENDPOINT s3 cp test-file.txt s3://mybucket/test-file.txt \
   --server-side-encryption aws:kms \
   --ssekms-key-id alias/my-key
 ```
@@ -104,7 +107,7 @@ aws kms create-alias \
 
 ```bash
 # Upload with AWS KMS encryption
-aws s3 cp file.txt s3://mybucket/file.txt \
+aws --endpoint-url $S3_ENDPOINT s3 cp file.txt s3://mybucket/file.txt \
   --server-side-encryption aws:kms \
   --ssekms-key-id alias/seaweedfs-key
 ```
@@ -201,7 +204,7 @@ openbao write -f transit/keys/seaweedfs-key
 
 ```bash
 # Upload with Vault encryption
-aws s3 cp file.txt s3://mybucket/file.txt \
+aws --endpoint-url $S3_ENDPOINT s3 cp file.txt s3://mybucket/file.txt \
   --server-side-encryption aws:kms \
   --ssekms-key-id seaweedfs-key
 ```

@@ -38,9 +38,12 @@ Use this quick guide to choose the right option:
 
 ### SSE-KMS (Enterprise)
 ```bash
+# Ensure $S3_ENDPOINT is set
+export S3_ENDPOINT=http://localhost:8333
+
 # Configure KMS in s3 config file (see KMS Providers Integration guide)
 # Then upload with KMS encryption
-aws s3 cp file.txt s3://mybucket/file.txt \
+aws --endpoint-url $S3_ENDPOINT s3 cp file.txt s3://mybucket/file.txt \
   --server-side-encryption aws:kms \
   --ssekms-key-id test-key-123
 ```
@@ -51,7 +54,7 @@ aws s3 cp file.txt s3://mybucket/file.txt \
 openssl rand 32 > customer-key.bin
 
 # Upload with customer-provided key
-aws s3 cp file.txt s3://mybucket/file.txt \
+aws --endpoint-url $S3_ENDPOINT s3 cp file.txt s3://mybucket/file.txt \
   --sse-c AES256 \
   --sse-c-key fileb://customer-key.bin
 ```
@@ -59,7 +62,7 @@ aws s3 cp file.txt s3://mybucket/file.txt \
 ### SSE-S3 (Server-Managed)
 ```bash
 # Explicit SSE-S3 on upload (or configure bucket default encryption)
-aws s3 cp file.txt s3://mybucket/file.txt \
+aws --endpoint-url $S3_ENDPOINT s3 cp file.txt s3://mybucket/file.txt \
   --server-side-encryption AES256
 ```
 

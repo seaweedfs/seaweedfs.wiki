@@ -284,17 +284,17 @@ Combine Allow and Deny statements to prevent unauthorized access:
 
 ### 2. Test Policies Thoroughly
 
-Test with different users to ensure variables substitute correctly:
+Test with different users to ensure variables substitute correctly (ensure `$S3_ENDPOINT` is set, e.g., `export S3_ENDPOINT=http://localhost:8333`):
 
 ```bash
 # Test as alice
-aws s3 cp file.txt s3://bucket/alice/file.txt --profile alice
+aws --endpoint-url $S3_ENDPOINT s3 cp file.txt s3://bucket/alice/file.txt --profile alice
 
 # Test as bob
-aws s3 cp file.txt s3://bucket/bob/file.txt --profile bob
+aws --endpoint-url $S3_ENDPOINT s3 cp file.txt s3://bucket/bob/file.txt --profile bob
 
 # Verify isolation
-aws s3 ls s3://bucket/alice/ --profile bob  # Should fail
+aws --endpoint-url $S3_ENDPOINT s3 ls s3://bucket/alice/ --profile bob  # Should fail
 ```
 
 ### 3. Use Conditions for Complex Logic
