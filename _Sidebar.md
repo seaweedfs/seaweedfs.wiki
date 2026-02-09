@@ -84,6 +84,8 @@
 
 ### S3 Table Bucket
 * [[S3 Table Bucket]]
+* [[S3 Iceberg Integration]]
+* [[S3 Tables Security]]
 
 ### S3 Authentication & IAM
 * [[S3 Configuration]] - Start Here
