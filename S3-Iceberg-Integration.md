@@ -73,6 +73,7 @@ s3.path-style-access=true
 s3.signer-type=AwsS3V4Signer
 s3.aws-access-key=YOUR_ACCESS_KEY
 s3.aws-secret-key=YOUR_SECRET_KEY
+s3.region=us-east-1
 ```
 
 ---
