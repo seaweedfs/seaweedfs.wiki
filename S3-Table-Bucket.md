@@ -17,5 +17,5 @@ SeaweedFS is adding support for Amazon S3 Tables, which provides a way to manage
 ## Documentation
 
 - [S3 Table Bucket Commands](S3-Table-Bucket-Commands) - Examples of how to manage table buckets, namespaces, and tables.
-- [S3 Iceberg Integration](S3-Iceberg-Integration) - Usage with Apache Spark and Trino.
+- [SeaweedFS Iceberg Catalog](SeaweedFS-Iceberg-Catalog) - Usage with Apache Spark and Trino.
 - [S3 Tables Security](S3-Tables-Security) - IAM permissions and policy reference.

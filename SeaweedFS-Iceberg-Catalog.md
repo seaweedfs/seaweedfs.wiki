@@ -1,4 +1,4 @@
-# S3 Iceberg Integration
+# SeaweedFS Iceberg Catalog
 
 SeaweedFS provides a built-in Iceberg REST Catalog that can be used with popular analytics engines like Apache Spark and Trino.
 

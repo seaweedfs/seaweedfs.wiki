@@ -84,7 +84,7 @@
 
 ### S3 Table Bucket
 * [[S3 Table Bucket]]
-* [[S3 Iceberg Integration]]
+* [[SeaweedFS Iceberg Catalog]]
 * [[S3 Tables Security]]
 
 ### S3 Authentication & IAM
