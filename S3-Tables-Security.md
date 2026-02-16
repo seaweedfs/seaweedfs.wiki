@@ -6,6 +6,12 @@ SeaweedFS S3 Tables implementation supports fine-grained access control using IA
 
 Permissions are defined using JSON policy documents similar to AWS IAM. Policies are attached to the **Table Bucket** using the `PutTableBucketPolicy` API.
 
+### Default Permission Behavior
+
+If no policy is attached to a Table Bucket:
+- **Zero Configuration**: Access is **Allowed** by default (simplifies development).
+- **IAM Configured**: Access is **Denied** by default (security best practice).
+
 ### Policy Structure
 
 A policy document consists of a list of statements:

@@ -264,5 +264,6 @@ See [[Amazon IAM API]] for detailed IAM usage.
 - [[Amazon S3 API]] - S3 API compatibility reference
 - [[Amazon IAM API]] - IAM API support (embedded in S3)
 - [[AWS IAM CLI]] - AWS CLI examples for IAM
+- [[SeaweedFS-Iceberg-Catalog]] - Iceberg REST Catalog documentation
 - [[Admin UI]] - Web-based credential management
 

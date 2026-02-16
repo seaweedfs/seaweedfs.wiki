@@ -147,3 +147,28 @@ When configuring the catalog, the `warehouse` location typically points to a spe
 - **Trino**: `iceberg.rest-catalog.prefix=my-table-bucket` (optional, can also be part of warehouse path)
 
 SeaweedFS treats the Table Bucket as the root for that catalog instance. You can have multiple catalogs pointing to different table buckets.
+
+---
+
+## Anonymous Access (Zero Config)
+
+If SeaweedFS is running in **Zero Configuration** mode (no `-s3.config` or `-iam.config` provided), the Iceberg Catalog allows anonymous access by default. This is useful for local development and testing.
+
+### Spark Configuration for Anonymous Access
+
+To connect without credentials, disable SigV4 signing in the Spark configuration:
+
+```bash
+spark-sql \
+    --packages "org.apache.iceberg:iceberg-spark-runtime-3.5_2.12:1.7.2,org.apache.iceberg:iceberg-aws-bundle:1.7.2" \
+    --conf "spark.sql.extensions=org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions" \
+    --conf "spark.sql.defaultCatalog=iceberg" \
+    --conf "spark.sql.catalog.iceberg=org.apache.iceberg.spark.SparkCatalog" \
+    --conf "spark.sql.catalog.iceberg.type=rest" \
+    --conf "spark.sql.catalog.iceberg.uri=http://localhost:8333" \
+    --conf "spark.sql.catalog.iceberg.warehouse=s3tablescatalog/my-table-bucket" \
+    --conf "spark.sql.catalog.iceberg.io-impl=org.apache.iceberg.aws.s3.S3FileIO" \
+    --conf "spark.sql.catalog.iceberg.s3.endpoint=http://localhost:8333" \
+    --conf "spark.sql.catalog.iceberg.s3.path-style-access=true" \
+    --conf "spark.sql.catalog.iceberg.rest.sigv4-enabled=false"
+```
