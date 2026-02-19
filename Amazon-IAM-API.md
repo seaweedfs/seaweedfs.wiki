@@ -60,10 +60,13 @@ weed iam -filer=localhost:8888 -port=8111
 | `DeleteAccessKey` | Delete access key | Yes (own keys) |
 | `UpdateAccessKey` | Change access key status (Active/Inactive) | Yes (own keys) |
 | `ListAccessKeys` | List access keys for user | Yes (own keys) |
-| `CreatePolicy` | Validate and store a managed policy | Admin only |
 | `PutUserPolicy` | Attach inline policy to user | Admin only |
 | `GetUserPolicy` | Get user's inline policy | Admin only |
 | `DeleteUserPolicy` | Remove user's inline policy | Admin only |
+| `CreatePolicy` | Create and store a managed policy | Admin only |
+| `DeletePolicy` | Delete a managed policy | Admin only |
+| `ListPolicies` | List managed policies | Admin only |
+| `GetPolicy` | Get managed policy metadata | Admin only |
 | `AttachUserPolicy` | Attach managed policy to user | Admin only |
 | `DetachUserPolicy` | Remove managed policy from user | Admin only |
 | `ListAttachedUserPolicies` | List managed policies for user | Admin only |
@@ -156,13 +159,29 @@ aws --endpoint $AWS_ENDPOINT iam attach-user-policy \
   --user-name alice \
   --policy-arn arn:aws:iam::seaweedfs:policy/ReadOnlyPolicy
 
-# List attached managed policies
+# List attached managed policies for a user
 aws --endpoint $AWS_ENDPOINT iam list-attached-user-policies --user-name alice
 
 # Detach a managed policy
 aws --endpoint $AWS_ENDPOINT iam detach-user-policy \
   --user-name alice \
   --policy-arn arn:aws:iam::seaweedfs:policy/ReadOnlyPolicy
+
+# Create a managed policy
+aws --endpoint $AWS_ENDPOINT iam create-policy \
+  --policy-name MyManagedPolicy \
+  --policy-document file://policy.json
+
+# List all managed policies
+aws --endpoint $AWS_ENDPOINT iam list-policies
+
+# Get managed policy metadata
+aws --endpoint $AWS_ENDPOINT iam get-policy \
+  --policy-arn arn:aws:iam::seaweedfs:policy/MyManagedPolicy
+
+# Delete a managed policy
+aws --endpoint $AWS_ENDPOINT iam delete-policy \
+  --policy-arn arn:aws:iam::seaweedfs:policy/MyManagedPolicy
 ```
 
 ### Self-Service: User Managing Their Own Keys

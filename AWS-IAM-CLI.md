@@ -264,7 +264,43 @@ aws --endpoint $AWS_ENDPOINT iam delete-user-policy \
 
 Managed policies are standalone policies that are stored in the configuration and can be attached to multiple users.
 
-#### Attach a Managed Policy
+#### Create a Managed Policy
+
+```bash
+# Create policy document
+cat > readonly-policy.json << 'EOF'
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": ["s3:Get*", "s3:List*"],
+      "Resource": ["*"]
+    }
+  ]
+}
+EOF
+
+# Create the policy
+aws --endpoint $AWS_ENDPOINT iam create-policy \
+  --policy-name ReadOnlyPolicy \
+  --policy-document file://readonly-policy.json
+```
+
+#### List All Managed Policies
+
+```bash
+aws --endpoint $AWS_ENDPOINT iam list-policies
+```
+
+#### Get Managed Policy Details
+
+```bash
+aws --endpoint $AWS_ENDPOINT iam get-policy \
+  --policy-arn arn:aws:iam::seaweedfs:policy/ReadOnlyPolicy
+```
+
+#### Attach a Managed Policy to a User
 
 ```bash
 aws --endpoint $AWS_ENDPOINT iam attach-user-policy \
@@ -272,17 +308,26 @@ aws --endpoint $AWS_ENDPOINT iam attach-user-policy \
   --policy-arn arn:aws:iam::seaweedfs:policy/ReadOnlyPolicy
 ```
 
-#### List Attached Managed Policies
+#### List Managed Policies Attached to a User
 
 ```bash
 aws --endpoint $AWS_ENDPOINT iam list-attached-user-policies --user-name bob
 ```
 
-#### Detach a Managed Policy
+#### Detach a Managed Policy from a User
 
 ```bash
 aws --endpoint $AWS_ENDPOINT iam detach-user-policy \
   --user-name bob \
+  --policy-arn arn:aws:iam::seaweedfs:policy/ReadOnlyPolicy
+```
+
+#### Delete a Managed Policy
+
+> **Note**: A policy must be detached from all users before it can be deleted.
+
+```bash
+aws --endpoint $AWS_ENDPOINT iam delete-policy \
   --policy-arn arn:aws:iam::seaweedfs:policy/ReadOnlyPolicy
 ```
 
