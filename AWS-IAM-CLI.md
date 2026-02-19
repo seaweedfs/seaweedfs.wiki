@@ -260,6 +260,32 @@ aws --endpoint $AWS_ENDPOINT iam delete-user-policy \
   --policy-name ReadOnlyPolicy
 ```
 
+### Managed Policies
+
+Managed policies are standalone policies that are stored in the configuration and can be attached to multiple users.
+
+#### Attach a Managed Policy
+
+```bash
+aws --endpoint $AWS_ENDPOINT iam attach-user-policy \
+  --user-name bob \
+  --policy-arn arn:aws:iam::seaweedfs:policy/ReadOnlyPolicy
+```
+
+#### List Attached Managed Policies
+
+```bash
+aws --endpoint $AWS_ENDPOINT iam list-attached-user-policies --user-name bob
+```
+
+#### Detach a Managed Policy
+
+```bash
+aws --endpoint $AWS_ENDPOINT iam detach-user-policy \
+  --user-name bob \
+  --policy-arn arn:aws:iam::seaweedfs:policy/ReadOnlyPolicy
+```
+
 ---
 
 ## Verify Configuration
@@ -331,13 +357,18 @@ cat > alice-policy.json << 'EOF'
 }
 EOF
 
-# 5. Attach policy to user
+# 5. Attach inline policy to user
 aws --endpoint $AWS_ENDPOINT iam put-user-policy \
   --user-name alice \
   --policy-name SharedBucketReadOnly \
   --policy-document file://alice-policy.json
 
-# 6. Verify
+# 6. Attach a managed policy (e.g., ReadOnlyPolicy is built-in or previously created)
+aws --endpoint $AWS_ENDPOINT iam attach-user-policy \
+  --user-name alice \
+  --policy-arn arn:aws:iam::seaweedfs:policy/ReadOnlyPolicy
+
+# 7. Verify
 echo 's3.configure' | weed shell
 ```
 

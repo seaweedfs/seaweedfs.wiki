@@ -60,10 +60,13 @@ weed iam -filer=localhost:8888 -port=8111
 | `DeleteAccessKey` | Delete access key | Yes (own keys) |
 | `UpdateAccessKey` | Change access key status (Active/Inactive) | Yes (own keys) |
 | `ListAccessKeys` | List access keys for user | Yes (own keys) |
-| `CreatePolicy` | Validate a policy document | Admin only |
+| `CreatePolicy` | Validate and store a managed policy | Admin only |
 | `PutUserPolicy` | Attach inline policy to user | Admin only |
 | `GetUserPolicy` | Get user's inline policy | Admin only |
 | `DeleteUserPolicy` | Remove user's inline policy | Admin only |
+| `AttachUserPolicy` | Attach managed policy to user | Admin only |
+| `DetachUserPolicy` | Remove managed policy from user | Admin only |
+| `ListAttachedUserPolicies` | List managed policies for user | Admin only |
 
 ### Self-Service Operations
 
@@ -141,6 +144,25 @@ aws --endpoint $AWS_ENDPOINT iam list-users
 
 # List access keys for a user
 aws --endpoint $AWS_ENDPOINT iam list-access-keys --user-name alice
+```
+
+### Managed Policies
+
+Managed policies are standalone policies that can be attached to multiple users.
+
+```bash
+# Attach a managed policy to user
+aws --endpoint $AWS_ENDPOINT iam attach-user-policy \
+  --user-name alice \
+  --policy-arn arn:aws:iam::seaweedfs:policy/ReadOnlyPolicy
+
+# List attached managed policies
+aws --endpoint $AWS_ENDPOINT iam list-attached-user-policies --user-name alice
+
+# Detach a managed policy
+aws --endpoint $AWS_ENDPOINT iam detach-user-policy \
+  --user-name alice \
+  --policy-arn arn:aws:iam::seaweedfs:policy/ReadOnlyPolicy
 ```
 
 ### Self-Service: User Managing Their Own Keys
