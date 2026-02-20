@@ -67,3 +67,7 @@ This page compares the S3 API implementation in SeaweedFS with MinIO.
 | `s3:GetBucketTagging` | ✅ | ✅ |
 | `s3:PutBucketOwnershipControls` | ✅ | ❌ (Rejected) |
 | `s3:GetPublicAccessBlock` | ✅ | ❌ (Rejected) |
+| `s3:GetBucketTagging` | ✅ | ✅ |
+
+> [!NOTE]
+> SeaweedFS is actively working to add more S3 APIs to improve compatibility and functionality.
