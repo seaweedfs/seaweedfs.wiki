@@ -22,7 +22,7 @@ This page compares the S3 API implementation in SeaweedFS with MinIO.
 | **Object Select** | ❌ No | ✅ Yes | `SelectObjectContent` |
 | **Object Attributes**| ❌ No | ✅ Yes | `GetObjectAttributes` |
 | **Lambda Triggers** | ❌ No | ✅ Yes | `GetObjectLambda` |
-| **Sts** | ✅ Partial | ✅ Full | SeaweedFS: standard AssumeRole APIs. MinIO: several extensions. |
+| [[#STS API Comparison|**STS**]] | ✅ Partial | ✅ Full | SeaweedFS: standard AssumeRole APIs. MinIO: several extensions. |
 
 ## Implemented APIs (Both)
 
