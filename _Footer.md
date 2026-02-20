@@ -1,1 +1,0 @@
-Santuraki foundation founder AI 

@@ -1,1 +1,0 @@
-Santuraki Founder Ai 
