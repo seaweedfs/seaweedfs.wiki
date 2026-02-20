@@ -22,7 +22,7 @@ This page compares the S3 API implementation in SeaweedFS with MinIO.
 | **Object Select** | ❌ No | ✅ Yes | `SelectObjectContent` |
 | **Object Attributes**| ❌ No | ✅ Yes | `GetObjectAttributes` |
 | **Lambda Triggers** | ❌ No | ✅ Yes | `GetObjectLambda` |
-| **Sts** | ✅ Partial | ✅ Full | Both support AssumeRole |
+| **Sts** | ✅ Partial | ✅ Full | SeaweedFS: standard AssumeRole APIs. MinIO: several extensions. |
 
 ## Implemented APIs (Both)
 
@@ -42,6 +42,17 @@ This page compares the S3 API implementation in SeaweedFS with MinIO.
 - **Advanced Object Querying**: `SelectObjectContent`, `GetObjectAttributes`.
 - **Extensions**: `GetObjectLambda`, `PostRestoreObject`, `Snowball Extract`.
 - **Replication**: MinIO has more native S3 replication APIs.
+
+## STS API Comparison
+
+| STS Action | SeaweedFS | MinIO | Notes |
+| :--- | :---: | :---: | :--- |
+| `sts:AssumeRole` | ✅ | ✅ | Standard SigV4 auth |
+| `sts:AssumeRoleWithWebIdentity` | ✅ | ✅ | OIDC / JWT support |
+| `sts:AssumeRoleWithLDAPIdentity` | ✅ | ✅ | LDAP integration |
+| `sts:AssumeRoleWithClientGrants` | ❌ | ✅ | MinIO extension |
+| `sts:AssumeRoleWithCertificate` | ❌ | ✅ | MinIO extension (TLS certs) |
+| `sts:AssumeRoleWithCustomToken` | ❌ | ✅ | MinIO extension |
 
 ## Detailed Comparison Table
 
