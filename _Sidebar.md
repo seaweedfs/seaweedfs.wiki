@@ -70,6 +70,7 @@
 
 ### AWS S3 API
 * [[Amazon S3 API]]
+* [[S3 API Comparison]]
 * [[S3 Conditional Operations]]
 * [[S3 CORS]]
 * [[S3 Object Lock and Retention]]
