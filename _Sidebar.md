@@ -59,6 +59,8 @@
 
 ### [[WebDAV]]
 
+### [[SFTP Server]]
+
 ### Cloud Drive
 * [[Cloud Drive Benefits]]
 * [[Cloud Drive Architecture]]
