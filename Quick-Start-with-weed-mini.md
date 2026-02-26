@@ -58,6 +58,17 @@ weed mini -dir=/path/to/data
 weed mini -dir=/data -master.port=9444 -s3.port=8334
 ```
 
+### S3 with Reverse Proxy
+
+If `weed mini` is behind a reverse proxy (e.g. Nginx, Cloudflare Tunnel), use the `-s3.externalUrl` flag to ensure S3 signature verification works correctly:
+
+```bash
+# SeaweedFS reachable externally at https://s3.example.com
+weed mini -dir=/data -s3.externalUrl=https://s3.example.com
+```
+
+For more configuration details, see the **[[S3 Nginx Proxy]]** page.
+
 ## S3 Credentials Setup
 
 ### Option 1: Environment Variables (Recommended)

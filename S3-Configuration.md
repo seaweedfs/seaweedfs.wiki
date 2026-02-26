@@ -80,6 +80,24 @@ weed mini -s3.config=/path/to/s3.json
 | `Read:bucket1` | Read access to specific bucket |
 | `Write:bucket1` | Write access to specific bucket |
 
+## S3 with Reverse Proxy
+
+When SeaweedFS S3 is behind a reverse proxy (Nginx, HAProxy, AWS ALB, etc.), it needs to know the correct host and protocol to verify S3 signatures.
+
+By default, SeaweedFS automatically detects the following headers from your proxy:
+- `X-Forwarded-Host` (e.g. `s3.example.com`)
+- `X-Forwarded-Proto` (e.g. `https`)
+- `X-Forwarded-Port` (e.g. `443`)
+
+Alternatively, you can explicitly set the public-facing URL using the `externalUrl` flag. This is recommended for complex proxy setups or when you cannot easily modify proxy headers.
+
+```bash
+# Explicitly set the external S3 endpoint
+weed s3 -s3.externalUrl=https://s3.example.com
+```
+
+For detailed configuration examples, see the **[[S3 Nginx Proxy]]** page.
+
 ---
 
 ## Advanced IAM (`-s3.iam.config`)
