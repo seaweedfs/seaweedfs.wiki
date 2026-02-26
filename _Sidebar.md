@@ -151,7 +151,6 @@
 * [[weed shell]]
 * [[Data Backup]]
 * [[Deployment to Kubernetes and Minikube]]
-* [[SeaweedFS Operator]]
 
 ### Advanced
 * [[Large File Handling]]
