@@ -48,6 +48,7 @@ To be sure, you can look at the function defined in the files `weed/s3api/s3api_
 * ListObjectsV2
 * ListObjectsV1
 * DeleteMultipleObjects
+* GetObjectAttributes
 * PostPolicy
 
 // Object Tagging
