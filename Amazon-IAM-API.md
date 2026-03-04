@@ -157,7 +157,7 @@ Managed policies are standalone policies that can be attached to multiple users.
 # Attach a managed policy to user
 aws --endpoint $AWS_ENDPOINT iam attach-user-policy \
   --user-name alice \
-  --policy-arn arn:aws:iam::seaweedfs:policy/ReadOnlyPolicy
+  --policy-arn arn:aws:iam:::policy/ReadOnlyPolicy
 
 # List attached managed policies for a user
 aws --endpoint $AWS_ENDPOINT iam list-attached-user-policies --user-name alice
@@ -165,7 +165,7 @@ aws --endpoint $AWS_ENDPOINT iam list-attached-user-policies --user-name alice
 # Detach a managed policy
 aws --endpoint $AWS_ENDPOINT iam detach-user-policy \
   --user-name alice \
-  --policy-arn arn:aws:iam::seaweedfs:policy/ReadOnlyPolicy
+  --policy-arn arn:aws:iam:::policy/ReadOnlyPolicy
 
 # Create a managed policy
 aws --endpoint $AWS_ENDPOINT iam create-policy \
@@ -177,11 +177,11 @@ aws --endpoint $AWS_ENDPOINT iam list-policies
 
 # Get managed policy metadata
 aws --endpoint $AWS_ENDPOINT iam get-policy \
-  --policy-arn arn:aws:iam::seaweedfs:policy/MyManagedPolicy
+  --policy-arn arn:aws:iam:::policy/MyManagedPolicy
 
-# Delete a managed policy
+# Delete a managed policy (must be detached from all users first)
 aws --endpoint $AWS_ENDPOINT iam delete-policy \
-  --policy-arn arn:aws:iam::seaweedfs:policy/MyManagedPolicy
+  --policy-arn arn:aws:iam:::policy/MyManagedPolicy
 ```
 
 ### Self-Service: User Managing Their Own Keys

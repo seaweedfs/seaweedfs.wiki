@@ -297,7 +297,7 @@ aws --endpoint $AWS_ENDPOINT iam list-policies
 
 ```bash
 aws --endpoint $AWS_ENDPOINT iam get-policy \
-  --policy-arn arn:aws:iam::seaweedfs:policy/ReadOnlyPolicy
+  --policy-arn arn:aws:iam:::policy/ReadOnlyPolicy
 ```
 
 #### Attach a Managed Policy to a User
@@ -305,7 +305,7 @@ aws --endpoint $AWS_ENDPOINT iam get-policy \
 ```bash
 aws --endpoint $AWS_ENDPOINT iam attach-user-policy \
   --user-name bob \
-  --policy-arn arn:aws:iam::seaweedfs:policy/ReadOnlyPolicy
+  --policy-arn arn:aws:iam:::policy/ReadOnlyPolicy
 ```
 
 #### List Managed Policies Attached to a User
@@ -319,7 +319,7 @@ aws --endpoint $AWS_ENDPOINT iam list-attached-user-policies --user-name bob
 ```bash
 aws --endpoint $AWS_ENDPOINT iam detach-user-policy \
   --user-name bob \
-  --policy-arn arn:aws:iam::seaweedfs:policy/ReadOnlyPolicy
+  --policy-arn arn:aws:iam:::policy/ReadOnlyPolicy
 ```
 
 #### Delete a Managed Policy
@@ -328,7 +328,7 @@ aws --endpoint $AWS_ENDPOINT iam detach-user-policy \
 
 ```bash
 aws --endpoint $AWS_ENDPOINT iam delete-policy \
-  --policy-arn arn:aws:iam::seaweedfs:policy/ReadOnlyPolicy
+  --policy-arn arn:aws:iam:::policy/ReadOnlyPolicy
 ```
 
 ---
@@ -411,7 +411,7 @@ aws --endpoint $AWS_ENDPOINT iam put-user-policy \
 # 6. Attach a managed policy (e.g., ReadOnlyPolicy is built-in or previously created)
 aws --endpoint $AWS_ENDPOINT iam attach-user-policy \
   --user-name alice \
-  --policy-arn arn:aws:iam::seaweedfs:policy/ReadOnlyPolicy
+  --policy-arn arn:aws:iam:::policy/ReadOnlyPolicy
 
 # 7. Verify
 echo 's3.configure' | weed shell
