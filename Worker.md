@@ -274,8 +274,9 @@ Workers log important events:
 
 ## See Also
 
+- [[Migrate Maintenance Scripts to Admin Script Plugin]] — migration guide from `master.toml` maintenance scripts
 - [SeaweedFS Architecture](https://github.com/seaweedfs/seaweedfs/wiki/SeaweedFS-Architecture)
 - [Maintenance Operations](https://github.com/seaweedfs/seaweedfs/wiki/Maintenance)
 - [Security Configuration](https://github.com/seaweedfs/seaweedfs/wiki/Security-Configuration)
 - [Erasure Coding](https://github.com/seaweedfs/seaweedfs/wiki/Erasure-Coding)
-- [Remote Storage](https://github.com/seaweedfs/seaweedfs/wiki/Remote-Storage) 
+- [Remote Storage](https://github.com/seaweedfs/seaweedfs/wiki/Remote-Storage)
