@@ -35,21 +35,32 @@ For smaller volumes less than 10GB, and for edge cases, the volume is split into
 The 14 EC shards should be spread into disks, volume servers and racks as evenly as possible, to protect against the hardware failure caused data loss.
 
 ## How to enable it?
-Run `weed scaffold -config=master` to generate a `master.toml` file, put it in current directory, `~/.seaweedfs/`, or `/etc/seaweedfs/`.
 
-It will add a list of commands executed periodically. Actually the commands can also be executed via `weed shell` with exactly the same effect. The scripts stored in the `master.toml` file is to make the deployment convenient.
+Erasure coding is handled by the **`erasure_coding` plugin worker**. Start the admin server and a worker:
 
-The script in the `master.toml` is executed on the master. If you have a large number of EC volumes, processing all of them on master may cost some CPU resources. It's better to run them with `weed shell` via some cron job in a separate machine.
+```bash
+weed admin -master=localhost:9333
+weed worker -admin=localhost:23646
+```
 
-## How the scripts works?
-The scripts have 3 steps related to erasure coding.
+The `erasure_coding` plugin worker automatically detects volumes that are candidates for EC encoding and executes the encoding. It is enabled by default and configurable from the admin UI at `/plugin`.
 
-### Erasure Encode Sealed Data
-`ec.encode` command will find volumes that are almost full and has been stale for a period of time.
+### Detection Thresholds
 
-The default command is `ec.encode -fullPercent=95 -quietFor=1h -rebalance`. It will find volumes at least 95% of the maximum volume size, which is usually 30GB, and have no updates for 1 hour. Once the encoding is completed, EC shards are re-balanced; see [EC data balancing](#ec-data-balancing) below.
+The worker detects volumes eligible for EC encoding based on configurable thresholds:
 
-Note that if you have any collections, i.e. because you're using s3 where every bucket is a collection you explicitly need to specify the collection for the ec.encode command for them to be erasure coded `ec.encode -collection="collection" -fullPercent=95 -quietFor=1h`.
+| Setting | Default | Description |
+|---------|---------|-------------|
+| Fullness Ratio | 0.8 (80%) | Minimum volume fullness ratio to trigger encoding |
+| Quiet Period | 300s (5 min) | Volume must be unmodified for at least this long |
+| Minimum Size | 30 MB | Only volumes larger than this are considered |
+| Collection Filter | (all) | Optionally restrict to a specific collection |
+
+Detection runs every 5 minutes by default. These settings can be adjusted in the admin UI.
+
+### How it works
+
+The worker scans the cluster topology, identifies volumes meeting the thresholds above, and proposes EC encoding jobs. The admin server deduplicates proposals and dispatches them to available workers for execution.
 
 If the volume is replicated, only one copy will be erasure encoded. All the original copies will be purged after a successful erasure encoding.
 
@@ -58,14 +69,12 @@ Note: One collection can contain both normal volumes and erasure coded volumes, 
 ### Data Repair
 If disks fail or servers fail, some data shards are lost. With erasure coding, we can recover the lost data shards from the remaining data shards.
 
-The default command is `ec.rebuild -force`. 
-
 The data repair happens for the whole volume, instead of one small file at a time. It is much more efficient and fast to reconstruct the missing data shards than processing each file individually.
 
 ### EC data balancing
-With servers added or removed, some data shards may not be laid out optimally. For example, one volume's 5 data shards could be on the same server. If that server goes down, the volume would be unrepairable or part of the data is lost permanently. 
+With servers added or removed, some data shards may not be laid out optimally. For example, one volume's 5 data shards could be on the same server. If that server goes down, the volume would be unrepairable or part of the data is lost permanently.
 
-The default command is `ec.balance -force`. It will try to spread the data shards evenly to minimize the data shard loss risk.
+The default admin script includes `ec.balance -apply` which spreads EC shards evenly to minimize data loss risk.
 
 EC shard re-balancing happens in three steps:
 

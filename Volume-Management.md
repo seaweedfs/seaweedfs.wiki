@@ -4,23 +4,34 @@ When managing large clusters, it's common to add more volume servers, have some 
 See [[Optimization]] page on how to optimize for concurrent writes and concurrent reads.
 
 ## Configure volume management scripts
-Run `weed scaffold -config=master` will generate `master.toml` which has sections as these.
 
-```
-[master.maintenance]
-# periodically run these scripts are the same as running them from 'weed shell'
-scripts = """
-  ec.encode -fullPercent=95 -quietFor=1h
-  ec.rebuild -force
-  ec.balance -force
-  volume.balance -force
-  volume.fix.replication -force
-"""
-sleep_minutes = 17          # sleep minutes between each script execution
+Maintenance scripts are managed by the **admin script plugin worker**. Start the admin server and a worker:
 
+```bash
+# Start admin server (connects to master)
+weed admin -master=localhost:9333
+
+# Start worker (connects to admin server)
+weed worker -admin=localhost:23646
 ```
 
-If the `master.toml` has the above configuration, the scripts will run every 17 minutes. It has the same effect as running from `weed shell` directly. 
+The admin script plugin has a built-in default script:
+
+```
+ec.balance -apply
+fs.log.purge -daysAgo=7
+volume.deleteEmpty -quietFor=24h -apply
+volume.fix.replication -apply
+s3.clean.uploads -timeAgo=24h
+```
+
+The script and run interval (default: 17 minutes) are configurable from the admin UI at `/plugin`. You can customize commands, add `volume.balance`, etc. as needed.
+
+Erasure coding (previously `ec.encode`) is handled by a dedicated **`erasure_coding` plugin worker** that automatically detects and encodes eligible volumes. See [[Erasure Coding for warm storage]] for details.
+
+See the [[Worker]] page for more details on `weed worker` options and capabilities.
+
+> **Legacy note:** Previously, maintenance scripts were configured in `master.toml` under `[master.maintenance]`. That mechanism still exists as a fallback but is automatically skipped when an admin server is connected. New deployments should use the admin script plugin worker instead.
 
 ## Fix missing volumes
 When running large clusters, it is common that some volume servers are down. If a volume is replicated and one replica is missing, the volume will be marked as readonly.
