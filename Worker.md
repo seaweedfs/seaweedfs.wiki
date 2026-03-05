@@ -1,5 +1,3 @@
-# This is still work in progress!
-
 # Weed Worker
 
 The `weed worker` command starts a maintenance worker that connects to an admin server to process cluster maintenance tasks.
