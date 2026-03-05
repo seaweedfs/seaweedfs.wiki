@@ -25,9 +25,12 @@ volume.fix.replication -apply
 s3.clean.uploads -timeAgo=24h
 ```
 
-The script and run interval (default: 17 minutes) are configurable from the admin UI at `/plugin`. You can customize commands, add `volume.balance`, etc. as needed.
+The script and run interval (default: 17 minutes) are configurable from the admin UI at `/plugin`.
 
-Erasure coding (previously `ec.encode`) is handled by a dedicated **`erasure_coding` plugin worker** that automatically detects and encodes eligible volumes. See [[Erasure Coding for warm storage]] for details.
+Several commands that were previously part of the maintenance script now have dedicated plugin workers:
+
+- **`ec.encode`** is replaced by the **`erasure_coding`** plugin worker. See [[Erasure Coding for warm storage]] for details.
+- **`volume.balance`** is replaced by the **`volume_balance`** plugin worker, which detects imbalanced servers and moves volumes automatically.
 
 See the [[Worker]] page for more details on `weed worker` options and capabilities.
 

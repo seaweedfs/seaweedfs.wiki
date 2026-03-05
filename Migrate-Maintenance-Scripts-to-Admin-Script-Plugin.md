@@ -82,8 +82,8 @@ Compare your old `master.toml` scripts with the defaults above and customize as 
 | `lock` / `unlock` | **Remove.** The admin script worker handles locking automatically. |
 | `ec.encode -fullPercent=95 -quietFor=1h` | **Remove.** This is now handled by the dedicated `erasure_coding` plugin worker, which detects and encodes eligible volumes automatically. Configure its thresholds (fullness ratio, quiet period, etc.) separately in the UI. |
 | `ec.rebuild -apply` | Add to the admin script if you still want periodic EC shard repair via the script. |
-| `ec.balance -apply` | Already in the default script. |
-| `volume.balance -apply` | Add to the admin script if you had it. |
+| `ec.balance -apply` | Already in the default admin script. |
+| `volume.balance -apply` | **Remove.** This is now handled by the dedicated `volume_balance` plugin worker, which detects imbalanced servers and moves volumes automatically. Configure its settings separately in the UI. |
 | `volume.fix.replication -apply` | Already in the default script. |
 | `volume.deleteEmpty -quietFor=24h -apply` | Already in the default script. |
 | `fs.log.purge -daysAgo=7` | Already in the default script. |
