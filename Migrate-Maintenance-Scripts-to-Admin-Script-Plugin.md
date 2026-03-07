@@ -20,28 +20,7 @@ The admin script plugin worker addresses all of these:
 
 ## Migration steps
 
-### 1. Note your current scripts
-
-Find your `master.toml` (in `./`, `~/.seaweedfs/`, or `/etc/seaweedfs/`) and note the `[master.maintenance]` section:
-
-```toml
-[master.maintenance]
-scripts = """
-  lock
-  ec.encode -fullPercent=95 -quietFor=1h
-  ec.rebuild -apply
-  ec.balance -apply
-  fs.log.purge -daysAgo=7
-  volume.deleteEmpty -quietFor=24h -apply
-  volume.balance -apply
-  volume.fix.replication -apply
-  s3.clean.uploads -timeAgo=24h
-  unlock
-"""
-sleep_minutes = 17
-```
-
-### 2. Start the admin server
+### 1. Start the admin server
 
 ```bash
 weed admin -master=localhost:9333
@@ -49,7 +28,7 @@ weed admin -master=localhost:9333
 
 The admin server connects to the master. Once connected, the master automatically skips its built-in maintenance scripts (you will see `Skipping master maintenance scripts because admin server is connected` in the master log).
 
-### 3. Start a worker
+### 2. Start a worker
 
 ```bash
 weed worker -admin=localhost:23646
@@ -57,25 +36,17 @@ weed worker -admin=localhost:23646
 
 The worker registers with the admin server and begins handling plugin jobs. By default it handles all available job types including `admin_script` and `erasure_coding`.
 
-### 4. Configure the admin script in the UI
+### 3. Automatic migration
 
-Open the admin UI at `http://<admin-host>:23646/plugin` and find the **Admin Script** job type.
+When the `admin_script` worker registers for the first time, the admin server automatically fetches your maintenance scripts from `master.toml` and uses them as the default admin script configuration. The `lock`/`unlock` commands are stripped automatically since the admin script worker handles locking on its own. The `sleep_minutes` value is preserved as the run interval.
 
-The default admin script is:
+If the admin server cannot reach the master or the `master.toml` has no maintenance scripts configured, the worker's built-in defaults are used instead.
 
-```
-ec.balance -apply
-fs.log.purge -daysAgo=7
-volume.deleteEmpty -quietFor=24h -apply
-volume.fix.replication -apply
-s3.clean.uploads -timeAgo=24h
-```
-
-The default run interval is **17 minutes**, matching the legacy default.
+You can review and adjust the imported script in the admin UI at `http://<admin-host>:23646/plugin` under the **Admin Script** job type.
 
 #### Adjustments to make
 
-Compare your old `master.toml` scripts with the defaults above and customize as needed:
+Compare the imported script with the table below and customize as needed:
 
 | Old command | What to do |
 |---|---|
@@ -91,9 +62,9 @@ Compare your old `master.toml` scripts with the defaults above and customize as 
 | `volume.tier.upload -dest s3 ...` | Add to the admin script if you had tiered storage upload. |
 | Any custom commands | Add them to the script in the UI. |
 
-If you had a custom `sleep_minutes` value, set the **Run Interval (minutes)** field to match.
+Your `sleep_minutes` value is automatically imported as the run interval. Adjust it in the UI if needed.
 
-### 5. Verify
+### 4. Verify
 
 After the first run interval elapses, check the admin UI at `/plugin` for:
 
@@ -103,7 +74,7 @@ After the first run interval elapses, check the admin UI at `/plugin` for:
 
 You can also trigger a manual run from the UI to verify immediately.
 
-### 6. Clean up master.toml (optional)
+### 5. Clean up master.toml (optional)
 
 Once you have confirmed the admin script plugin worker is running correctly, you can remove or blank out the `[master.maintenance]` section in `master.toml`:
 
@@ -127,15 +98,15 @@ Some shell commands use different flag names between the legacy scripts and the 
 ┌──────────────┐         ┌──────────────┐         ┌──────────────┐
 │  weed master │◄────────│  weed admin  │────────►│  weed worker │
 │              │  gRPC   │  :23646      │  gRPC   │              │
-│  master.toml │         │  Admin UI    │         │ admin_script │
-│  [maintenance│         │  /plugin     │         │ erasure_coding│
-│   scripts    │         │              │         │ vacuum       │
+│  master.toml │ ─────── │  Admin UI    │         │ admin_script │
+│  [maintenance│ scripts │  /plugin     │         │ erasure_coding│
+│   scripts    │ imported│              │         │ vacuum       │
 │   SKIPPED]   │         │              │         │ balance      │
 └──────────────┘         └──────────────┘         └──────────────┘
 ```
 
 - The **master** still has the legacy maintenance code but skips it when an admin server is connected.
-- The **admin server** manages plugin configuration, scheduling, and dispatching.
+- The **admin server** manages plugin configuration, scheduling, and dispatching. On first worker registration, it imports maintenance scripts from the master as admin_script defaults.
 - The **worker** executes admin script commands and dedicated plugin jobs (erasure coding, vacuum, balance).
 
 ## See also

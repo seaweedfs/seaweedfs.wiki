@@ -88,6 +88,7 @@
 ### S3 Table Bucket
 * [[S3 Table Bucket]]
 * [[SeaweedFS Iceberg Catalog]]
+* [[Iceberg Table Maintenance]]
 * [[S3 Tables Security]]
 
 ### S3 Authentication & IAM
