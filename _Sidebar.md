@@ -43,6 +43,7 @@
 ### Management
 * [[Admin UI]]
 * [[Worker]]
+* [[Plugin Worker Scheduling]]
 
 ### Advanced Filer Configurations
 * [[Migrate to Filer Store]]

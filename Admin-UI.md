@@ -406,6 +406,37 @@ Monitor data collections:
 - Storage distribution
 - Growth patterns and capacity planning
 
+### Workers / Plugin Management (/plugin)
+
+Manage the plugin worker scheduler and job types:
+
+**Overview Tab**:
+- Connected workers with capabilities, last seen time, and health
+- Scheduler status showing current phase and next detection times
+- Recent activity stream across all job types
+
+**Per-Job-Type Settings**:
+- **Enabled**: Toggle scheduled detection on/off
+- **Detection Interval (s)**: How often to check for new work (this is the primary interval that controls when the next run is scheduled)
+- **Detection Timeout (s)**: Max time for a detection request
+- **Job Type Max Runtime (s)**: Max total time for detection + execution per iteration
+- **Max Jobs / Detection**: Limit proposals per detection run
+- **Global Execution Concurrency**: Max jobs dispatched in parallel
+- **Per-Worker Execution Concurrency**: Max jobs sent to a single worker
+- **Retry Limit / Retry Backoff (s)**: Retry policy for failed jobs
+
+**Job Type Tabs** (one per registered type):
+- Admin and worker configuration forms (job-type-specific parameters)
+- Run history with success/error counts
+- Manual detection and execution triggers
+- Activity log filtered to the job type
+
+**Manual Operations**:
+- **Trigger Detection**: Run detection immediately for a job type
+- **Trigger Execution**: Submit a manual job with custom parameters
+
+For details on the scheduling architecture, see [[Plugin Worker Scheduling]].
+
 ### Message Queue Management
 
 #### Brokers (/mq/brokers)

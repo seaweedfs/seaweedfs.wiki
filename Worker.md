@@ -141,6 +141,21 @@ weed worker -admin=localhost:23646 -debug -debug.port=6060
 - **Auto-discovery**: Worker queries `GET /api/plugin/status` to resolve the gRPC port when it differs from the default offset
 - **Security**: Supports TLS using `[grpc.worker]` in `security.toml`
 
+### How Scheduling Works
+
+The admin server runs a single scheduler goroutine that processes job types **sequentially, one group at a time**. Each job type is a group — its detection and all resulting executions complete (or time out) before the next job type begins.
+
+For each group:
+
+1. **Detection**: The scheduler picks a detector worker and sends a `RunDetectionRequest`. The worker inspects cluster state and proposes work items (e.g., "vacuum volume 42").
+2. **Filtering**: The admin server deduplicates proposals against already-active jobs.
+3. **Dispatch**: Proposals are converted to jobs and dispatched to executor workers in parallel (up to `global_execution_concurrency`).
+4. **Execution**: Workers run the jobs, stream progress updates, and report completion.
+
+Each group has a configurable **max runtime** (`job_type_max_runtime_seconds`, default 30 minutes). If the timeout fires, remaining jobs are canceled and the scheduler moves to the next job type. This prevents a slow job type from starving others.
+
+Each job type also has independent settings for detection interval, concurrency, timeouts, and retries — all editable in the admin UI at `/plugin`. For a detailed walkthrough, see [[Plugin Worker Scheduling]].
+
 ## Configuration
 
 ### Security Configuration
@@ -203,5 +218,6 @@ The handler is then automatically available to all workers using `all` or the ma
 
 ## See Also
 
+- [[Plugin Worker Scheduling]] — how the admin server schedules and dispatches work
 - [[Migrate Maintenance Scripts to Admin Script Plugin]] — migration guide from `master.toml` maintenance scripts
 - [Erasure Coding](Erasure-Coding.md)
