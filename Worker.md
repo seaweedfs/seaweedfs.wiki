@@ -76,7 +76,7 @@ Each job type accepts several aliases on the CLI:
 
 | Canonical Name | Aliases |
 |---------------|---------|
-| `vacuum` | — |
+| `vacuum` | `vol.vacuum`, `volume.vacuum` |
 | `volume_balance` | `balance`, `volume.balance`, `volume-balance` |
 | `erasure_coding` | `ec`, `erasure-coding`, `erasure.coding` |
 | `admin_script` | `admin`, `script`, `admin-script`, `admin.script` |
@@ -161,12 +161,23 @@ ca = "/etc/ssl/ca.crt"
 
 ## Adding a New Job Type
 
-With the handler registry, adding a new job type requires only:
+With the handler registry, adding a new job type requires minimal changes:
 
 1. Create the handler file implementing the `JobHandler` interface
 2. Add an `init()` function that calls `RegisterHandler` with the job type, category, aliases, and build function
 
-No other files need to change. The new handler is automatically available to all workers using `all` or the matching category.
+If the handler lives in the root `plugin/worker` package, no other files need to change.
+
+If the handler lives in a **subpackage** (like `plugin/worker/iceberg`), add a blank import to the aggregator file `plugin/worker/handlers/handlers.go` so its `init()` runs:
+
+```go
+import (
+    _ "github.com/seaweedfs/seaweedfs/weed/plugin/worker/iceberg"
+    _ "github.com/seaweedfs/seaweedfs/weed/plugin/worker/yourpkg" // add new subpackages here
+)
+```
+
+The handler is then automatically available to all workers using `all` or the matching category.
 
 ## Best Practices
 
