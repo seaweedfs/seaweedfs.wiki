@@ -70,6 +70,17 @@ weed iam -filer=localhost:8888 -port=8111
 | `AttachUserPolicy` | Attach managed policy to user | Admin only |
 | `DetachUserPolicy` | Remove managed policy from user | Admin only |
 | `ListAttachedUserPolicies` | List managed policies for user | Admin only |
+| `CreateGroup` | Create an IAM group | Admin only |
+| `DeleteGroup` | Delete an IAM group (must have no members or policies) | Admin only |
+| `GetGroup` | Get group details and members | Admin only |
+| `ListGroups` | List all groups | Admin only |
+| `AddUserToGroup` | Add a user to a group | Admin only |
+| `RemoveUserFromGroup` | Remove a user from a group | Admin only |
+| `AttachGroupPolicy` | Attach managed policy to group | Admin only |
+| `DetachGroupPolicy` | Remove managed policy from group | Admin only |
+| `ListAttachedGroupPolicies` | List managed policies for group | Admin only |
+| `ListGroupsForUser` | List groups a user belongs to | Admin only |
+| `UpdateGroup` | Rename or enable/disable a group (SeaweedFS extension) | Admin only |
 
 ### Self-Service Operations
 
@@ -264,6 +275,58 @@ Output:
         }
     ]
 }
+```
+
+---
+
+## Group Management
+
+IAM groups allow you to organize users and apply policies at the group level. Policies attached to a group apply to all members of that group.
+
+### Key Behaviors
+
+- **Authorization**: Group policies are evaluated alongside user policies during S3 request authorization
+- **Disabled groups**: A group can be disabled, which suspends its policies for all members without removing membership
+- **User deletion**: Deleting a user automatically removes them from all groups
+- **Policy deletion**: A policy cannot be deleted if it is attached to any group (must detach first)
+- **Group deletion**: A group must have no members and no attached policies before it can be deleted
+
+### Examples
+
+```bash
+# Create a group
+aws --endpoint $AWS_ENDPOINT iam create-group --group-name developers
+
+# Add user to group
+aws --endpoint $AWS_ENDPOINT iam add-user-to-group --group-name developers --user-name alice
+
+# Attach a managed policy to the group
+aws --endpoint $AWS_ENDPOINT iam attach-group-policy \
+  --group-name developers \
+  --policy-arn arn:aws:iam:::policy/ReadOnlyPolicy
+
+# List groups
+aws --endpoint $AWS_ENDPOINT iam list-groups
+
+# List group members
+aws --endpoint $AWS_ENDPOINT iam get-group --group-name developers
+
+# List policies attached to a group
+aws --endpoint $AWS_ENDPOINT iam list-attached-group-policies --group-name developers
+
+# List groups a user belongs to
+aws --endpoint $AWS_ENDPOINT iam list-groups-for-user --user-name alice
+
+# Remove user from group
+aws --endpoint $AWS_ENDPOINT iam remove-user-from-group --group-name developers --user-name alice
+
+# Detach policy from group
+aws --endpoint $AWS_ENDPOINT iam detach-group-policy \
+  --group-name developers \
+  --policy-arn arn:aws:iam:::policy/ReadOnlyPolicy
+
+# Delete group (must have no members or policies)
+aws --endpoint $AWS_ENDPOINT iam delete-group --group-name developers
 ```
 
 ---

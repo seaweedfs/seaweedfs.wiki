@@ -22,6 +22,7 @@ This page compares the S3 API implementation in SeaweedFS with MinIO.
 | **Object Select** | ❌ No | ✅ Yes | `SelectObjectContent` |
 | **Object Attributes**| ✅ Yes | ✅ Yes | `GetObjectAttributes` |
 | **Lambda Triggers** | ❌ No | ✅ Yes | `GetObjectLambda` |
+| **IAM Groups** | ✅ Full | ⚠️ Proprietary | Similar group admin capability, but not API-compatible: SeaweedFS uses AWS IAM actions; MinIO uses proprietary `/minio/admin/v3` endpoints. |
 | **STS** | ✅ Partial | ✅ Full | SeaweedFS: standard AssumeRole APIs. MinIO: several extensions. |
 
 ## Implemented APIs (Both)
@@ -81,3 +82,43 @@ This page compares the S3 API implementation in SeaweedFS with MinIO.
 | `s3:GetBucketTagging` | ✅ | ✅ |
 | `s3:PutBucketOwnershipControls` | ✅ | ❌ (Rejected) |
 | `s3:GetPublicAccessBlock` | ✅ | ❌ (Rejected) |
+
+## IAM API Comparison
+
+SeaweedFS implements IAM actions as standard AWS IAM API calls (same endpoint as S3). MinIO uses a proprietary admin API (`/minio/admin/v3/`) accessible via `mc admin` CLI and `madmin-go` SDK.
+
+For group management specifically, MinIO supports broadly similar administration features, but not the same API surface. Group creation and deletion are implicit in MinIO's member-management flow, `ListGroupsForUser` is surfaced via user info (`MemberOf`) rather than a dedicated API, `ListAttachedGroupPolicies` is folded into broader admin responses, and SeaweedFS `UpdateGroup` rename support has no MinIO equivalent.
+
+| IAM Action | SeaweedFS | MinIO | Notes |
+| :--- | :---: | :---: | :--- |
+| `iam:CreateUser` | ✅ | ⚠️ Proprietary | MinIO: `mc admin user add` |
+| `iam:DeleteUser` | ✅ | ⚠️ Proprietary | MinIO: `mc admin user remove` |
+| `iam:GetUser` | ✅ | ⚠️ Proprietary | MinIO: `mc admin user info` |
+| `iam:ListUsers` | ✅ | ⚠️ Proprietary | MinIO: `mc admin user list` |
+| `iam:UpdateUser` | ✅ | ⚠️ Proprietary | |
+| `iam:SetUserStatus` | ✅ | ⚠️ Proprietary | MinIO: `mc admin user enable/disable` |
+| `iam:CreateAccessKey` | ✅ | ⚠️ Proprietary | MinIO: `mc admin user svcacct add` |
+| `iam:DeleteAccessKey` | ✅ | ⚠️ Proprietary | MinIO: `mc admin user svcacct rm` |
+| `iam:ListAccessKeys` | ✅ | ⚠️ Proprietary | MinIO: `mc admin user svcacct ls` |
+| `iam:UpdateAccessKey` | ✅ | ⚠️ Proprietary | |
+| `iam:CreatePolicy` | ✅ | ⚠️ Proprietary | MinIO: `mc admin policy create` |
+| `iam:DeletePolicy` | ✅ | ⚠️ Proprietary | MinIO: `mc admin policy rm` |
+| `iam:ListPolicies` | ✅ | ⚠️ Proprietary | MinIO: `mc admin policy ls` |
+| `iam:GetPolicy` | ✅ | ⚠️ Proprietary | MinIO: `mc admin policy info` |
+| `iam:PutUserPolicy` | ✅ | ❌ | MinIO has no inline policy concept |
+| `iam:GetUserPolicy` | ✅ | ❌ | |
+| `iam:DeleteUserPolicy` | ✅ | ❌ | |
+| `iam:AttachUserPolicy` | ✅ | ⚠️ Proprietary | MinIO: `mc admin policy attach` |
+| `iam:DetachUserPolicy` | ✅ | ⚠️ Proprietary | MinIO: `mc admin policy detach` |
+| `iam:ListAttachedUserPolicies` | ✅ | ⚠️ Proprietary | |
+| `iam:CreateGroup` | ✅ | ⚠️ Proprietary | MinIO: implicit create via `mc admin group add` / `update-group-members`; no AWS IAM `CreateGroup` action |
+| `iam:DeleteGroup` | ✅ | ⚠️ Proprietary | MinIO: remove empty group via `mc admin group remove`; no AWS IAM `DeleteGroup` action |
+| `iam:GetGroup` | ✅ | ⚠️ Proprietary | MinIO: `mc admin group info` |
+| `iam:ListGroups` | ✅ | ⚠️ Proprietary | MinIO: `mc admin group list` |
+| `iam:AddUserToGroup` | ✅ | ⚠️ Proprietary | MinIO: `mc admin group add <group> <user>` |
+| `iam:RemoveUserFromGroup` | ✅ | ⚠️ Proprietary | MinIO: `mc admin group remove <group> <user>` |
+| `iam:AttachGroupPolicy` | ✅ | ⚠️ Proprietary | MinIO: `mc admin policy attach --group` |
+| `iam:DetachGroupPolicy` | ✅ | ⚠️ Proprietary | MinIO: `mc admin policy detach --group` |
+| `iam:ListAttachedGroupPolicies` | ✅ | ⚠️ Proprietary | No dedicated MinIO API; exposed via group info / policy mapping queries |
+| `iam:ListGroupsForUser` | ✅ | ⚠️ Proprietary | No dedicated MinIO API; returned as `MemberOf` in user info |
+| `iam:UpdateGroup` | ✅ | ⚠️ Partial | SeaweedFS extension: rename or enable/disable. MinIO only supports enable/disable via `set-group-status` |

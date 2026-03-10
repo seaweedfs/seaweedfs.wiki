@@ -333,6 +333,94 @@ aws --endpoint $AWS_ENDPOINT iam delete-policy \
 
 ---
 
+## Group Management
+
+Groups allow you to organize users and apply policies at the group level. Policies attached to a group are evaluated for all group members during S3 authorization.
+
+### Create a Group
+
+```bash
+aws --endpoint $AWS_ENDPOINT iam create-group --group-name developers
+```
+
+Output:
+```json
+{
+    "Group": {
+        "GroupName": "developers"
+    }
+}
+```
+
+### List Groups
+
+```bash
+aws --endpoint $AWS_ENDPOINT iam list-groups
+```
+
+### Get Group Details (including members)
+
+```bash
+aws --endpoint $AWS_ENDPOINT iam get-group --group-name developers
+```
+
+### Add User to Group
+
+```bash
+aws --endpoint $AWS_ENDPOINT iam add-user-to-group --group-name developers --user-name bob
+```
+
+### Remove User from Group
+
+```bash
+aws --endpoint $AWS_ENDPOINT iam remove-user-from-group --group-name developers --user-name bob
+```
+
+### Attach Policy to Group
+
+```bash
+aws --endpoint $AWS_ENDPOINT iam attach-group-policy \
+  --group-name developers \
+  --policy-arn arn:aws:iam:::policy/ReadOnlyPolicy
+```
+
+### List Policies Attached to Group
+
+```bash
+aws --endpoint $AWS_ENDPOINT iam list-attached-group-policies --group-name developers
+```
+
+### Detach Policy from Group
+
+```bash
+aws --endpoint $AWS_ENDPOINT iam detach-group-policy \
+  --group-name developers \
+  --policy-arn arn:aws:iam:::policy/ReadOnlyPolicy
+```
+
+### List Groups for a User
+
+```bash
+aws --endpoint $AWS_ENDPOINT iam list-groups-for-user --user-name bob
+```
+
+### Delete a Group
+
+> **Note**: A group must have no members and no attached policies before it can be deleted.
+
+```bash
+aws --endpoint $AWS_ENDPOINT iam delete-group --group-name developers
+```
+
+### Key Behaviors
+
+- **Group policies**: Policies attached to a group apply to all members during S3 authorization
+- **Disabled groups**: Groups can be disabled/enabled (SeaweedFS extension, not in AWS CLI)
+- **User deletion**: Deleting a user automatically removes them from all groups
+- **Policy deletion**: A policy cannot be deleted if it is attached to any group
+
+---
+
 ## Verify Configuration
 
 Check the current S3/IAM configuration:
