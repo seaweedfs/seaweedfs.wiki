@@ -154,6 +154,9 @@
 * [[Data Backup]]
 * [[Deployment to Kubernetes and Minikube]]
 
+### Rust Volume Server
+* [[Rust Volume Server]]
+
 ### Advanced
 * [[Large File Handling]]
 * [[Optimization]]
