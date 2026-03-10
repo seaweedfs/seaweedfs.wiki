@@ -157,6 +157,7 @@
 ### Advanced
 * [[Large File Handling]]
 * [[Optimization]]
+* [[Optimization for Many Small Buckets]]
 * [[Volume Management]]
 * [[Tiered Storage]]
 * [[Cloud Tier]]
