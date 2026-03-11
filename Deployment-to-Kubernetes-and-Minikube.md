@@ -7,8 +7,8 @@ The SeaweedFS Operator simplifies the deployment and management of SeaweedFS clu
 ## Installation
 
 ```bash
-helm repo add seaweedfs https://seaweedfs.github.io/seaweedfs/helm
-helm install seaweedfs-operator seaweedfs/seaweedfs-operator
+helm repo add seaweedfs-operator https://seaweedfs.github.io/seaweedfs-operator/helm
+helm install seaweedfs-operator seaweedfs-operator/seaweedfs-operator
 ```
 
 ## IAM Configuration Example
