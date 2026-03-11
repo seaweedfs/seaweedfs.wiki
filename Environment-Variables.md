@@ -41,6 +41,46 @@ For S3 API server authentication, see the dedicated **[S3 Credentials](S3-Creden
 - AWS standard environment variables (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`)
 - Complete authentication examples and troubleshooting
 
+# Security Configuration (security.toml)
+
+The same `WEED_` prefix convention works for `security.toml`, allowing you to keep secrets out of config files entirely. This is the recommended approach for systems where configuration is stored in version control (e.g., NixOS, GitOps workflows).
+
+### JWT Signing Keys
+```shell
+# Volume server JWT keys
+WEED_JWT_SIGNING_KEY=your-secret-key
+WEED_JWT_SIGNING_READ_KEY=your-read-secret-key
+WEED_JWT_SIGNING_EXPIRES_AFTER_SECONDS=10
+
+# Filer JWT keys
+WEED_JWT_FILER_SIGNING_KEY=your-filer-secret-key
+WEED_JWT_FILER_SIGNING_READ_KEY=your-filer-read-secret-key
+WEED_JWT_FILER_SIGNING_EXPIRES_AFTER_SECONDS=10
+```
+
+### gRPC mTLS
+```shell
+WEED_GRPC_CA=/path/to/ca.crt
+WEED_GRPC_VOLUME_CERT=/path/to/volume.crt
+WEED_GRPC_VOLUME_KEY=/path/to/volume.key
+WEED_GRPC_MASTER_CERT=/path/to/master.crt
+WEED_GRPC_MASTER_KEY=/path/to/master.key
+WEED_GRPC_FILER_CERT=/path/to/filer.crt
+WEED_GRPC_FILER_KEY=/path/to/filer.key
+WEED_GRPC_CLIENT_CERT=/path/to/client.crt
+WEED_GRPC_CLIENT_KEY=/path/to/client.key
+```
+
+### HTTPS
+```shell
+WEED_HTTPS_CLIENT_ENABLED=true
+WEED_HTTPS_CLIENT_CERT=/path/to/client.crt
+WEED_HTTPS_CLIENT_KEY=/path/to/client.key
+WEED_HTTPS_CLIENT_CA=/path/to/ca.crt
+```
+
+For full details, see [[Security Configuration]].
+
 # Docker
 You can set environment variables easily in Docker:
 ```shell
