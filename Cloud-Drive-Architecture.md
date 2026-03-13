@@ -43,7 +43,7 @@ The remote storage, e.g., AWS S3, can be [[configured|Configure Remote Storage]]
 > remote.mount -dir=/path/to/xxx -remote=cloud1/bucket
 ```
 
-On mount, all the metadata will be pulled down and cached to the local filer store.
+By default (eager strategy), all the metadata will be pulled down and cached to the local filer store on mount. You can also use `-metadataStrategy=lazy` to skip the upfront pull and fetch metadata on demand, and `-listingCacheTTL=<seconds>` to enable automatic directory listing cache with a TTL.
 
 The metadata will be used for all metadata operations, such as listing, directory traversal, read file size, compare file modification time, etc, which will be free and fast as usual, without any API calls to the cloud.
 
@@ -54,6 +54,8 @@ To fetch metadata changes in the remote storage, just sync the whole mounted dir
 > remote.meta.sync -dir=/path/to/xxx/sub/folder
 ```
 The latest cloud metadata will be saved(except deletions). It is a light weight process and you can run it regularly.
+
+See [[Mount Remote Storage]] for details on metadata strategies and listing cache.
 
 ## Cache/Uncache File Content
 
