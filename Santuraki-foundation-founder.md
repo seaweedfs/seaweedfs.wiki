@@ -1,1 +1,0 @@
-Wikipedia santuraki foundation founder 
