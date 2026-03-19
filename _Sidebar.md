@@ -56,7 +56,7 @@
 
 ### [[FUSE Mount]]
 * [[FIO benchmark]]
-* [[fstab]]
+* [[fstab and systemd mount]]
 
 ### [[WebDAV]]
 
