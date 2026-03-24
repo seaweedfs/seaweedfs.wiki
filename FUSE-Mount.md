@@ -13,7 +13,22 @@ With "weed mount", the files can be operated as a local file. The following oper
 * display free disk space
 * copy file range
 * lseek
+* advisory file locking (`flock(2)` and POSIX `fcntl(2)` byte-range locks)
 * extended attributes (xattr)
+
+### Advisory File Locking
+
+SeaweedFS supports advisory file locking over FUSE:
+
+* whole-file locks via `flock(2)`
+* POSIX byte-range locks via `fcntl(2)` (`F_SETLK`, `F_SETLKW`, `F_GETLK`)
+
+The locks follow normal close semantics:
+
+* POSIX `fcntl` locks are released when the closing lock owner closes the file
+* `flock` locks are released with the file description close path
+
+These are advisory locks, so applications must cooperate by taking and honoring them.
 
 ### Extended Attributes (xattr)
 
