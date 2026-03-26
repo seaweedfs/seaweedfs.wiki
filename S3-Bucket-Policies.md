@@ -30,7 +30,7 @@ The command writes a standard bucket policy with `Principal: "*"`. Other (non-an
 
 **Note:** Anonymous access also requires an `anonymous` identity in IAM. Create one via the admin UI or:
 ```bash
-> s3.configure -user=anonymous -actions=Read,List -apply
+> s3.configure -user=anonymous -apply
 ```
 
 ## AWS CLI Setup
