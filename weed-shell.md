@@ -52,8 +52,9 @@ Type:	"help <command>" for help on <command>. Most commands support "<command> -
   remote.mount.buckets          	# mount all buckets in remote storage and pull its metadata 
   remote.uncache                	# keep the metadata but remote cache the file content for mounted directories or files 
   remote.unmount                	# unmount remote storage 
-  s3.bucket.create              	# create a bucket with a given name 
-  s3.bucket.delete              	# delete a bucket by a given name 
+  s3.bucket.access              	# view or change the anonymous access policy of an S3 bucket
+  s3.bucket.create              	# create a bucket with a given name
+  s3.bucket.delete              	# delete a bucket by a given name
   s3.bucket.list                	# list all buckets 
   s3.bucket.lock                	# view or enable Object Lock for an S3 bucket 
   s3.bucket.owner               	# view or change the owner of an S3 bucket 

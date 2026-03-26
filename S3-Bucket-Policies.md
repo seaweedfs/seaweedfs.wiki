@@ -6,6 +6,33 @@ SeaweedFS supports AWS S3-compatible bucket policies for controlling access to b
 
 Bucket policies allow you to grant or deny permissions for S3 operations on a bucket and its objects. They are resource-based policies that complement user-level IAM policies.
 
+## Quick Setup with Weed Shell
+
+The `s3.bucket.access` shell command provides a simple way to configure anonymous access without external tools.
+
+```bash
+# View current anonymous access policy
+> s3.bucket.access -name my-bucket
+
+# Grant anonymous read and list access (public download)
+> s3.bucket.access -name my-bucket -access read,list
+
+# Grant full anonymous access
+> s3.bucket.access -name my-bucket -access read,write,list
+
+# Remove all anonymous access (make private)
+> s3.bucket.access -name my-bucket -access none
+```
+
+Supported permissions: `read` (GetObject), `write` (PutObject, DeleteObject, multipart), `list` (ListBucket).
+
+The command writes a standard bucket policy with `Principal: "*"`. Other (non-anonymous) policy statements are preserved when changing access.
+
+**Note:** Anonymous access also requires an `anonymous` identity in IAM. Create one via the admin UI or:
+```bash
+> s3.configure -user=anonymous -actions=Read,List -apply
+```
+
 ## AWS CLI Setup
 
 First, configure the AWS CLI to connect to your SeaweedFS S3 endpoint:
