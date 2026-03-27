@@ -20,4 +20,4 @@ Add your name here if your company is using SeaweedFS.
 
 * ![SANMS](https://i.imgur.com/JNyx3CC_d.jpg?maxwidth=640&shape=thumb&fidelity=high)
 
-* 京东登月平台 (http://geek.csdn.net/news/detail/228285)
+* 京东登月平台 (https://gist.github.com/baymaxium/ccf6a234835ad9a9cb9178fc140d7e4d)
