@@ -74,6 +74,7 @@
 ### AWS S3 API
 * [[Amazon S3 API]]
 * [[Supported APIs vs Minio]]
+* [[S3 Lifecycle]]
 * [[S3 Conditional Operations]]
 * [[S3 CORS]]
 * [[S3 Object Lock and Retention]]

@@ -65,9 +65,9 @@ For IAM action names used in bucket policies (e.g., `s3:ListBucketMultipartUploa
 | GetBucketEncryption | Yes | See [[Server-Side Encryption]] |
 | PutBucketEncryption | Yes | |
 | DeleteBucketEncryption | Yes | |
-| GetBucketLifecycleConfiguration | Partial | TTL-based expiration only |
-| PutBucketLifecycleConfiguration | Partial | TTL-based expiration only |
-| DeleteBucketLifecycle | Partial | TTL-based expiration only |
+| GetBucketLifecycleConfiguration | Yes | See [[S3 Lifecycle]] |
+| PutBucketLifecycleConfiguration | Yes | Transition rules not supported |
+| DeleteBucketLifecycle | Yes | |
 | GetBucketLocation | Yes | Returns default location |
 | GetBucketOwnershipControls | Yes | |
 | PutBucketOwnershipControls | Yes | |
