@@ -26,6 +26,12 @@ mkdir -p /mnt/{cch,cld,seaweedfs}
 mkdir -p /mnt/seaweedfs/{filer,master,metabackup,volume}
 ```
 
+The published Docker image now defaults to the non-root `seaweed` user (UID/GID `1000:1000`). Since this stack bind-mounts host directories and overrides the image entrypoint with custom scripts, make those directories writable by `1000:1000` before deployment. A simple option is:
+
+```
+chown -R 1000:1000 /mnt/seaweedfs
+```
+
 + On a Swarm master node:
 
 ```

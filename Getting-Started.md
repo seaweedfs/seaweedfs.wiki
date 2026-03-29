@@ -185,6 +185,8 @@ Alternatively, you can mount a directory on the host machine into the container:
 docker run --name weed -d -p 9333:9333 -p 8080:8080 -p 18080:18080 \
   -v /opt/weedfs/data:/data chrislusf/seaweedfs server -dir="/data"
 ```
+The Docker image now defaults to the non-root `seaweed` user. If you bind-mount a host directory, make sure it is writable by UID/GID `1000:1000`, or start the container with `--user root` on first run so the entrypoint can repair `/data` ownership before dropping privileges.
+
 Note that according to [Docker's documentation](https://docs.docker.com/storage/volumes/), volumes are the preferred mechanism for persisting data.
 
 
