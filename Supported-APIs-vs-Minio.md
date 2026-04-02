@@ -51,6 +51,8 @@ This page compares the S3 API implementation in SeaweedFS with MinIO.
 | `sts:AssumeRole` | ✅ | ✅ | Standard SigV4 auth |
 | `sts:AssumeRoleWithWebIdentity` | ✅ | ✅ | OIDC / JWT support |
 | `sts:AssumeRoleWithLDAPIdentity` | ✅ | ✅ | LDAP integration |
+| `sts:GetFederationToken` | ✅ | ❌ | Temp credentials with scoped-down policy |
+| `sts:GetCallerIdentity` | ✅ | ❌ | Returns ARN/account/user of caller |
 | `sts:AssumeRoleWithClientGrants` | ❌ | ✅ | MinIO extension |
 | `sts:AssumeRoleWithCertificate` | ❌ | ✅ | MinIO extension (TLS certs) |
 | `sts:AssumeRoleWithCustomToken` | ❌ | ✅ | MinIO extension |
