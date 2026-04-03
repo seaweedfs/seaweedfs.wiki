@@ -79,6 +79,21 @@ WEED_HTTPS_CLIENT_KEY=/path/to/client.key
 WEED_HTTPS_CLIENT_CA=/path/to/ca.crt
 ```
 
+### SSE-S3 Encryption Key (KEK)
+```shell
+# Hex-encoded 256-bit key used as the Key Encryption Key for SSE-S3.
+# When set, the S3 API server uses this key instead of storing a KEK
+# on the filer at /etc/s3/sse_kek.
+WEED_S3_SSE_KEY=<64 hex chars>
+```
+
+Generate a key:
+```shell
+openssl rand -hex 32
+```
+
+See [[Server-Side-Encryption]] for details.
+
 For full details, see [[Security Configuration]].
 
 # Docker
