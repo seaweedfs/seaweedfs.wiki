@@ -166,17 +166,20 @@ The endpoint is `http://<s3_server_host>:8333`.
 
 If your S3 clients use server-side encryption (`x-amz-server-side-encryption: AES256`), you **must** configure the Key Encryption Key (KEK) before starting the S3 API server. Without it, SSE-S3 requests will fail.
 
-Set one of these environment variables on every S3 API server (all servers in the cluster must use the same value):
+Add to `security.toml` (all S3 API servers in the cluster must use the same value):
 
-```bash
-# Option A: hex-encoded 256-bit key (use this to migrate from an existing /etc/s3/sse_kek)
-export WEED_S3_SSE_KEK=$(openssl rand -hex 32)
+```toml
+[sse_s3]
+# Option A: hex-encoded 256-bit key (generate with: openssl rand -hex 32)
+kek = "a1b2c3d4..."
 
 # Option B: any secret string (simpler, key is derived via HKDF)
-export WEED_S3_SSE_KEY=my-secret-passphrase
+key = "my-secret-passphrase"
 ```
 
-Store the value in your secrets manager and inject it at startup. See [[Server-Side-Encryption]] for details and migration instructions.
+Or via environment variables: `WEED_SSE_S3_KEK` / `WEED_SSE_S3_KEY`.
+
+Store the value in your secrets manager. See [[Server-Side-Encryption]] for details and migration instructions.
 
 ## Set up FUSE mount
 
