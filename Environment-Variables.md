@@ -81,16 +81,16 @@ WEED_HTTPS_CLIENT_CA=/path/to/ca.crt
 
 ### SSE-S3 Encryption Key (KEK)
 
-These map to the `[sse_s3]` section of `security.toml`:
+These map to the `[s3.sse]` section of `security.toml`:
 
 ```shell
 # Option A: hex-encoded 256-bit key (same format as /etc/s3/sse_kek).
-# Maps to: sse_s3.kek in security.toml
-WEED_SSE_S3_KEK=$(openssl rand -hex 32)
+# Maps to: s3.sse.kek in security.toml
+WEED_S3_SSE_KEK=$(openssl rand -hex 32)
 
 # Option B: any secret string. A 256-bit key is derived via HKDF-SHA256.
-# Maps to: sse_s3.key in security.toml
-WEED_SSE_S3_KEY=my-secret-passphrase
+# Maps to: s3.sse.key in security.toml
+WEED_S3_SSE_KEY=my-secret-passphrase
 ```
 
 Only one may be set. See [[Server-Side-Encryption]] for details.

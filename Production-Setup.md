@@ -169,7 +169,7 @@ If your S3 clients use server-side encryption (`x-amz-server-side-encryption: AE
 Add to `security.toml` (all S3 API servers in the cluster must use the same value):
 
 ```toml
-[sse_s3]
+[s3.sse]
 # Option A: hex-encoded 256-bit key (generate with: openssl rand -hex 32)
 kek = "a1b2c3d4..."
 
@@ -177,7 +177,7 @@ kek = "a1b2c3d4..."
 key = "my-secret-passphrase"
 ```
 
-Or via environment variables: `WEED_SSE_S3_KEK` / `WEED_SSE_S3_KEY`.
+Or via environment variables: `WEED_S3_SSE_KEK` / `WEED_S3_SSE_KEY`.
 
 Store the value in your secrets manager. See [[Server-Side-Encryption]] for details and migration instructions.
 
