@@ -81,14 +81,17 @@ WEED_HTTPS_CLIENT_CA=/path/to/ca.crt
 
 ### SSE-S3 Encryption Key (KEK)
 ```shell
-# Any secret string used to derive the Key Encryption Key for SSE-S3.
-# A 256-bit key is derived from this value using HKDF-SHA256.
-# When set, the S3 API server uses this instead of storing a KEK
-# on the filer at /etc/s3/sse_kek.
+# Option A: hex-encoded 256-bit key (same format as /etc/s3/sse_kek).
+# Drop-in replacement for the filer-stored KEK. If /etc/s3/sse_kek also
+# exists, the values must match.
+WEED_S3_SSE_KEK=$(openssl rand -hex 32)
+
+# Option B: any secret string. A 256-bit key is derived via HKDF-SHA256.
+# Cannot be used while /etc/s3/sse_kek exists — delete the filer file first.
 WEED_S3_SSE_KEY=my-secret-passphrase
 ```
 
-See [[Server-Side-Encryption]] for details.
+Only one of `WEED_S3_SSE_KEK` and `WEED_S3_SSE_KEY` may be set. See [[Server-Side-Encryption]] for details.
 
 For full details, see [[Security Configuration]].
 
