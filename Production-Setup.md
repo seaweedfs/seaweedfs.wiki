@@ -162,6 +162,22 @@ weed filer -s3 -s3.config=<config.json> -s3.port=8333
 
 The endpoint is `http://<s3_server_host>:8333`.
 
+### S3 Encryption at Rest (SSE-S3)
+
+If your S3 clients use server-side encryption (`x-amz-server-side-encryption: AES256`), you **must** configure the Key Encryption Key (KEK) before starting the S3 API server. Without it, SSE-S3 requests will fail.
+
+Set one of these environment variables on every S3 API server (all servers in the cluster must use the same value):
+
+```bash
+# Option A: hex-encoded 256-bit key (use this to migrate from an existing /etc/s3/sse_kek)
+export WEED_S3_SSE_KEK=$(openssl rand -hex 32)
+
+# Option B: any secret string (simpler, key is derived via HKDF)
+export WEED_S3_SSE_KEY=my-secret-passphrase
+```
+
+Store the value in your secrets manager and inject it at startup. See [[Server-Side-Encryption]] for details and migration instructions.
+
 ## Set up FUSE mount
 
 Run
