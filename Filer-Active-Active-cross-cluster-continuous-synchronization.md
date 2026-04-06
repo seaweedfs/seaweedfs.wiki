@@ -101,6 +101,16 @@ However, it uses volume server IP addresses configured for the local cluster. `f
 ## Debug log
 To see all detail of transfers executed by `filer.sync`, options `-a.debug` or/and `-b.debug` can be added to the `weed filer.sync` process starting command line.
 
+## Server-Side Encryption (SSE)
+
+`weed filer.sync` copies encrypted chunk data and encryption metadata as-is between clusters — no decryption or re-encryption occurs. This means both clusters must share the same SSE key configuration:
+
+- **SSE-S3**: Both filers must use the same KEK (configured via `WEED_S3_SSE_KEK` or `WEED_S3_SSE_KEY` in `security.toml`, or the same `/etc/s3/sse_kek` file on the filer).
+- **SSE-KMS**: Both clusters must have access to the same KMS provider and keys.
+- **SSE-C**: Works automatically since the encryption metadata is copied with the chunks.
+
+> **Warning:** If the destination cluster uses different SSE keys, replicated encrypted objects will be stored but cannot be decrypted. Reads will fail or return corrupt data.
+
 ## Limitations
 
 This should be fairly scalable. However, it is limited by network bandwidth and latency. So even though changes are received within milliseconds and replayed right away, there would be data discrepancies if a file is changed quickly in two distant data centers.

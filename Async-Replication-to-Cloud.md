@@ -54,5 +54,9 @@ directory = "/"                 # destination directory
 * Start the replication. "`weed filer.replicate`"
 * Start the filer. "`weed filer`"
 
+# Server-Side Encryption (SSE)
+
+`weed filer.replicate` transparently decrypts SSE-S3 and SSE-KMS encrypted objects before uploading to cloud sinks. SSE-C objects cannot be decrypted (customer key unavailable) and will produce an error. See [Server-Side Encryption — Replication and Backup](Server-Side-Encryption#replication-and-backup-with-sse) for details.
+
 # Replicate existing files
 See [[Async-Replication-to-another-Filer#replicate-existing-files]]

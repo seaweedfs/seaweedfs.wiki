@@ -80,3 +80,13 @@ The backup destination will have the following directory structure.
   /2021-03-02/dir1/file1
   /2021-03-02/dir1/file4
 ```
+
+# Server-Side Encryption (SSE)
+
+`weed filer.backup` transparently decrypts SSE-S3 and SSE-KMS encrypted objects before uploading to the destination sink. The destination receives plaintext — use the destination storage's own encryption if encryption at rest is needed.
+
+- **SSE-S3**: Decrypted automatically using the KEK from `security.toml` (`WEED_S3_SSE_KEK` / `WEED_S3_SSE_KEY`).
+- **SSE-KMS**: Requires a `[kms]` section in `security.toml` or `WEED_KMS_*` environment variables (the S3 API config file is not loaded by `filer.backup`).
+- **SSE-C**: Cannot be decrypted during backup (the customer-provided key is not available). These objects will produce an error and be skipped.
+
+See [Server-Side Encryption — Replication and Backup](Server-Side-Encryption#replication-and-backup-with-sse) for configuration details.

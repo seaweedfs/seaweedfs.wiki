@@ -173,6 +173,48 @@ If the filer file does not exist either, **SSE-S3 is disabled**.
 
 > **Note:** Use `s3.sse.kek` (not `s3.sse.key`) for migration — it uses the same hex format as the filer file. `s3.sse.key` derives a different key via HKDF and refuses to start while the filer file exists.
 
+## Replication and Backup with SSE
+
+SSE-encrypted objects are handled transparently during replication and backup. The behavior depends on the replication command and destination type:
+
+### filer.sync (Filer-to-Filer)
+
+`weed filer.sync` copies encrypted chunk data and SSE metadata as-is between SeaweedFS clusters. No decryption or re-encryption occurs — the destination filer stores the same ciphertext with the same encryption metadata.
+
+**Requirement:** Both filers must share the same SSE key configuration:
+- **SSE-S3:** Same KEK (via `WEED_S3_SSE_KEK`/`WEED_S3_SSE_KEY` or the filer's `/etc/s3/sse_kek`)
+- **SSE-KMS:** Same KMS provider with access to the same keys
+- **SSE-C:** Works automatically (encryption metadata is copied with the chunk)
+
+If the destination filer uses different SSE keys, the replicated data will be stored but **cannot be decrypted** — reads will fail silently with corrupt data.
+
+### filer.backup / filer.replicate (To External Storage)
+
+`weed filer.backup` and `weed filer.replicate` decrypt SSE-encrypted objects before uploading to external sinks (S3, GCS, Azure, B2, local disk). The destination receives plaintext — the destination storage system's own encryption (e.g., AWS S3 SSE, Azure Storage encryption) should be used if encryption at rest is required.
+
+| SSE Type | Behavior |
+|----------|----------|
+| **SSE-S3** | Decrypted automatically using the KEK from `security.toml` or the filer |
+| **SSE-KMS** | Decrypted automatically if KMS is configured in `security.toml` `[kms]` section |
+| **SSE-C** | **Cannot be decrypted** — the customer key is not available in the backup context. These objects are skipped with an error. |
+
+#### SSE-KMS Configuration for Backup
+
+The S3 API server loads KMS configuration from its config file, but `filer.backup` and `filer.replicate` do not load the S3 config. To enable SSE-KMS decryption during backup, add a `[kms]` section to `security.toml` or set the equivalent `WEED_KMS_*` environment variables:
+
+```toml
+[kms]
+default_provider = "openbao"
+
+[kms.providers.openbao]
+type = "openbao"
+address = "http://localhost:8200"
+token = "root-token"
+transit_path = "transit"
+```
+
+If no KMS configuration is provided, SSE-KMS encrypted objects will fail to replicate with a "KMS is not configured" error.
+
 ## Implementation Notes
 
 - **SSE-KMS**: Supports AWS KMS, Google Cloud KMS, OpenBao/Vault; Azure Key Vault is available behind the `azurekms` build tag (experimental)
