@@ -102,6 +102,7 @@
 * [[S3 Bucket Policies]]
 * [[Amazon IAM API]]
 * [[AWS IAM CLI]]
+* [[weed shell]] - Shell IAM Commands
 
 ### Server-Side Encryption
 * [[Server-Side Encryption]]

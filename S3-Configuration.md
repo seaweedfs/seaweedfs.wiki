@@ -271,7 +271,15 @@ If you don't need IAM API functionality, you can disable it:
 weed s3 -iam=false -filer=localhost:8888
 ```
 
-See [[Amazon IAM API]] for detailed IAM usage.
+See [[Amazon IAM API]] for detailed IAM usage, or use the [[weed shell]] commands for interactive management:
+
+```bash
+weed shell
+> s3.user.create -name alice
+> s3.policy -put -name my-policy -file policy.json
+> s3.policy.attach -policy my-policy -user alice
+> s3.config.show
+```
 
 ---
 

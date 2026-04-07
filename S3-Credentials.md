@@ -285,8 +285,13 @@ Bucket-specific permissions work with all configuration methods:
 
 #### Dynamic Configuration (weed shell)
 ```bash
-# Create user with access to specific bucket
-s3.configure -access_key=bucket1user -secret_key=bucket1pass -buckets=mybucket -user=bucket1_user -actions=Read,Write,List,Tagging,Admin -apply
+# One-step: create user with a readwrite policy for a specific bucket
+s3.user.provision -name bucket1_user -bucket mybucket -role readwrite
+
+# Or step-by-step:
+s3.user.create -name bucket1_user
+s3.policy -put -name mybucket-policy -file mybucket-policy.json
+s3.policy.attach -policy mybucket-policy -user bucket1_user
 ```
 
 #### Static Configuration File
@@ -380,7 +385,8 @@ Filer-based configurations automatically reload when changes are detected:
 ```bash
 # Changes are automatically applied
 weed shell
-> s3.configure -user=newuser -access_key=key123 -secret_key=secret123 -actions=Admin -apply
+> s3.user.create -name newuser
+> s3.policy.attach -policy admin-policy -user newuser
 ```
 
 The server will automatically detect and apply changes:
@@ -448,9 +454,15 @@ weed shell
 
 Check current configuration:
 ```bash
-# View current identities (if using filer store)
+# View current IAM configuration summary
 weed shell
-> s3.configure -list
+> s3.config.show
+
+# List all users
+> s3.user.list
+
+# Export full configuration as JSON
+> s3.iam.export
 ```
 
 Test credentials:
