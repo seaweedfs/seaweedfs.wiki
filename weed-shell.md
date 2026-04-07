@@ -261,6 +261,9 @@ Access Key: AKID...
 Secret Key: ...
 ```
 
+Roles: `readonly`, `readwrite`, `admin`. The bucket must be a literal name (no wildcards).
+If the user already exists, the command fails without creating an orphaned policy.
+
 ### Manage credentials
 ```
 > s3.accesskey.create -user alice
@@ -276,13 +279,20 @@ Secret Key: ...
 > s3.anonymous.list
 ```
 
+Actions are validated and case-insensitive (`read` and `Read` both work).
+Supported actions: Read, Write, List, Tagging, Admin.
+
 ### Manage service accounts
 ```
 > s3.serviceaccount.create -user alice -description "CI pipeline" -actions Read,List
+> s3.serviceaccount.create -user alice -expiry 24h
 > s3.serviceaccount.list -user alice
 > s3.serviceaccount.show -id sa-xxxxx
 > s3.serviceaccount.delete -id sa-xxxxx
 ```
+
+Actions are validated (Read, Write, List, Tagging, Admin).
+Use `-expiry` for time-limited credentials (must be positive; 0 = no expiration).
 
 ### User lifecycle
 ```
@@ -296,9 +306,12 @@ Secret Key: ...
 ### Backup and restore IAM state
 ```
 > s3.iam.export -file iam-backup.json
-> s3.iam.import -file iam-backup.json
+> s3.iam.import -file iam-backup.json -force
 > s3.config.show
 ```
+
+`s3.iam.export -file` writes with mode 0600 to protect credentials.
+`s3.iam.import` requires `-force` since it overwrites the entire IAM configuration.
 
 # One more trick
 You can skip the "fs." prefix, for all "fs.*" commands:
