@@ -150,6 +150,45 @@ filer ---- mount1
 
 ```
 
+#### Distributed Lock Manager (DLM) for Cross-Mount Write Coordination
+
+When multiple mounts write to the same file concurrently, the default behavior is **last-flush-wins** — each mount builds its chunk list independently and flushes metadata to the filer. The second flush overwrites the first, silently orphaning the first mount's chunks.
+
+The `-dlm` flag enables distributed lock coordination across mounts. When enabled:
+
+* Opening a file for writing acquires a distributed lock (blocking until held)
+* The lock is auto-renewed for the entire write session
+* The lock is released when the file is closed (after flush completes)
+* Only one mount can have a file open for writing at a time
+* Read-only opens are not locked — readers never block
+
+```bash
+# Start two mounts with DLM enabled, each pointing to a different filer
+weed mount -filer=filer1:8888 -dir=/mnt/seaweed1 -dlm
+weed mount -filer=filer2:8888 -dir=/mnt/seaweed2 -dlm
+```
+
+**How it works:**
+
+The DLM uses the filer's built-in distributed lock service (the same one used by the S3 API). The lock key is the file's inode number, so renames don't break mutual exclusion. The lock TTL is 7 seconds with renewal every 3.5 seconds — if a mount crashes, the lock expires and other mounts can proceed.
+
+```
+mount1 (write-open file) ---> filer1 ---> DLM lock acquired
+mount2 (write-open same file) ---> filer2 ---> blocks until mount1 closes
+```
+
+**Requirements:**
+* At least 2 filers in the same `-filerGroup` for the lock ring to function
+* All mounts that write to shared files should use `-dlm`; mounts without `-dlm` bypass the lock entirely
+
+**When to use:**
+* Multiple mounts writing to overlapping files (shared data pipelines, collaborative workflows)
+* When data integrity matters more than maximum write throughput
+
+**When NOT to use:**
+* Single mount or mounts writing to disjoint files — DLM adds unnecessary overhead
+* Workloads where last-writer-wins is acceptable
+
 #### Mount directory on host from docker-compose
 
 If docker compose is being used to manage the server (eg. https://github.com/seaweedfs/seaweedfs/wiki/Getting-Started#with-compose) 
