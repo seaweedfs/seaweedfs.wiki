@@ -244,6 +244,24 @@ aws --endpoint $AWS_ENDPOINT iam put-user-policy \
   --policy-document file://readwrite-policy.json
 ```
 
+### List User Policies
+
+List the names of inline policies attached to a user:
+
+```bash
+aws --endpoint $AWS_ENDPOINT iam list-user-policies --user-name bob
+```
+
+Output:
+```json
+{
+    "PolicyNames": [
+        "ReadOnlyPolicy"
+    ],
+    "IsTruncated": false
+}
+```
+
 ### Get User Policy
 
 ```bash

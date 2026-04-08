@@ -63,6 +63,7 @@ weed iam -filer=localhost:8888 -port=8111
 | `PutUserPolicy` | Attach inline policy to user | Admin only |
 | `GetUserPolicy` | Get user's inline policy | Admin only |
 | `DeleteUserPolicy` | Remove user's inline policy | Admin only |
+| `ListUserPolicies` | List inline policy names for user | Admin only |
 | `CreatePolicy` | Create and store a managed policy | Admin only |
 | `DeletePolicy` | Delete a managed policy | Admin only |
 | `ListPolicies` | List managed policies | Admin only |
