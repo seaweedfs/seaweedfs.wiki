@@ -80,6 +80,10 @@ weed iam -filer=localhost:8888 -port=8111
 | `AttachGroupPolicy` | Attach managed policy to group | Admin only |
 | `DetachGroupPolicy` | Remove managed policy from group | Admin only |
 | `ListAttachedGroupPolicies` | List managed policies for group | Admin only |
+| `PutGroupPolicy` | Attach inline policy to group | Admin only |
+| `GetGroupPolicy` | Get group's inline policy | Admin only |
+| `DeleteGroupPolicy` | Remove inline policy from group | Admin only |
+| `ListGroupPolicies` | List inline policy names for group | Admin only |
 | `ListGroupsForUser` | List groups a user belongs to | Admin only |
 | `UpdateGroup` | Rename or enable/disable a group (SeaweedFS extension) | Admin only |
 

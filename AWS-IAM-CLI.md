@@ -408,6 +408,44 @@ aws --endpoint $AWS_ENDPOINT iam attach-group-policy \
 aws --endpoint $AWS_ENDPOINT iam list-attached-group-policies --group-name developers
 ```
 
+### Group Inline Policies
+
+Groups can also have inline policies attached directly:
+
+```bash
+# Attach an inline policy to a group
+cat > group-policy.json << 'EOF'
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": ["s3:Get*", "s3:List*"],
+      "Resource": ["arn:aws:s3:::shared-bucket/*"]
+    }
+  ]
+}
+EOF
+
+aws --endpoint $AWS_ENDPOINT iam put-group-policy \
+  --group-name developers \
+  --policy-name SharedBucketReadOnly \
+  --policy-document file://group-policy.json
+
+# List inline policies for a group
+aws --endpoint $AWS_ENDPOINT iam list-group-policies --group-name developers
+
+# Get an inline policy
+aws --endpoint $AWS_ENDPOINT iam get-group-policy \
+  --group-name developers \
+  --policy-name SharedBucketReadOnly
+
+# Delete an inline policy from a group
+aws --endpoint $AWS_ENDPOINT iam delete-group-policy \
+  --group-name developers \
+  --policy-name SharedBucketReadOnly
+```
+
 ### Detach Policy from Group
 
 ```bash
