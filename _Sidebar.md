@@ -156,6 +156,7 @@
 * [[weed shell]]
 * [[Data Backup]]
 * [[Deployment to Kubernetes and Minikube]]
+* [[Deployment with seaweed-up]]
 
 ### Rust Volume Server
 * [[Rust Volume Server]]
