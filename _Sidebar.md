@@ -89,9 +89,17 @@
 
 ### S3 Table Bucket
 * [[S3 Table Bucket]]
+* [[S3 Table Bucket Commands]]
+* [[S3 Tables Security]]
 * [[SeaweedFS Iceberg Catalog]]
 * [[Iceberg Table Maintenance]]
-* [[S3 Tables Security]]
+
+### Iceberg Integrations
+* [[Spark Iceberg Integration]]
+* [[Trino Iceberg Integration]]
+* [[DuckDB Iceberg Integration]]
+* [[RisingWave Iceberg Integration]]
+* [[Lakekeeper Iceberg Integration]]
 
 ### S3 Authentication & IAM
 * [[S3 Configuration]] - Start Here
