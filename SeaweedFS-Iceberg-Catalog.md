@@ -150,6 +150,12 @@ SeaweedFS treats the Table Bucket as the root for that catalog instance. You can
 
 ---
 
+## DuckDB Integration
+
+DuckDB connects via the Iceberg extension using OAuth2 authentication. See the dedicated [[DuckDB Iceberg Integration]] page for setup instructions.
+
+---
+
 ## Anonymous Access (Zero Config)
 
 If SeaweedFS is running in **Zero Configuration** mode (no `-s3.config` or `-iam.config` provided), the Iceberg Catalog allows anonymous access by default. This is useful for local development and testing.
