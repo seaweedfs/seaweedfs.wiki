@@ -1,5 +1,6 @@
 ###  Introduction
 * [[Quick Start with weed mini]]
+* [[Simplest S3 Bucket and User Setup]]
 * [[Components]]
 * [[Getting Started]]
 * [[Production Setup]]
