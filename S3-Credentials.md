@@ -288,6 +288,9 @@ Bucket-specific permissions work with all configuration methods:
 # One-step: create user with a readwrite policy for a specific bucket
 s3.user.provision -name bucket1_user -bucket mybucket -role readwrite
 
+# Grant the same user access to another bucket (skips user creation, attaches policy)
+s3.user.provision -name bucket1_user -bucket otherbucket -role readonly
+
 # Or step-by-step:
 s3.user.create -name bucket1_user
 s3.policy -put -name mybucket-policy -file mybucket-policy.json

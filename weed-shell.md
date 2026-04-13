@@ -257,7 +257,7 @@ Or use the one-step convenience command:
 ```
 
 Roles: `readonly`, `readwrite`, `admin`. The bucket must be a literal name (no wildcards).
-If the user already exists, the command fails without creating an orphaned policy.
+If the user already exists, the command skips user creation and attaches the new policy to the existing user (no new credentials are printed).
 
 ### Manage credentials
 ```
