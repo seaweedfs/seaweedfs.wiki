@@ -16,6 +16,102 @@ With "weed mount", the files can be operated as a local file. The following oper
 * advisory file locking (`flock(2)` and POSIX `fcntl(2)` byte-range locks)
 * extended attributes (xattr)
 
+### Distributed Lock (cross-mount write coordination)
+
+`weed mount` can coordinate writers across different mount instances using
+the filer's distributed lock manager (DLM). When enabled, opening a file
+for writing acquires a cluster-wide lock on the file's filer path, so only
+one mount can write a given file at a time. Other mounts that open the same
+file for writing block until the holder releases it.
+
+#### Enabling
+
+Pass `-dlm` when starting `weed mount`:
+
+```bash
+weed mount -filer=localhost:8888 -dir=/mnt/seaweedfs -dlm
+```
+
+DLM is off by default. It is automatically disabled if `-writebackCache` is
+also set, since writeback implies single-writer semantics and the extra
+coordination would only add latency. When DLM is disabled, writers across
+mounts are unordered — last writer wins on flush.
+
+#### Flow
+
+```mermaid
+sequenceDiagram
+    participant A as App on Mount A
+    participant MA as weed mount A<br/>(owner mount-1)
+    participant F as Filer DLM
+    participant MB as weed mount B<br/>(owner mount-2)
+    participant B as App on Mount B
+
+    A->>MA: open("/data/file", O_WRONLY)
+    MA->>F: Lock("/data/file", owner=mount-1, ttl=7s)
+    F-->>MA: granted
+    Note over MA,F: Heartbeat renews lock every ~7s
+    MA-->>A: fd
+
+    B->>MB: open("/data/file", O_WRONLY)
+    MB->>F: Lock("/data/file", owner=mount-2, ttl=7s)
+    F-->>MB: blocked (held by mount-1)
+
+    A->>MA: write / close
+    MA->>F: flush to filer, then Unlock
+    F-->>MB: granted (mount-1 released)
+    MB-->>B: fd
+    B->>MB: write / close
+    MB->>F: flush to filer, then Unlock
+```
+
+If mount A crashes without closing, the filer drops the lock after the
+7-second TTL and mount B's pending acquire unblocks automatically.
+
+#### Semantics
+
+* **Scope.** The lock key is the file's filer path (not the local inode,
+  which is per-mount). Two mounts opening the same path for writing contend
+  on the same key.
+* **Acquisition.** The lock is taken when a handle is opened with any write
+  flag (`O_WRONLY`, `O_RDWR`, `O_APPEND`, `O_CREAT`, `O_TRUNC`). Read-only
+  opens are not locked. Acquisition is blocking: a second mount's
+  `open(2)`-for-write blocks until the first mount closes the file or the
+  lock TTL expires.
+* **Release.** The lock is held for the full lifetime of the file handle
+  and released on close. For handles running the writeback async flush
+  path, the lock is released after the background flush completes — so a
+  reader on another mount after a successful close always sees the flushed
+  data.
+* **Auto-renewal.** The lock is renewed on a 7-second TTL heartbeat while
+  the handle is open. If a mount crashes, the lock frees on TTL expiry.
+* **Rename and unlink.** `rename(2)` acquires DLM locks on both the source
+  and destination paths (sorted to avoid A→B / B→A deadlocks) so no other
+  mount can open either path for writing during the rename. `unlink(2)` of
+  a file that is currently open on this mount coordinates with the held
+  handle's lock.
+* **Owner identifier.** Each mount is tagged with `mount-<signature>`,
+  which appears in filer lock logs and in `weed shell`'s lock commands for
+  debugging.
+
+#### Requirements and constraints
+
+* At least one filer address (`-filer=`) must be configured; DLM is a
+  filer-hosted service.
+* DLM is disabled when `-writebackCache` is set (single-writer mode).
+* DLM coordinates writes only. Concurrent readers on different mounts are
+  never blocked, and they still see flushed data via the filer's metadata.
+* DLM does not replace POSIX `fcntl`/`flock` advisory locks; those remain
+  available and are orthogonal (see the next section).
+
+#### When to use it
+
+Enable `-dlm` when multiple `weed mount` instances may write to the same
+files — e.g. a shared build cache mounted on several CI workers, or an
+application that runs on multiple nodes and writes to the same path. Leave
+it off for single-mount deployments or when each mount writes into its own
+subtree, since the extra round-trips add latency on every open-for-write.
+
 ### Advisory File Locking
 
 SeaweedFS supports advisory file locking over FUSE:
