@@ -237,10 +237,9 @@ apply without special cases.
   reclaim, and grace periods are not available. The server
   advertises no lock capability and returns `ErrNotSupported` for any
   lock RPC. Workloads that rely on `flock(2)` / `fcntl(2)` advisory
-  locks over NFS should not use this server until lock support lands
-  (tracked in [DEV_PLAN.md](https://github.com/seaweedfs/seaweedfs/blob/master/weed/server/nfs/DEV_PLAN.md);
-  resolving it requires either patching go-nfs to implement NLM /
-  NFSv4 lock state or migrating to a different NFSv4 stack).
+  locks over NFS should not use this server until lock support lands —
+  resolving this requires either patching go-nfs to implement NLM /
+  NFSv4 lock state or migrating to a different NFSv4 stack.
 - **One chunk per NFS WRITE RPC.** Each NFS WRITE RPC is persisted
   as its own volume-server chunk rather than being coalesced with
   adjacent writes into larger chunks. A Linux client that defaults to
@@ -284,5 +283,5 @@ remove.
 - [[WebDAV]] — a similar gateway over a different protocol
 - [[SFTP Server]] — SSH/SFTP gateway
 - [[Filer Commands and Operations]] — filer operations reference
-- [NFS design notes](https://github.com/seaweedfs/seaweedfs/blob/master/weed/server/nfs/DESIGN.md) and
-  [development plan](https://github.com/seaweedfs/seaweedfs/blob/master/weed/server/nfs/DEV_PLAN.md) in the repo
+- [NFS server source](https://github.com/seaweedfs/seaweedfs/tree/master/weed/server/nfs)
+  and [integration tests](https://github.com/seaweedfs/seaweedfs/tree/master/test/nfs)
