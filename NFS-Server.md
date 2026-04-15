@@ -3,14 +3,18 @@
 SeaweedFS ships an experimental NFSv3 server that exports a filer subtree
 over the NFS wire protocol. Unlike running `weed mount` and re-exporting
 the FUSE mount with an external NFS server, the NFS frontend talks to the
-filer directly. Filehandles are deterministic, metadata operations go
-through filer RPCs, and chunk reads go to volume servers using the same
-direct-access rules as the FUSE mount.
+SeaweedFS cluster directly: metadata RPCs go to the filer, and chunk
+reads and writes go straight to volume servers (or through `publicUrl` /
+`filerProxy` routing if you configure it). Filehandles are deterministic
+and use the same filer-assigned inode that backs the `weed mount` data
+path, so an NFS head shares object identity with any FUSE mount or
+other filer client.
 
 The code lives under [`weed/server/nfs/`](https://github.com/seaweedfs/seaweedfs/tree/master/weed/server/nfs).
-Status: experimental, safe for evaluation and development, not yet
-recommended for production workloads that need shared locking or
-whole-file rewrites larger than 64 MiB.
+Status: experimental, safe for evaluation and development. Do **not**
+use it for production workloads that depend on advisory file locking —
+shared NLM / NFSv4 lock state is not implemented yet (see
+[Limitations](#limitations)).
 
 ## Overview
 
@@ -22,10 +26,18 @@ The NFS server provides:
   inode, and a per-inode generation
 - **Filer-backed metadata operations** — lookup, readdir, create,
   mkdir, rename, remove, symlink, readlink, and the hardlink RPC
-- **Direct volume-server data path** for chunk reads (with optional
-  `publicUrl` or `filerProxy` routing)
-- **Buffered large-file writes** up to 64 MiB backed by
-  `AssignVolume` and volume-server chunk uploads
+- **Direct volume-server data path** for chunk reads and writes,
+  with optional `publicUrl` or `filerProxy` routing
+- **Streaming writes** — each NFS WRITE RPC issues one
+  `AssignVolume` + one volume-server chunk upload + one filer
+  `UpdateEntry`, identical to how `weed filer` HTTP uploads and the
+  S3 gateway persist object data. The NFS server does not buffer
+  whole files in memory, so there is no per-file write cap.
+- **Inline fast path for small files** — a write whose post-write
+  size still fits in the 4 MiB inline budget and that does not touch
+  an existing chunked file is persisted directly in the filer entry,
+  skipping the volume-server round-trip (matches the filer HTTP
+  handler's `SaveToFilerLimit` shortcut)
 - **Export access controls** via CIDR or hostname allowlist
 - **Metadata subscription-based cache invalidation** for each NFS head
 - **Read-only export mode** for safe serving of an existing subtree
@@ -179,6 +191,40 @@ soon as the filer confirms a rename or delete, so a write on one head
 becomes visible to a reader on another head without waiting for a
 cache TTL.
 
+### Write Path
+
+The write path is fully streaming — no whole-file buffer in server
+memory, no per-file ceiling.
+
+- `OpenFile` for write does **not** read the existing file contents
+  from the filer. If `O_TRUNC` is set on a non-empty file, the server
+  issues a single `UpdateEntry` to drop chunks + inline content; a
+  fresh create + `O_TRUNC` is a zero-RPC no-op.
+- Every `Write` RPC either:
+  - **Fast path, inline**: the post-write size still fits within
+    `maxInlineWriteSize` (4 MiB) and the file has no existing chunks
+    — the bytes are merged into `entry.Content` directly via one
+    filer `UpdateEntry`. No volume-server round-trip.
+  - **Streaming path**: the server calls `AssignVolume` on the filer,
+    uploads the caller's bytes to the assigned volume server as a
+    single chunk at the current file offset, and atomically appends
+    the resulting chunk descriptor to the filer entry's chunk list
+    via `UpdateEntry`. Any pre-existing `entry.Content` is migrated
+    to a chunk at offset 0 in the same `UpdateEntry` so the chunk
+    list becomes the authoritative representation.
+- `Close` is a no-op — everything is flushed synchronously inside
+  `Write` / `Truncate`.
+- `Truncate` shrinks or grows the file by mutating the filer entry
+  directly (drop chunks past the new size, clip inline content,
+  update `FileSize`). It does not touch volume servers.
+
+Because there is no whole-file buffer, the NFS server's per-open
+memory footprint is bounded by a single WRITE RPC's payload
+(typically `wsize` — Linux defaults to 1 MiB). The volume-server
+chunk layout matches what `weed filer` HTTP uploads and the S3
+gateway produce, so normal SeaweedFS GC, compaction, and replication
+apply without special cases.
+
 ## Limitations
 
 - **Experimental.** The on-wire protocol and filehandle codec are
@@ -187,18 +233,24 @@ cache TTL.
 - **Shared locks are not implemented.** The upstream
   `github.com/willscott/go-nfs` backend exposes only local billy
   `File.Lock` / `Unlock` hooks. It does not implement the NLM or
-  NFSv4 lock state RPCs, so cluster-wide locks, lock reclaim, and
-  grace periods are not available yet. The server advertises no
-  lock capability and returns `ErrNotSupported` for NLM requests.
-- **Write size cap of 64 MiB per file.** Writes to an existing file
-  are buffered in the NFS server memory up to `maxBufferedWriteSize`
-  (64 MiB). Larger whole-file rewrites return `NFS3ERR_NOTSUPP`. A
-  streaming WRITE path is tracked as follow-up work.
-- **Single-chunk persistence for buffered writes.** Buffered writes
-  larger than `maxInlineWriteSize` (4 MiB) are flushed as a single
-  chunk rather than split on SeaweedFS chunk boundaries. A future
-  refactor will route writes through the filer's standard chunking
-  logic.
+  NFSv4 lock state RPCs, so cluster-wide advisory locks, lock
+  reclaim, and grace periods are not available. The server
+  advertises no lock capability and returns `ErrNotSupported` for any
+  lock RPC. Workloads that rely on `flock(2)` / `fcntl(2)` advisory
+  locks over NFS should not use this server until lock support lands
+  (tracked in [DEV_PLAN.md](https://github.com/seaweedfs/seaweedfs/blob/master/weed/server/nfs/DEV_PLAN.md);
+  resolving it requires either patching go-nfs to implement NLM /
+  NFSv4 lock state or migrating to a different NFSv4 stack).
+- **One chunk per NFS WRITE RPC.** Each NFS WRITE RPC is persisted
+  as its own volume-server chunk rather than being coalesced with
+  adjacent writes into larger chunks. A Linux client that defaults to
+  a 1 MiB `wsize` and uploads a 100 MiB file therefore produces ~100
+  small chunks. The chunks resolve correctly via the filer's chunk
+  view layer and can be compacted later by the volume-server GC, but
+  larger chunk batching would cut the filer UpdateEntry load. A
+  future refactor will route NFS writes through the filer's standard
+  chunking logic (typically 4–8 MiB per chunk) to match what a
+  direct `weed filer` HTTP upload produces.
 - **No portmapper registration.** Clients must pass `port=` and
   `mountport=` explicitly because the server does not register with
   the system rpcbind.
