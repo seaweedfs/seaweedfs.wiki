@@ -64,6 +64,8 @@
 
 ### [[SFTP Server]]
 
+### [[NFS Server]]
+
 ### Cloud Drive
 * [[Cloud Drive Benefits]]
 * [[Cloud Drive Architecture]]
