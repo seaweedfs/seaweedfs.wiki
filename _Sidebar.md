@@ -4,6 +4,7 @@
 * [[Components]]
 * [[Getting Started]]
 * [[Production Setup]]
+* [[A typical step‐by‐step example]]
 * [[Benchmarks]]
 * [[FAQ]]
 * [[Applications]]
