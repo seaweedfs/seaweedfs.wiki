@@ -1,5 +1,7 @@
-# A typical step‐by‐step example of SeaweedFS HA Setup Guide — 3 —VMs Postgres metadata store on docker hosted on separate VM
-## Architecture Overview (Simplified)
+# A typical step‐by‐step example of SeaweedFS HA Setup Guide
+3 VMs + 1 Postgres metadata store on docker hosted on separate VM
+
+## Simplified Architecture Overview
 
 ```mermaid
 graph TD
@@ -44,9 +46,9 @@ graph TD
     S3_3 --> F3
 ```
 
-## Architecture Overview(Detailed)
+## Complete architecture Overview
 
-Here is the updated Architecture Overview with more detail and accuracy:
+An updated Architecture Overview with more detail and accuracy:
 
 ```mermaid
 graph TB
