@@ -1,3 +1,4 @@
+# A typical step‐by‐step example of SeaweedFS HA Setup Guide — 3 —VMs Postgres metadata store on docker hosted on separate VM
 ## Architecture Overview (Simplified)
 
 ```mermaid
