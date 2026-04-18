@@ -131,6 +131,7 @@
 
 ### Machine Learning
 * [[TensorFlow with SeaweedFS]]
+* [[Distributing AI Model Files for Multi-GPU Loading]]
 
 ### HDFS
 * [[Hadoop Compatible File System]]
