@@ -132,6 +132,7 @@
 ### Machine Learning
 * [[TensorFlow with SeaweedFS]]
 * [[Distributing AI Model Files for Multi-GPU Loading]]
+* [[Peer Chunk Sharing Between weed mount Clients]]
 
 ### HDFS
 * [[Hadoop Compatible File System]]
