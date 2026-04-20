@@ -16,6 +16,21 @@ use it for production workloads that depend on advisory file locking —
 shared NLM / NFSv4 lock state is not implemented yet (see
 [Limitations](#limitations)).
 
+```mermaid
+flowchart LR
+    Client["NFS client<br/>(Linux / macOS)"]
+    NFS["weed nfs"]
+    Filer["Filer"]
+    Volumes["Volume servers"]
+
+    Client -- "NFSv3 RPC" --> NFS
+    NFS -- "metadata" --> Filer
+    NFS -- "chunk read / write" --> Volumes
+    Filer -. "AssignVolume" .-> Volumes
+```
+
+Metadata RPCs go to the filer; chunk bytes flow directly between the NFS head and volume servers.
+
 ## Overview
 
 The NFS server provides:
@@ -149,21 +164,6 @@ The NFS server reads chunks directly from volume servers by default
 servers are not reachable from the NFS host.
 
 ## Architecture
-
-```mermaid
-flowchart LR
-    Client["NFS client<br/>(Linux / macOS)"]
-    NFS["weed nfs"]
-    Filer["Filer"]
-    Volumes["Volume servers"]
-
-    Client -- "NFSv3 RPC" --> NFS
-    NFS -- "metadata" --> Filer
-    NFS -- "chunk read / write" --> Volumes
-    Filer -. "AssignVolume" .-> Volumes
-```
-
-Metadata RPCs go to the filer; chunk bytes flow directly between the NFS head and volume servers.
 
 ### Deterministic Filehandles
 
