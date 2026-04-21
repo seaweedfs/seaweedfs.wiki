@@ -250,13 +250,15 @@ SeaweedFS re-reads certificate and key files from disk periodically, so rotating
 
 **Scope:**
 
-| Surface | Rotates without restart | Refresh window |
-|---|---|---|
-| gRPC mTLS (`[grpc.*]`) — both server and client | Yes | ~5h |
-| HTTPS server (`[https.master]`, `[https.volume]`, `[https.filer]`, `[https.s3]`, `[https.admin]`, WebDav) | Yes | ~5h |
-| HTTPS client (`[https.client]`) | Not yet — loaded once at startup |  |
+| Surface | Cert/key rotates without restart | CA rotates without restart | Refresh window |
+|---|---|---|---|
+| gRPC mTLS (`[grpc.*]`) — server and client, all roles (master, volume, filer, s3, mq.broker, mq.agent, admin, worker, mount, backup, upload, …) | Yes | No (loaded once) | ~5h |
+| HTTPS server (`[https.master]`, `[https.volume]`, `[https.filer]`, `[https.s3]`, `[https.admin]`, WebDav) | Yes | No (ClientCAs loaded once) | ~5h |
+| HTTPS client (`[https.client]`) — used by FUSE mount, backup, upload, filer.copy, filer→volume, s3→filer/volume | Yes | No (RootCAs loaded once) | ~5h |
 
-New TLS handshakes pick up the rotated cert. In-flight connections keep the cert they were established with, which is normal TLS behavior.
+New TLS handshakes pick up the rotated cert. In-flight connections keep the cert they were established with, which is normal TLS behavior. HTTPS clients hold pooled TCP connections via `http.Transport`, so rotation takes effect as pooled connections recycle (idle timeout + churn), not instantly on the first renewal.
+
+**CA rotation caveat.** Only leaf cert/key pairs hot-reload. CA bundles (`[grpc.ca]`, `[https.*.ca]`, `[https.client.ca]`) are loaded once at startup. In k8s, cert-manager typically rotates leaf certs far more often than CAs — if your CA rolls, you still need a rolling restart.
 
 **How it works.** A `GetCertificate` callback is wired into every server-side `tls.Config`. Under the hood it's backed by gRPC's `pemfile.NewProvider`, which stats the cert/key files on its refresh tick and re-parses them only when `mtime` or contents change. The refresh interval is `security.CredRefreshingInterval` (currently 5 hours). To shorten it, fork and change that constant — a flag for this is a reasonable future addition.
 
@@ -311,7 +313,11 @@ When cert-manager renews the Secret, the next pemfile refresh tick (within ~5h) 
 
 **Logs to watch for.** A successful rotation is silent on the happy path. If the new cert/key pair fails to parse (e.g. mismatched files), you'll see `pemfile.NewProvider` / `KeyMaterial` errors in the server's logs — existing connections continue with the old cert, so there's no outage, but new handshakes will fail until the files are fixed.
 
-**HTTPS client (`[https.client]`) caveat.** Client-side certs are currently loaded once at startup. If cert-manager rotates a client cert under a long-lived component (e.g. a mount pod, filer.copy job, a SeaweedFS filer acting as an HTTPS client of a volume server), restart that component after renewal. Server-side rotation in the cluster works as above regardless.
+**What about `weed mount`, `weed mq.broker`, and other components?**
+
+- **`weed mount`, `weed mq.broker`, `weed mq.agent`, `weed mq.kafka.gateway`**: these are gRPC-only (no HTTPS listener), so TLS rotation is already handled by the gRPC mTLS refresh path. Mount also talks to volume servers over HTTPS when `[https.client].enabled = true`; that path is the HTTPS client covered above, which rotates client cert/key without restart.
+- **`weed worker`, `weed admin`, `weed sftp`, `weed filer.sync`, `weed backup`, `weed upload`, `weed filer.copy`**: all use the gRPC client plus, where relevant, the HTTPS client. Both rotate without restart.
+- **Filer notification → Kafka SASL/TLS** (`weed/notification/kafka/kafka_sasl_tls.go`) and **filer-store drivers** (mysql/redis/mongodb TLS) load certs once via `tls.LoadX509KeyPair`. These are outside the `security.toml` cert-manager flow; rotating them requires restarting the filer.
 
 ---
 
