@@ -60,6 +60,8 @@ volume | http read | unprotected, but url is not guessable
 
 See [[Security Configuration]]
 
+> **Rotating certificates without restarts?** SeaweedFS re-reads cert/key files from disk and picks up rotated material (e.g. from Kubernetes cert-manager) without a process restart on both gRPC mTLS and HTTPS servers. See [[Security Configuration#Certificate Rotation Without Restarts (k8s cert-manager)]].
+
 Servers in SeaweedFS usually support 2 kinds of operations: gRPC and REST.
 
 # Securing gRPC operations
