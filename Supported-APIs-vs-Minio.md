@@ -99,7 +99,7 @@ For group management specifically, MinIO supports broadly similar administration
 | `iam:ListUsers` | ✅ | ⚠️ Proprietary | MinIO: `mc admin user list` |
 | `iam:UpdateUser` | ✅ | ⚠️ Proprietary | |
 | `iam:SetUserStatus` | ✅ | ⚠️ Proprietary | MinIO: `mc admin user enable/disable` |
-| `iam:CreateAccessKey` | ✅ | ⚠️ Proprietary | MinIO: `mc admin user svcacct add` |
+| `iam:CreateAccessKey` | ✅ | ⚠️ Proprietary | SeaweedFS also accepts optional caller-supplied `AccessKeyId`/`SecretAccessKey` (extension). MinIO: `mc admin user svcacct add` |
 | `iam:DeleteAccessKey` | ✅ | ⚠️ Proprietary | MinIO: `mc admin user svcacct rm` |
 | `iam:ListAccessKeys` | ✅ | ⚠️ Proprietary | MinIO: `mc admin user svcacct ls` |
 | `iam:UpdateAccessKey` | ✅ | ⚠️ Proprietary | |
