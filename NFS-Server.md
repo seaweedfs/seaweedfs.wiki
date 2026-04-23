@@ -76,10 +76,21 @@ does not already exist.
 
 ### Mounting from a Client
 
+The `weed nfs` server does not register with the system portmapper
+(rpcbind on port 111) by default. You have two options: bypass portmap
+on the client side, or enable the built-in portmap responder on the
+server side with `-portmap.bind`.
+
+#### Client-side bypass (server default)
+
+Pass `port=` and `mountport=` so the kernel client skips its portmap
+discovery step.
+
 Linux:
 
 ```bash
-sudo mount -t nfs -o nfsvers=3,proto=tcp,port=2049,mountport=2049 \
+sudo mount -t nfs \
+  -o nfsvers=3,nolock,port=2049,mountport=2049,proto=tcp,mountproto=tcp \
   127.0.0.1:/nfs /mnt/seaweedfs-nfs
 ```
 
@@ -91,9 +102,18 @@ sudo mount -t nfs \
   127.0.0.1:/nfs /Volumes/seaweedfs-nfs
 ```
 
-Both `port=` and `mountport=` have to be set because the NFS server
-does not register with the system portmapper — the kernel client would
-otherwise look on port 111 for the MOUNT program.
+#### Server-side portmap responder
+
+Start `weed nfs` with `-portmap.bind=<ip>`; the server then answers
+PORTMAP v2 queries on port 111 (TCP + UDP) for its own NFS v3 and
+MOUNT v3 services. Clients can then mount with the plain form:
+
+```bash
+sudo mount -t nfs -o nfsvers=3,nolock 127.0.0.1:/nfs /mnt/seaweedfs-nfs
+```
+
+Binding port 111 requires root or `CAP_NET_BIND_SERVICE` and must not
+collide with an existing `rpcbind` on the host.
 
 ## Configuration
 
@@ -108,6 +128,7 @@ otherwise look on port 111 for the MOUNT program.
 | `-readOnly` | `false` | Export the filer path as read-only |
 | `-allowedClients` | (empty) | Comma-separated client IPs, hostnames, or CIDR blocks allowed to connect |
 | `-volumeServerAccess` | `direct` | How the NFS server reaches volume servers: `direct`, `publicUrl`, or `filerProxy` |
+| `-portmap.bind` | (empty) | If set, bind a built-in PORTMAP v2 responder on `<ip>:111` (TCP + UDP) so plain `mount -t nfs` works without client-side portmap bypass. Requires root or `CAP_NET_BIND_SERVICE`; must not conflict with a running `rpcbind`. |
 
 ### Safer Defaults
 
@@ -265,9 +286,11 @@ apply without special cases.
   future refactor will route NFS writes through the filer's standard
   chunking logic (typically 4–8 MiB per chunk) to match what a
   direct `weed filer` HTTP upload produces.
-- **No portmapper registration.** Clients must pass `port=` and
-  `mountport=` explicitly because the server does not register with
-  the system rpcbind.
+- **Portmap is opt-in.** The server does not register with the system
+  `rpcbind`. By default, clients must pass `port=` and `mountport=`
+  explicitly. Set `-portmap.bind=<ip>` to enable the built-in PORTMAP
+  v2 responder on port 111 so plain `mount -t nfs` works (see
+  [Mounting from a Client](#mounting-from-a-client)).
 
 ## Testing
 
