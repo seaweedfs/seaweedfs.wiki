@@ -134,6 +134,8 @@ The IAM configuration file has these main sections:
 }
 ```
 
+Policies can reference JWT claims dynamically via `${jwt:<claim-name>}` — any claim on the validated OIDC token is available (e.g. `${jwt:project_path}` for GitLab CI tokens, `${jwt:preferred_username}` for Keycloak). See [[S3 Policy Variables]] for the full list of supported variables and a GitLab CI walkthrough.
+
 ### Roles
 
 ```json

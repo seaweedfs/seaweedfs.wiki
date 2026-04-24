@@ -29,14 +29,22 @@ These variables are automatically extracted from the principal ARN:
 
 ### JWT Claim Variables
 
-Access any JWT claim using the `${jwt:claim-name}` syntax:
+Access any JWT claim using the `${jwt:claim-name}` syntax — `claim-name` can be any claim present in the JWT issued by the identity provider (e.g., OIDC ID tokens, GitLab CI job tokens). Numeric and boolean claims are stringified, so values like `project_id: 301` expand to `"301"`.
 
 | Variable | Description |
 |----------|-------------|
-| `${jwt:preferred_username}` | Preferred username from JWT |
 | `${jwt:sub}` | Subject (user ID) from JWT |
+| `${jwt:iss}` | Issuer of the JWT |
+| `${jwt:aud}` | Audience of the JWT |
+| `${jwt:preferred_username}` | Preferred username (common OIDC claim) |
 | `${jwt:email}` | Email address from JWT |
-| `${jwt:*}` | Any custom JWT claim |
+| `${jwt:<any-other-claim>}` | Any other claim carried by the JWT (e.g., `project_path`, `department`, `tenant_id`) |
+
+> If a claim is missing from the JWT, the `${jwt:...}` placeholder is left in place so the policy statement does not match — instead of silently expanding to an empty string.
+
+#### SAML and OIDC Claim Variables
+
+The same pattern applies for SAML and OIDC prefixes: `${saml:<claim>}` and `${oidc:<claim>}` expand from the corresponding attributes on a validated federated assertion.
 
 ### LDAP Claim Variables
 
@@ -129,6 +137,46 @@ Use JWT claims for dynamic path isolation:
   ]
 }
 ```
+
+### GitLab CI Jobs Uploading to Their Own Project Folder
+
+GitLab CI issues ID tokens whose claims include `project_path`, `namespace_path`, and `project_id` (see the [GitLab ID token docs](https://docs.gitlab.com/ee/ci/secrets/id_token_authentication.html)). A single policy can confine every project to its own prefix:
+
+```json
+{
+  "name": "GitlabProjectUploadPolicy",
+  "document": {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Sid": "AllowPutInOwnFolder",
+        "Effect": "Allow",
+        "Action": ["s3:PutObject"],
+        "Resource": ["arn:aws:s3:::softs/${jwt:project_path}/*"]
+      }
+    ]
+  }
+}
+```
+
+From a `.gitlab-ci.yml`, request an ID token with `aud` matching the S3 gateway's client ID and upload with it:
+
+```yaml
+upload:
+  image: alpine:latest
+  id_tokens:
+    SEAWEED_TOKEN:
+      aud: "seaweedfs-s3"
+  script:
+    - apk add -U curl
+    - |
+      curl -X PUT --fail-with-body \
+        -H "Authorization: Bearer $SEAWEED_TOKEN" \
+        -T some-file.zip \
+        "https://seaweedfs.example.com/softs/${CI_PROJECT_PATH}/some-file.zip"
+```
+
+Each project can only write under `softs/<its-own-project-path>/` because the policy resource expands to the requesting token's `project_path` claim.
 
 ### Variables in Conditions
 
