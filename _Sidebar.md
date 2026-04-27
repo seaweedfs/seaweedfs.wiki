@@ -172,6 +172,9 @@
 * [[Data Backup]]
 * [[Deployment to Kubernetes and Minikube]]
 * [[Deployment with seaweed-up]]
+  * [[Cluster Plan Workflow]]
+  * [[Cluster Plan Inventory Reference]]
+  * [[Cluster Plan Day 2 Operations]]
 
 ### Rust Volume Server
 * [[Rust Volume Server]]

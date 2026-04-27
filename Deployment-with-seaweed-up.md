@@ -2,6 +2,8 @@
 
 It is complementary to the Kubernetes Helm chart / Operator: use the [Operator](Deployment-to-Kubernetes-and-Minikube) on Kubernetes, and `seaweed-up` on plain VMs or bare-metal.
 
+> **Tip:** if you'd rather not hand-write `cluster.yaml`, the [[Cluster Plan Workflow]] generates it from a much smaller `inventory.yaml` (just hosts and roles) by SSHing to each box and discovering disks/ports/sizes. Both flows are fully supported and `cluster deploy -f cluster.yaml` doesn't care which produced the file.
+
 ## Contents
 
 - [Install](#install)
