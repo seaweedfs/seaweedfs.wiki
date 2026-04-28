@@ -1,28 +1,49 @@
 # Getting Started
 
-## Quick Start with `weed mini` (Recommended for Beginners)
+## Quick Start with `weed mini` (Recommended for Most Single-Node and Small-Cluster Setups)
 
-> **⚠️ Warning**: The `weed mini` command is for learning and development only. It may not guarantee backward compatibility and **should not be used in production**. For production use, see [Multi-Component Setup](#multi-component-setup-for-production-and-advanced-users) below.
-
-The easiest way to get started with SeaweedFS is using the `weed mini` command, which starts all components in one process with sensible defaults:
+The easiest way to get started with SeaweedFS is the `weed mini` command, which starts all components (master, volume, filer, S3, WebDAV, Admin UI, and the maintenance worker for vacuum/EC/balance) in one process with auto-tuned defaults:
 
 ```bash
 weed mini -dir=/data
 ```
 
-This gives you a complete SeaweedFS setup including S3 compatibility, all accessible via simple web interfaces. See [Quick-Start-with-weed-mini.md](Quick-Start-with-weed-mini.md) for detailed instructions.
+This gives you a complete SeaweedFS setup including S3 compatibility and a built-in Admin UI. See [Quick-Start-with-weed-mini.md](Quick-Start-with-weed-mini.md) for detailed instructions.
 
-**Perfect for:**
-- Learning SeaweedFS
-- Development and testing
-- S3 beginners
-- Prototyping
+**Good for:**
+- Learning SeaweedFS, development, and prototyping
+- Single-node production setups (S3 gateway, presigned URLs, file storage)
+- Small clusters where one node runs `weed mini` and additional `weed volume` servers connect to it for extra capacity
+
+**When to choose [Multi-Component Setup](#multi-component-setup-for-larger-clusters-and-advanced-users) instead:**
+- You need multiple master servers (HA / Raft quorum) — `weed mini` is single-master by design
+- You want to run components on separate hosts for isolation or scaling
+- You need fine-grained per-component tuning that the auto-tuned defaults don't cover
+
+> **Note on backward compatibility**: `weed mini` defaults (volume size, port layout, bundled components) may evolve over releases. Pin a SeaweedFS version if you depend on specific defaults, or pass them explicitly as flags.
+
+### `weed mini` vs `weed server -filer -s3`
+
+Both run multiple components in one process, but they serve different goals:
+
+| | `weed mini` | `weed server -filer -s3` |
+|---|---|---|
+| Components | master + volume + filer + S3 + WebDAV + **Admin UI** + **maintenance worker** | master + volume (+ optional filer / s3 / iam / webdav / sftp / mq) |
+| Master mode | Single master (no peers) | Supports multi-master peers |
+| Volume size limit | Auto-tuned (64–1024 MB) | Fixed default (~30 GB) |
+| Volume max count | Auto (based on free disk) | 8 by default |
+| Default volume port | 9340 | 8080 |
+| Iceberg REST catalog | Enabled (8181) | Off |
+| Pre-stop seconds | 1 (fast shutdown) | 10 |
+| Best for | Single-node, small clusters, dev | Building block for multi-master clusters, custom tuning |
+
+For a single-node S3 setup (e.g. presigned upload/download URLs), `weed mini` is the simpler choice — you also get the Admin UI and built-in maintenance for vacuum/EC/balance without extra processes.
 
 ---
 
-## Multi-Component Setup (For Production and Advanced Users)
+## Multi-Component Setup (For Larger Clusters and Advanced Users)
 
-For production deployments or if you prefer separating components, follow the manual setup instructions below.
+For multi-master clusters, deployments where components live on separate hosts, or setups that need fine-grained tuning beyond `weed mini`'s auto-defaults, follow the manual setup instructions below.
 
 Decompress the downloaded file. You will only find one executable file, either "weed" on most systems or "weed.exe" on windows.
 
@@ -62,7 +83,7 @@ If you are using a custom gRPC port for master, the address format for `-master`
 
 ### Cheat Sheet: Setup One Master Server and One Volume Server
 
-Actually, forget about previous commands. You can setup one master server and one volume server in one shot:
+You can set up one master and one volume server in one shot:
 
 ```bash
 ./weed server -dir="./data"
@@ -70,6 +91,14 @@ Actually, forget about previous commands. You can setup one master server and on
 # use "weed server -h" to find out more
 ./weed server -master.port=9333 -volume.port=8080 -dir="./data"
 ```
+
+To also start a filer and S3 gateway in the same process:
+
+```bash
+./weed server -dir="./data" -filer -s3
+```
+
+If you want all of that plus the Admin UI, the maintenance worker (vacuum / erasure coding / balance), and auto-tuned volume sizing on a single node, use [`weed mini`](Quick-Start-with-weed-mini.md) instead.
 
 ## Testing SeaweedFS
 
