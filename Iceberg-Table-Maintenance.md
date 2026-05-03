@@ -437,6 +437,6 @@ Each operation returns structured metrics in the job's `OutputValues` map, keyed
 
 - [[S3 Table Bucket]] -- Table bucket concepts and file layout
 - [[S3 Table Bucket Commands]] -- CLI examples for creating and managing table buckets
-- [[SeaweedFS Iceberg Catalog]] -- Using the Iceberg REST Catalog with Spark and Trino
+- [[SeaweedFS Iceberg Catalog]] -- Using the Iceberg REST Catalog with Spark, Trino, Dremio, and other engines
 - [[S3 Tables Security]] -- IAM permissions for table buckets
 - [[Worker]] -- Worker framework overview

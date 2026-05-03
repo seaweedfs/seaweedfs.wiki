@@ -4,7 +4,7 @@
 
 SeaweedFS supports **Amazon S3 Tables**, providing a dedicated interface for managing structured datasets using the **Apache Iceberg** table format. Unlike standard S3 buckets that store unstructured objects, S3 Table Buckets are optimized for analytics workloads, offering a hierarchical structure of **Namespaces** and **Tables**.
 
-This feature implements the **Iceberg REST Catalog API**, allowing direct integration with analytics engines like Apache Spark, Trino, and Flink without needing an external catalog service.
+This feature implements the **Iceberg REST Catalog API**, allowing direct integration with analytics engines like Apache Spark, Trino, Dremio, DuckDB, and RisingWave without needing an external catalog service.
 
 ## Key Features
 
@@ -76,7 +76,7 @@ graph TD
 
 ## Workflows
 
-The following diagrams illustrate how clients (like Spark or Trino) interact with SeaweedFS S3 Tables.
+The following diagrams illustrate how clients (like Spark, Trino, or Dremio) interact with SeaweedFS S3 Tables.
 
 ### Write (Commit) Workflow
 
@@ -125,6 +125,6 @@ sequenceDiagram
 ## Documentation
 
 - [S3 Table Bucket Commands](S3-Table-Bucket-Commands) - Examples of how to create and manage table buckets.
-- [SeaweedFS Iceberg Catalog](SeaweedFS-Iceberg-Catalog) - Usage with Apache Spark and Trino.
+- [SeaweedFS Iceberg Catalog](SeaweedFS-Iceberg-Catalog) - Usage with Apache Spark, Trino, Dremio, and other engines.
 - [Iceberg Table Maintenance](Iceberg-Table-Maintenance) - Automated compaction, snapshot expiration, orphan removal, and manifest rewriting.
 - [S3 Tables Security](S3-Tables-Security) - IAM permissions and policy reference.

@@ -8,7 +8,7 @@ The SeaweedFS S3 Tables feature implements the **Iceberg REST Catalog API**. Thi
 
 - **Iceberg REST Catalog**: Available on a dedicated port (default `8181`)
 - **S3 Data Access**: Available on the S3 port (default `8333`)
-- **Authentication**: SigV4 (Spark, Trino, RisingWave) or OAuth2 (DuckDB)
+- **Authentication**: SigV4 (Spark, Trino, RisingWave), OAuth2 (DuckDB), or unsigned REST + S3 access keys (Dremio)
 
 ## Catalog and Bucket Relationship
 
@@ -48,6 +48,7 @@ See the integration guide for your engine below.
 |--------|------------|-------|
 | **Apache Spark** | SigV4 | [[Spark Iceberg Integration]] |
 | **Trino** | SigV4 | [[Trino Iceberg Integration]] |
+| **Dremio** | S3 access keys (REST source) | [[Dremio Iceberg Integration]] |
 | **DuckDB** | OAuth2 | [[DuckDB Iceberg Integration]] |
 | **RisingWave** | SigV4 | [[RisingWave Iceberg Integration]] |
 | **Lakekeeper** | STS + SigV4 | [[Lakekeeper Iceberg Integration]] |

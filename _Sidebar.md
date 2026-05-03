@@ -103,6 +103,7 @@
 ### Iceberg Integrations
 * [[Spark Iceberg Integration]]
 * [[Trino Iceberg Integration]]
+* [[Dremio Iceberg Integration]]
 * [[DuckDB Iceberg Integration]]
 * [[RisingWave Iceberg Integration]]
 * [[Lakekeeper Iceberg Integration]]
