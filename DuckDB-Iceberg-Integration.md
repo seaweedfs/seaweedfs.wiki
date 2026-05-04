@@ -10,42 +10,46 @@ DuckDB can query Iceberg tables stored in SeaweedFS using the [Iceberg extension
 
 ## Quick Start
 
-### 1. Start SeaweedFS
+### 1. Start SeaweedFS with credentials and a table bucket
+
+`weed mini` is fully configurable via environment variables — credentials become an admin S3 identity, and `S3_TABLE_BUCKET` pre-creates the Iceberg table bucket. No IAM config file or `weed shell` step needed:
 
 ```bash
-weed mini
+export AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE
+export AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
+export S3_TABLE_BUCKET=my-catalog
+
+weed mini -dir ~/data
 ```
 
-This starts SeaweedFS with the Iceberg REST Catalog on `http://localhost:8181`.
+This brings up:
+- Iceberg REST Catalog on `http://localhost:8181`
+- S3 endpoint on `http://localhost:8333`
+- An admin S3 identity using the AWS env vars above (used as DuckDB's `CLIENT_ID` / `CLIENT_SECRET`)
+- Table bucket `my-catalog` pre-created
 
-### 2. Create a Table Bucket
+`S3_TABLE_BUCKET` (or the `-tableBucket` flag) accepts a comma-separated list (`my-catalog,other-catalog`); existing buckets are left alone. `S3_BUCKET` / `-bucket` does the same for plain (non-table) buckets.
 
-Using `weed shell`:
-
-```bash
-weed shell
-> s3tables.bucket -create -name my-catalog
-```
-
-### 3. Connect DuckDB
+### 2. Connect DuckDB
 
 ```sql
 INSTALL iceberg;
 LOAD iceberg;
 
--- Create an Iceberg catalog secret (connects to the REST Catalog)
+-- Iceberg catalog secret (OAuth2 against the REST Catalog).
+-- CLIENT_ID / CLIENT_SECRET must match the AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY exported above.
 CREATE SECRET iceberg_secret (
     TYPE ICEBERG,
     ENDPOINT 'http://localhost:8181',
-    CLIENT_ID 'your-access-key',
-    CLIENT_SECRET 'your-secret-key'
+    CLIENT_ID 'AKIAIOSFODNN7EXAMPLE',
+    CLIENT_SECRET 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY'
 );
 
--- Create an S3 secret (for reading data files)
+-- S3 secret for reading data files. Same credentials.
 CREATE SECRET s3_secret (
     TYPE S3,
-    KEY_ID 'your-access-key',
-    SECRET 'your-secret-key',
+    KEY_ID 'AKIAIOSFODNN7EXAMPLE',
+    SECRET 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY',
     ENDPOINT 'localhost:8333',
     URL_STYLE 'path',
     USE_SSL false
@@ -63,16 +67,7 @@ When DuckDB creates an Iceberg secret, it automatically:
 
 ### With IAM Credentials
 
-If SeaweedFS is configured with IAM (`-s3.config`), you must provide valid credentials:
-
-```sql
-CREATE SECRET (
-    TYPE ICEBERG,
-    ENDPOINT 'http://localhost:8181',
-    CLIENT_ID 'AKIAIOSFODNN7EXAMPLE',
-    CLIENT_SECRET 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY'
-);
-```
+When `weed mini` is started with `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` exported (or with `-s3.config=iam.json` for richer multi-identity setups), the `CLIENT_ID` / `CLIENT_SECRET` passed to `CREATE SECRET` must match a registered access key / secret key pair. The catalog rejects unknown credentials with `401 invalid_client`.
 
 ### Anonymous Access (Development)
 

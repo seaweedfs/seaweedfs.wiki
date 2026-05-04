@@ -4,9 +4,22 @@ RisingWave can read from and write to SeaweedFS Iceberg tables using the `iceber
 
 ## Prerequisites
 
-- SeaweedFS running with the Iceberg REST Catalog enabled (port `8181` by default)
-- A table bucket created via `weed shell` or the S3 Tables API
 - RisingWave v2.5.0+ with Iceberg connector support
+- SeaweedFS started as shown in [Setup](#setup) below
+
+## Setup
+
+Start `weed mini` with credentials and a pre-created table bucket via environment variables:
+
+```bash
+export AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE
+export AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
+export S3_TABLE_BUCKET=my-table-bucket
+
+weed mini -dir ~/data
+```
+
+This brings up the Iceberg REST Catalog on `http://localhost:8181`, the S3 endpoint on `http://localhost:8333`, an admin S3 identity using the AWS env vars (used as RisingWave's `s3.access.key` / `s3.secret.key` below), and the table bucket `my-table-bucket` pre-created.
 
 ## Reading from Iceberg (Source)
 
@@ -23,8 +36,8 @@ CREATE SOURCE my_source WITH (
     warehouse.path = 's3://my-table-bucket',
     s3.endpoint = 'http://localhost:8333',
     s3.region = 'us-east-1',
-    s3.access.key = 'YOUR_ACCESS_KEY',
-    s3.secret.key = 'YOUR_SECRET_KEY',
+    s3.access.key = 'AKIAIOSFODNN7EXAMPLE',
+    s3.secret.key = 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY',
     s3.path.style.access = 'true',
     catalog.rest.sigv4_enabled = 'true',
     catalog.rest.signing_region = 'us-east-1',
@@ -60,8 +73,8 @@ WITH (
     warehouse.path = 's3://my-table-bucket',
     s3.endpoint = 'http://localhost:8333',
     s3.region = 'us-east-1',
-    s3.access.key = 'YOUR_ACCESS_KEY',
-    s3.secret.key = 'YOUR_SECRET_KEY',
+    s3.access.key = 'AKIAIOSFODNN7EXAMPLE',
+    s3.secret.key = 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY',
     s3.path.style.access = 'true',
     catalog.rest.sigv4_enabled = 'true',
     catalog.rest.signing_region = 'us-east-1',
@@ -93,8 +106,8 @@ WITH (
     warehouse.path = 's3://my-table-bucket',
     s3.endpoint = 'http://localhost:8333',
     s3.region = 'us-east-1',
-    s3.access.key = 'YOUR_ACCESS_KEY',
-    s3.secret.key = 'YOUR_SECRET_KEY',
+    s3.access.key = 'AKIAIOSFODNN7EXAMPLE',
+    s3.secret.key = 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY',
     s3.path.style.access = 'true',
     catalog.rest.sigv4_enabled = 'true',
     catalog.rest.signing_region = 'us-east-1',

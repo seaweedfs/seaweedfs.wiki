@@ -4,13 +4,26 @@ Apache Spark connects to SeaweedFS Iceberg tables using the Iceberg Spark runtim
 
 ## Prerequisites
 
-- SeaweedFS running with the Iceberg REST Catalog enabled (port `8181` by default)
-- A table bucket created via `weed shell` or the S3 Tables API
 - Spark 3.5+ with Iceberg packages
+- SeaweedFS started as shown in [Setup](#setup) below
 
 Required packages:
 - `org.apache.iceberg:iceberg-spark-runtime-3.5_2.12:1.5.2` (match your Spark version)
 - `org.apache.iceberg:iceberg-aws-bundle:1.5.2`
+
+## Setup
+
+Start `weed mini` with credentials and a pre-created table bucket via environment variables:
+
+```bash
+export AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE
+export AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
+export S3_TABLE_BUCKET=my-table-bucket
+
+weed mini -dir ~/data
+```
+
+This brings up the Iceberg REST Catalog on `http://localhost:8181`, the S3 endpoint on `http://localhost:8333`, an admin S3 identity using the AWS env vars (used as Spark's SigV4 credentials below), and the table bucket `my-table-bucket` pre-created.
 
 ## Configuration
 
@@ -34,15 +47,15 @@ spark = (SparkSession.builder
     .config("spark.sql.catalog.iceberg.rest.auth.type", "sigv4")
     .config("spark.sql.catalog.iceberg.rest.sigv4-enabled", "true")
     .config("spark.sql.catalog.iceberg.rest.signing-name", "s3")
-    .config("spark.sql.catalog.iceberg.rest.access-key-id", "YOUR_ACCESS_KEY")
-    .config("spark.sql.catalog.iceberg.rest.secret-access-key", "YOUR_SECRET_KEY")
+    .config("spark.sql.catalog.iceberg.rest.access-key-id", "AKIAIOSFODNN7EXAMPLE")
+    .config("spark.sql.catalog.iceberg.rest.secret-access-key", "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY")
     # S3 FileIO
     .config("spark.sql.catalog.iceberg.io-impl",
             "org.apache.iceberg.aws.s3.S3FileIO")
     .config("spark.sql.catalog.iceberg.s3.endpoint", "http://localhost:8333")
     .config("spark.sql.catalog.iceberg.s3.region", "us-east-1")
-    .config("spark.sql.catalog.iceberg.s3.access-key", "YOUR_ACCESS_KEY")
-    .config("spark.sql.catalog.iceberg.s3.secret-key", "YOUR_SECRET_KEY")
+    .config("spark.sql.catalog.iceberg.s3.access-key", "AKIAIOSFODNN7EXAMPLE")
+    .config("spark.sql.catalog.iceberg.s3.secret-key", "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY")
     .config("spark.sql.catalog.iceberg.s3.path-style-access", "true")
     .getOrCreate()
 )
@@ -61,8 +74,8 @@ spark-sql \
     --conf "spark.sql.catalog.iceberg.io-impl=org.apache.iceberg.aws.s3.S3FileIO" \
     --conf "spark.sql.catalog.iceberg.s3.endpoint=http://localhost:8333" \
     --conf "spark.sql.catalog.iceberg.s3.path-style-access=true" \
-    --conf "spark.sql.catalog.iceberg.s3.access-key=YOUR_ACCESS_KEY" \
-    --conf "spark.sql.catalog.iceberg.s3.secret-key=YOUR_SECRET_KEY" \
+    --conf "spark.sql.catalog.iceberg.s3.access-key=AKIAIOSFODNN7EXAMPLE" \
+    --conf "spark.sql.catalog.iceberg.s3.secret-key=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY" \
     --conf "spark.sql.catalog.iceberg.rest.sigv4-enabled=true" \
     --conf "spark.sql.catalog.iceberg.rest.signing-name=s3"
 ```

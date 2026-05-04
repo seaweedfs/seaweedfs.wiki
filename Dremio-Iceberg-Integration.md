@@ -6,15 +6,28 @@ This page reflects the integration verified by the [Dremio OSS 25.2.0 catalog te
 
 ## Prerequisites
 
-- SeaweedFS running with the Iceberg REST Catalog enabled (port `8181` by default) and the S3 API on `8333`
-- A table bucket created via `weed shell` or the S3 Tables API
 - Dremio OSS 25.2.0 or later with the experimental REST catalog plugin enabled
+- SeaweedFS started as shown in [Setup](#setup) below
 
 In Dremio OSS 25.2 the Iceberg REST catalog source is gated behind a support key. Pass it to the JVM via `DREMIO_JAVA_EXTRA_OPTS`:
 
 ```bash
 DREMIO_JAVA_EXTRA_OPTS="-Ddremio.debug.sysopt.plugins.restcatalog.enabled=true"
 ```
+
+## Setup
+
+Start `weed mini` with credentials and a pre-created table bucket via environment variables:
+
+```bash
+export AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE
+export AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
+export S3_TABLE_BUCKET=my-table-bucket
+
+weed mini -dir ~/data
+```
+
+This brings up the Iceberg REST Catalog on `http://localhost:8181`, the S3 endpoint on `http://localhost:8333`, an admin S3 identity using the AWS env vars (used as the Dremio source's S3 credentials below), and the table bucket `my-table-bucket` pre-created.
 
 ## Configuration
 
@@ -49,9 +62,9 @@ curl -X POST http://localhost:9047/api/v3/catalog \
         {"name": "fs.s3a.create.file-status-check", "value": "false"}
       ],
       "secretPropertyList": [
-        {"name": "fs.s3a.access.key", "value": "YOUR_ACCESS_KEY"},
-        {"name": "fs.s3a.secret.key", "value": "YOUR_SECRET_KEY"},
-        {"name": "credential", "value": "YOUR_ACCESS_KEY:YOUR_SECRET_KEY"}
+        {"name": "fs.s3a.access.key", "value": "AKIAIOSFODNN7EXAMPLE"},
+        {"name": "fs.s3a.secret.key", "value": "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"},
+        {"name": "credential", "value": "AKIAIOSFODNN7EXAMPLE:wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"}
       ]
     }
   }'
