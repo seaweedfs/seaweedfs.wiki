@@ -105,6 +105,7 @@
 * [[Trino Iceberg Integration]]
 * [[Dremio Iceberg Integration]]
 * [[DuckDB Iceberg Integration]]
+* [[Doris Iceberg Integration]]
 * [[RisingWave Iceberg Integration]]
 * [[Lakekeeper Iceberg Integration]]
 

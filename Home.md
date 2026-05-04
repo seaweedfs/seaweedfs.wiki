@@ -16,6 +16,7 @@ SeaweedFS stands out for its high performance, scalability, and flexibility. It 
 - Customizable tiered storage that intelligently places data based on activity, moving less active data to cheaper cloud storage.
 - Elastic scalability, easily expanding capacity by adding volume servers.
 - A robust, high-performance, S3-compatible object store that can serve as an in-house alternative to HDFS.
+- A built-in **Iceberg REST Catalog** that turns SeaweedFS into a self-contained lakehouse: Spark, Trino, Dremio, DuckDB, RisingWave, and Apache Doris can query Iceberg tables directly, with no external metastore (see [[S3 Table Bucket]]).
 
 The system is designed for high availability and durability, with features like:
 
