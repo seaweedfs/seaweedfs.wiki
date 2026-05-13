@@ -22,7 +22,7 @@ This page is the operator-facing entry point. Developers and architecture reader
 
 ## API endpoints
 
-```
+```text
 PUT    /{bucket}?lifecycle   # PutBucketLifecycleConfiguration
 GET    /{bucket}?lifecycle   # GetBucketLifecycleConfiguration
 DELETE /{bucket}?lifecycle   # DeleteBucketLifecycle
