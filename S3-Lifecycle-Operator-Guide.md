@@ -91,7 +91,9 @@ The worker picks up rule changes on the next pass. Replay-eligible rule edits tr
 
 After applying a rule:
 
-1. Wait one detection interval (default 24h) plus one walker interval.
+1. Wait at least one detection interval (default 24h).
+   - **Replay-eligible rules** (`Expiration.Days`, `NoncurrentVersionExpiration.NoncurrentDays`, `AbortIncompleteMultipartUpload`) dispatch as soon as the next pass runs — the walker throttle doesn't apply.
+   - **Walker-only rules** (`Expiration.Date`, `Expiration.ExpiredObjectDeleteMarker`, `NoncurrentVersionExpiration.NewerNoncurrentVersions`) additionally wait up to one `walker_interval_minutes` window before the next walker fire.
 2. Read `s3_lifecycle_dispatch_total{bucket="my-bucket"}` — the counter should advance.
 3. Verify a target object is gone: `aws s3 head-object --bucket my-bucket --key <expected-expired>` should return 404.
 
