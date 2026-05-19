@@ -44,6 +44,7 @@
 
 ### Management
 * [[Admin UI]]
+* [[Admin UI OIDC]]
 * [[Worker]]
 * [[Plugin Worker Scheduling]]
 

@@ -111,6 +111,10 @@ The data directory (`-dataDir`) is used to persist admin configuration data:
 - **User credentials**: Login with `-adminUser` and `-adminPassword`
 - **Read-only access**: Optionally set `-readOnlyUser` and `-readOnlyPassword` for view-only access
 
+### OIDC Single Sign-On (Enterprise)
+
+For OIDC login (Keycloak, Okta, Azure AD, Auth0, Google, Cognito, …) on the admin UI, see [[Admin UI OIDC]]. OIDC is an Enterprise feature; the OSS `weed admin` binary supports only the local username/password flow described on this page.
+
 ### Credentials via Environment Variables / security.toml
 
 Credentials can also be configured via the `[admin]` section in `security.toml` or environment variables, avoiding exposure in CLI flags or process listings.
