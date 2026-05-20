@@ -86,6 +86,16 @@ weed iam -filer=localhost:8888 -port=8111
 | `ListGroupPolicies` | List inline policy names for group | Admin only |
 | `ListGroupsForUser` | List groups a user belongs to | Admin only |
 | `UpdateGroup` | Rename or enable/disable a group (SeaweedFS extension) | Admin only |
+| `TagUser` | Attach key/value tags to a user (max 50 tags, key 1-128, value 0-256) | Admin only |
+| `UntagUser` | Remove tags from a user | Admin only |
+| `ListUserTags` | List tags attached to a user | Admin only |
+| `GetPolicyVersion` | Read a specific managed-policy version | Admin only |
+| `ListPolicyVersions` | List versions of a managed policy | Admin only |
+| `CreateServiceAccount` | Create a service-account credential | Admin only |
+| `DeleteServiceAccount` | Delete a service-account credential | Admin only |
+| `GetServiceAccount` | Get service-account details | Admin only |
+| `ListServiceAccounts` | List service-account credentials | Admin only |
+| `UpdateServiceAccount` | Update a service-account credential | Admin only |
 
 ### Self-Service Operations
 

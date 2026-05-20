@@ -86,33 +86,33 @@ For IAM action names used in bucket policies (e.g., `s3:ListBucketMultipartUploa
 | GetPublicAccessBlock | Yes | |
 | PutPublicAccessBlock | Yes | |
 | DeletePublicAccessBlock | Yes | |
-| GetBucketAccelerateConfiguration | No | |
+| GetBucketAccelerateConfiguration | Yes | Always returns `Suspended` |
+| GetBucketAnalyticsConfiguration | Yes | Stub: returns `NoSuchConfiguration` |
+| ListBucketAnalyticsConfigurations | Yes | Stub: returns an empty list |
+| GetBucketIntelligentTieringConfiguration | Yes | Stub: returns `NoSuchConfiguration` |
+| ListBucketIntelligentTieringConfigurations | Yes | Stub: returns an empty list |
+| GetBucketInventoryConfiguration | Yes | Stub: returns `NoSuchConfiguration` |
+| ListBucketInventoryConfigurations | Yes | Stub: returns an empty list |
+| GetBucketLogging | Yes | Always returns an empty `BucketLoggingStatus` |
+| GetBucketMetricsConfiguration | Yes | Stub: returns `NoSuchConfiguration` |
+| ListBucketMetricsConfigurations | Yes | Stub: returns an empty list |
+| GetBucketPolicyStatus | Yes | Computes `IsPublic` from the bucket policy |
+| PutBucketRequestPayment | Yes | Accepts only `Payer=BucketOwner` |
 | PutBucketAccelerateConfiguration | No | |
-| GetBucketAnalyticsConfiguration | No | |
 | PutBucketAnalyticsConfiguration | No | |
 | DeleteBucketAnalyticsConfiguration | No | |
-| ListBucketAnalyticsConfigurations | No | |
-| GetBucketIntelligentTieringConfiguration | No | |
 | PutBucketIntelligentTieringConfiguration | No | |
 | DeleteBucketIntelligentTieringConfiguration | No | |
-| ListBucketIntelligentTieringConfigurations | No | |
-| GetBucketInventoryConfiguration | No | |
 | PutBucketInventoryConfiguration | No | |
 | DeleteBucketInventoryConfiguration | No | |
-| ListBucketInventoryConfigurations | No | |
-| GetBucketLogging | No | |
 | PutBucketLogging | No | |
-| GetBucketMetricsConfiguration | No | |
 | PutBucketMetricsConfiguration | No | |
 | DeleteBucketMetricsConfiguration | No | |
-| ListBucketMetricsConfigurations | No | |
 | GetBucketNotificationConfiguration | No | |
 | PutBucketNotificationConfiguration | No | |
-| GetBucketPolicyStatus | No | |
 | GetBucketReplication | No | |
 | PutBucketReplication | No | |
 | DeleteBucketReplication | No | |
-| PutBucketRequestPayment | No | |
 | GetBucketWebsite | No | |
 | PutBucketWebsite | No | |
 | DeleteBucketWebsite | No | |
