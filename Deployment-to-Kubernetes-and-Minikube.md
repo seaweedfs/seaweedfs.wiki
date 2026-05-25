@@ -58,6 +58,67 @@ spec:
 
 For more details, see the [IAM Support](https://github.com/seaweedfs/seaweedfs-operator/blob/master/IAM_SUPPORT.md) documentation in the operator repository.
 
+## Declarative Buckets and IAM
+
+Besides provisioning the cluster itself, the Operator can manage S3 buckets,
+identities, credentials, and policies declaratively, so they can be GitOps-managed
+(FluxCD, ArgoCD) alongside the `Seaweed` resource. These map to the same operations
+as `weed shell`'s `s3.bucket.*`, `s3.user.*`, `s3.accesskey.*`, and `s3.policy*`
+commands:
+
+| CRD | Manages |
+|-----|---------|
+| `Bucket` | An S3 bucket (versioning, object lock, quota, owner/access, placement) |
+| `S3Identity` | An IAM user |
+| `S3Credentials` | An access key pair for an identity, mirrored into a Kubernetes `Secret` (generated or adopted) |
+| `S3Policy` | An IAM policy (structured statements or a raw AWS-style document) |
+| `S3PolicyBinding` | Attaches a policy to a set of identities |
+
+For example, a user, a key pair stored in a Secret, a bucket, and a policy
+attachment:
+
+```yaml
+apiVersion: seaweed.seaweedfs.com/v1
+kind: S3Identity
+metadata: { name: alice, namespace: default }
+spec:
+  seaweedRef: { name: seaweed1 }
+---
+apiVersion: seaweed.seaweedfs.com/v1
+kind: S3Credentials
+metadata: { name: alice-creds, namespace: default }
+spec:
+  seaweedRef: { name: seaweed1 }
+  identityRef: { name: alice }
+  secretRef: { name: alice-s3-secret }   # operator generates a key pair into this Secret
+---
+apiVersion: seaweed.seaweedfs.com/v1
+kind: S3Policy
+metadata: { name: rw-uploads, namespace: default }
+spec:
+  seaweedRef: { name: seaweed1 }
+  statements:
+    - effect: Allow
+      actions: [s3:GetObject, s3:PutObject, s3:DeleteObject]
+      resources: [my-bucket/uploads/*]
+---
+apiVersion: seaweed.seaweedfs.com/v1
+kind: S3PolicyBinding
+metadata: { name: alice-uploads, namespace: default }
+spec:
+  seaweedRef: { name: seaweed1 }
+  policyRef: { name: rw-uploads }
+  subjects:
+    - { kind: S3Identity, name: alice }
+```
+
+These resources require the cluster's embedded IAM service to allow writes — see
+the [IAM write access with persistence](#iam-configuration-example) example above.
+For the full field reference, see the
+[Declarative Buckets](https://github.com/seaweedfs/seaweedfs-operator#declarative-buckets)
+and [Declarative IAM](https://github.com/seaweedfs/seaweedfs-operator#declarative-iam-identities-credentials-policies)
+sections of the operator README.
+
 # Recommended: Helm Deployment
 
 The SeaweedFS Helm chart is the most flexible and maintained way to deploy SeaweedFS on Kubernetes.

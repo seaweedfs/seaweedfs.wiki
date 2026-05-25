@@ -305,6 +305,14 @@ Use the JSON examples shown above in your configuration file.
 2. Create a new user
 3. In the permissions section, specify bucket-scoped actions like `Read:mybucket`
 
+#### Kubernetes (SeaweedFS Operator)
+On Kubernetes, the [SeaweedFS Operator](https://github.com/seaweedfs/seaweedfs-operator)
+exposes these same operations as declarative custom resources — `S3Identity`
+(user), `S3Credentials` (access key pair, written to a Secret), `S3Policy`, and
+`S3PolicyBinding` (the declarative equivalents of `s3.user.create`, `s3.accesskey.create`,
+`s3.policy -put`, and `s3.policy.attach`). See
+[Declarative Buckets and IAM](Deployment-to-Kubernetes-and-Minikube#declarative-buckets-and-iam).
+
 #### Environment Variables
 Environment variables create global admin access and cannot be scoped to specific buckets.
 
