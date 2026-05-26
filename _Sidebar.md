@@ -56,11 +56,13 @@
 * [[Filer as a Key-Large-Value Store]]
 * [[Path Specific Configuration]]
 * [[Filer Change Data Capture]]
+* [[Filer Operation Serialization]]
 
 ### [[FUSE Mount]]
 * [[FIO benchmark]]
 * [[fstab and systemd mount]]
 * [[POSIX Compliance]]
+* [[Distributed POSIX Locks]]
 * [[P2P reading in weed mount]]
 
 ### [[WebDAV]]
