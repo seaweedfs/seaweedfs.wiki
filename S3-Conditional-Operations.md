@@ -1,6 +1,16 @@
 # S3 Conditional Operations
 
-SeaweedFS supports AWS S3-compatible conditional headers for safe concurrent access patterns, optimistic locking, and efficient conditional operations.
+SeaweedFS supports AWS S3-compatible conditional headers for safe concurrent
+access patterns, optimistic locking, and efficient conditional operations.
+
+**The conditional check and the write are atomic — cluster-wide.** The
+precondition is evaluated against the live object and the write is applied
+under the same lock, on the filer that owns the key in the cluster's hash
+ring. Two clients racing an `If-Match` update never both succeed, regardless
+of which filer each one talks to. See
+[[Filer Operation Serialization]] for the underlying primitive
+(`ObjectTransaction`) and how it stays correct across filer restarts and
+ring changes.
 
 ## Supported Conditional Headers
 
@@ -78,7 +88,47 @@ curl -X PUT \
 | **304 Not Modified** | If-None-Match matched | Object unchanged (GET only) |
 | **412 Precondition Failed** | Condition not met | Operation blocked by condition |
 
+## Atomicity and concurrency
+
+The contract is the same as AWS S3: a successful `PUT` with a precondition
+header means the precondition held *at the moment the write was applied*,
+not merely at some earlier read. The two cases worth calling out:
+
+* **`If-None-Match: "*"` (compare-and-create).** At most one of any number
+  of concurrent `PUT`s for the same key succeeds; the rest return
+  `412 Precondition Failed`. Use this as a primitive for distributed
+  leader election, exclusive file creation, or idempotent uploads.
+* **`If-Match: "<etag>"` (optimistic concurrency).** A read-modify-write
+  cycle that fails with `412` means another writer changed the object
+  between your read and your write. Retry against the new ETag.
+
+How it stays correct across a multi-filer cluster:
+
+1. The S3 gateway forwards each write to a filer. That filer issues a
+   single `ObjectTransaction` RPC describing the precondition plus the
+   mutations (e.g. write the object + flip the version pointer + delete
+   the prior null-version entry).
+2. The transaction is routed by key to the *owner* filer for that object
+   — the same filer for every concurrent writer of the same key,
+   regardless of which gateway or filer they entered through.
+3. The owner takes an exclusive per-path lock for the key's lifetime of
+   the transaction, evaluates the precondition against the current
+   metadata, and applies the mutations under that lock. The whole
+   sequence is one RPC; there is no caller-held distributed lock that
+   can leak on a slow or crashed client.
+4. During filer membership changes, the same routing primitive applies a
+   cooling-window dual-read and a warm-up period so a new owner never
+   serves a write whose precondition it cannot yet verify. The
+   precondition guarantee survives ring changes.
+
+The detailed mechanism is in [[Filer Operation Serialization]]. The same
+primitive also powers cross-mount POSIX advisory locks; see
+[[Distributed POSIX Locks]].
+
 ## Related Documentation
 
-- [Amazon S3 API](Amazon-S3-API.md)
-- [Server-Side Encryption](Server-Side-Encryption.md)
+- [[Amazon S3 API]]
+- [[S3 Object Versioning]]
+- [[S3 Object Lock and Retention]]
+- [[Filer Operation Serialization]]
+- [[Distributed POSIX Locks]]
