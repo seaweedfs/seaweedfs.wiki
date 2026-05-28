@@ -153,7 +153,7 @@ Policies can reference JWT claims dynamically via `${jwt:<claim-name>}` — any 
             "Principal": { "Federated": "*" },
             "Action": ["sts:AssumeRoleWithWebIdentity"],
             "Condition": {
-              "StringEquals": { "seaweed:Issuer": "https://idp.example.com" }
+              "StringEquals": { "oidc:iss": "https://idp.example.com" }
             }
           }
         ]
@@ -270,7 +270,7 @@ Create `/etc/seaweed/iam.json`:
             "Principal": { "Federated": "*" },
             "Action": ["sts:AssumeRoleWithWebIdentity"],
             "Condition": {
-              "StringEquals": { "seaweed:Issuer": "https://KEYCLOAK/realms/seaweedfs" }
+              "StringEquals": { "oidc:iss": "https://KEYCLOAK/realms/seaweedfs" }
             }
           }
         ]
@@ -288,7 +288,7 @@ Create `/etc/seaweed/iam.json`:
             "Principal": { "Federated": "*" },
             "Action": ["sts:AssumeRoleWithWebIdentity"],
             "Condition": {
-              "StringEquals": { "seaweed:Issuer": "https://KEYCLOAK/realms/seaweedfs" }
+              "StringEquals": { "oidc:iss": "https://KEYCLOAK/realms/seaweedfs" }
             }
           }
         ]
@@ -306,7 +306,7 @@ Create `/etc/seaweed/iam.json`:
             "Principal": { "Federated": "*" },
             "Action": ["sts:AssumeRoleWithWebIdentity"],
             "Condition": {
-              "StringEquals": { "seaweed:Issuer": "https://KEYCLOAK/realms/seaweedfs" }
+              "StringEquals": { "oidc:iss": "https://KEYCLOAK/realms/seaweedfs" }
             }
           }
         ]
@@ -353,5 +353,5 @@ Role selection is automatic based on your `roleMapping` configuration. With the 
 | **Invalid token** | Verify token `iss` equals the configured provider `issuer` and `aud` or `azp` equals the client ID |
 | **JWKS errors** | Ensure `jwksUri` is reachable from the S3 gateway |
 | **No roles applied** | Confirm your IdP emits `groups` (or `roles`) at top-level in the token |
-| **Trust policy denied** | Ensure `seaweed:Issuer` in the trust policy matches your IdP issuer exactly |
+| **Trust policy denied** | Ensure `oidc:iss` in the trust policy matches your IdP issuer exactly (it equals the token `iss` claim) |
 

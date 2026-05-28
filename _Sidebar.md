@@ -116,6 +116,7 @@
 * [[S3 Configuration]] - Start Here
 * [[S3 Credentials]] (`-s3.config`)
 * [[OIDC Integration]] (`-s3.iam.config`)
+* [[Kubernetes ServiceAccount Authentication]] (IRSA-style)
 * [[S3 Policy Variables]]
 * [[S3 Policy Conditions]]
 * [[S3 Bucket Policies]]
