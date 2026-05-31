@@ -21,6 +21,7 @@
 * [[Store file with a Time To Live]]
 * [[Failover Master Server]]
 * [[Erasure coding for warm storage]]
+* [[EC Bitrot Detection]]
 * [[Server Startup via Systemd]]
 * [[Environment Variables]]
 
