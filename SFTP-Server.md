@@ -6,7 +6,7 @@ SeaweedFS includes a built-in SFTP (SSH File Transfer Protocol) server that allo
 
 The SFTP server provides:
 - **SSH/SFTP access** to your SeaweedFS filer
-- **User authentication** via passwords or SSH public keys
+- **User authentication** via passwords, SSH public keys, or CA-signed certificates
 - **JWT integration** for secure filer authentication
 - **File operations** including upload, download, rename, delete, and directory management
 - **Home directory enforcement** with chroot-like behavior for security
@@ -75,7 +75,8 @@ Create a JSON file containing user credentials. Example: `users.json`
 |------|---------|-------------|
 | `-sshPrivateKey` | (empty) | Path to SSH private key file for host authentication |
 | `-hostKeysFolder` | (empty) | Path to folder with SSH private key files for multiple algorithms |
-| `-authMethods` | `password,publickey` | Comma-separated auth methods: password, publickey, keyboard-interactive |
+| `-authMethods` | `password,publickey` | Comma-separated auth methods: password, publickey, certificate |
+| `-trustedUserCAKeysFile` | (empty) | Path to trusted user CA public keys (OpenSSH `authorized_keys` format); required when `certificate` is in `-authMethods` |
 | `-maxAuthTries` | `6` | Maximum authentication attempts per connection |
 | `-bannerMessage` | SeaweedFS default | Message displayed before authentication |
 | `-loginGraceTime` | `2m` | Timeout for authentication |
@@ -109,6 +110,58 @@ weed sftp \
   -clientAliveCountMax=5 \
   -dataCenter=dc1
 ```
+
+## SSH User Certificate Authentication
+
+Instead of registering every user's public key in the user store, the SFTP server can trust an SSH **certificate authority (CA)** and accept short-lived, CA-signed user certificates. This is the same model as OpenSSH's `TrustedUserCAKeys` directive: you sign each user a certificate with a central CA key, and the server accepts any certificate that CA vouches for. Issuing or rotating access no longer means editing the server's user store on every key change.
+
+### Enabling
+
+Add `certificate` to `-authMethods` and point `-trustedUserCAKeysFile` at a file holding the trusted CA public key(s):
+
+```bash
+weed sftp \
+  -authMethods=password,certificate \
+  -trustedUserCAKeysFile=/etc/seaweedfs/sftp/ca_user.pub \
+  -userStoreFile=/etc/seaweedfs/sftp/users.json \
+  -hostKeysFolder=/etc/seaweedfs/sftp/host_keys
+```
+
+The CA file uses OpenSSH `authorized_keys` format — one CA public key per line, with blank lines and `#` comments ignored. Listing more than one key lets you trust several CAs at once, which is handy during a CA rotation.
+
+### Issuing certificates
+
+```bash
+# One-time: create the user CA keypair (keep ca_user private and offline)
+ssh-keygen -t ed25519 -f ca_user
+
+# Per user: sign a certificate valid for 1 hour, principal "alice"
+ssh-keygen -s ca_user -I alice@host -n alice -V +1h alice.pub
+```
+
+`-n alice` sets the certificate principal. The principal must match the SSH login username, and a user with that name must still exist in the user store — the store still supplies the home directory, Uid/Gid, and permissions. The CA only vouches for identity; authorization continues to come from the user store.
+
+### Connecting
+
+```bash
+sftp -P 2022 -i alice alice@localhost
+```
+
+OpenSSH automatically presents `alice-cert.pub` when it sits next to the `alice` private key. You can also point at it explicitly with `-o CertificateFile=alice-cert.pub`.
+
+### Validation and behavior
+
+When `certificate` is enabled, the server validates each presented certificate:
+
+- signed by one of the trusted CA keys
+- type is a **user** certificate (host certificates are rejected)
+- the current time is inside the `ValidAfter`/`ValidBefore` window
+- `ValidPrincipals` is non-empty and contains the login username
+- the login username resolves to an existing user in the store
+
+**Certificate auth takes over the public-key channel.** Once `certificate` is in `-authMethods`, plain (non-certificate) public keys are rejected even if `publickey` is also listed — matching OpenSSH behavior. Password authentication is independent and unaffected, so `-authMethods=password,certificate` keeps both. The defaults stay `password,publickey`, so existing deployments are untouched until you opt in.
+
+> The CA can sign a certificate for any principal, which makes the CA private key as powerful as every user's key combined. Keep it offline, issue short-lived certificates with `-V`, and treat it like a root credential.
 
 ## JWT Authentication with Filer
 
@@ -286,7 +339,7 @@ systemctl status seaweedfs-sftp
 
 - Run SFTP on a non-standard port (not 22)
 - Firewall SFTP port to trusted networks only
-- Use SSH certificates for key-based auth in production
+- Use [SSH user certificates](#ssh-user-certificate-authentication) for key-based auth in production
 - Consider running behind a VPN or bastion host
 
 ### Home Directory Isolation
