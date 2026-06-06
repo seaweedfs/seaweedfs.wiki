@@ -24,13 +24,9 @@ Cheap to reclaim, but not S3-aware: no delete markers, no per-object rules, no O
 
 ## S3 lifecycle (default)
 
-`PutBucketLifecycleConfiguration` rules are run by the lifecycle worker. It deletes objects individually, honoring the *current* policy, and vacuum reclaims the space. This is the S3-correct path:
+`PutBucketLifecycleConfiguration` rules are run by the lifecycle worker. It deletes objects individually, honoring the *current* policy, and vacuum reclaims the space. On versioned buckets it follows full S3 semantics and skips objects under retention or legal hold.
 
-- `Expiration` on a versioned bucket writes a delete marker instead of destroying the object.
-- `NoncurrentVersionExpiration` removes superseded versions; `ExpiredObjectDeleteMarker` sweeps orphaned markers.
-- Objects under retention or legal hold are skipped.
-
-See [[S3 Lifecycle]] and the [Operator Guide](S3-Lifecycle-Operator-Guide).
+The rule set, and how versioning interacts with it (delete markers, `NoncurrentVersionExpiration`, `ExpiredObjectDeleteMarker`), are documented on [S3 Lifecycle](S3-Lifecycle#versioning-integration); config knobs are in the [Operator Guide](S3-Lifecycle-Operator-Guide).
 
 ## The TTL fast path (opt-in)
 
