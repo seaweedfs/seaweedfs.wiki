@@ -1,6 +1,8 @@
 # S3 Lifecycle vs Volume TTL
 
-SeaweedFS has two independent ways to expire objects. Both read as "delete after N days," but they reclaim disk differently and honor later policy changes differently — picking the wrong one is the usual cause of "expiration ran but disk was never freed."
+SeaweedFS has two independent ways to make objects expire. Both read as "delete after N days," but they reclaim disk and react to policy changes differently. Choosing the wrong one is the usual cause of "expiration ran but disk was never freed."
+
+## At a glance
 
 | | Volume TTL | S3 Lifecycle (default) |
 |---|---|---|
@@ -12,11 +14,34 @@ SeaweedFS has two independent ways to expire objects. Both read as "delete after
 | Object Lock aware | No | Yes — locked objects skipped |
 | Latency | volume-expiry granularity | worker cadence (default up to 24h) |
 
-In short: **volume TTL is a write-time, whole-volume property; S3 lifecycle is a continuously re-evaluated, per-object policy.** Volume TTL is the cheapest to reclaim but not S3-aware (see [[Store file with a Time To Live]]); lifecycle is S3-correct — delete markers, `NoncurrentVersionExpiration`, `ExpiredObjectDeleteMarker`, and it skips objects under retention or legal hold (see [[S3 Lifecycle]]).
+The core difference: **volume TTL is decided once, at write time, for a whole volume. S3 lifecycle is a policy the worker re-checks on every pass, per object.**
 
-## The TTL fast path (opt-in, off by default)
+## Volume TTL
 
-When enabled on a bucket, an `Expiration.Days` rule is stamped as a volume TTL at write time, so disk is reclaimed by dropping the volume instead of per-object deletes. It is **off by default** because that TTL is irreversible: removing or lengthening the rule later can't un-expire already-written objects, and dead bytes show zero deleted-byte accounting until the whole volume ages out — the usual "lifecycle ran but disk wasn't reclaimed" symptom. It applies only to non-versioned, non-Object-Lock buckets with prefix/size `Expiration.Days` rules; everything else falls back to the worker.
+A file's TTL is tied to its *volume*. Files sharing a TTL land in the same volumes, and the volume server drops a whole volume once its newest file expires — no per-file delete, no vacuum. Set it per directory with `fs.configure -ttl 20d`, or per write with `assign?ttl=`.
+
+Cheap to reclaim, but not S3-aware: no delete markers, no per-object rules, no Object Lock, and space is freed only when the *entire* volume ages out. See [[Store file with a Time To Live]].
+
+## S3 lifecycle (default)
+
+`PutBucketLifecycleConfiguration` rules are run by the lifecycle worker. It deletes objects individually, honoring the *current* policy, and vacuum reclaims the space. This is the S3-correct path:
+
+- `Expiration` on a versioned bucket writes a delete marker instead of destroying the object.
+- `NoncurrentVersionExpiration` removes superseded versions; `ExpiredObjectDeleteMarker` sweeps orphaned markers.
+- Objects under retention or legal hold are skipped.
+
+See [[S3 Lifecycle]] and the [Operator Guide](S3-Lifecycle-Operator-Guide).
+
+## The TTL fast path (opt-in)
+
+This bridges the two. When enabled on a bucket, an `Expiration.Days` rule is stamped as a volume TTL at write time — so disk is reclaimed by dropping the volume, and the worker only removes the metadata entry (no per-chunk deletes).
+
+It is **off by default** because a volume TTL can't be taken back:
+
+- Change or remove the rule later, and objects already written still expire on the old schedule. The default worker path re-reads the policy and adjusts.
+- Dead bytes stay in a TTL volume — showing zero deleted bytes — until the whole volume ages out. That is the classic "lifecycle ran but disk wasn't reclaimed" symptom.
+
+When on, it applies only to non-versioned, non-Object-Lock buckets with prefix/size `Expiration.Days` rules; everything else falls back to the worker automatically.
 
 ```text
 weed shell -master <host:port>
@@ -25,7 +50,12 @@ weed shell -master <host:port>
 > s3.bucket.lifecycle.fastpath -name my-bucket -disable
 ```
 
-The flag lives in bucket metadata and propagates to all S3 servers without a restart; it affects only future writes.
+The setting lives in bucket metadata, reaches every S3 server without a restart, and affects only future writes.
+
+## Which should I use?
+
+- **Default lifecycle (fast path off)** — if you use versioning or Object Lock, or might change the policy later. Correct S3 behavior; space reclaimed by vacuum.
+- **Fast path on**, or a **dedicated TTL collection** (`fs.configure -ttl`) — for high-churn, non-versioned data with a fixed retention, where you want the cheapest reclamation and accept that the per-object TTL is final.
 
 ## See also
 
