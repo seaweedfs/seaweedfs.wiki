@@ -234,6 +234,17 @@ verified 53218 files, error 0 files
 
 In this case, you need a local incremental backup via [asynchronous replication](https://github.com/seaweedfs/seaweedfs/wiki/Async-Backup).
 
+# Scrub EC volumes for bitrot
+
+`ec.scrub` verifies erasure-coded shards on the volume servers. The `-mode checksum` flag compares each shard against its `.ecsum` checksum sidecar, which is the only path that exercises cold parity shards (never read during normal serving).
+
+```
+> ec.scrub -mode checksum
+> ec.scrub -mode checksum -volumeId 7 -node 127.0.0.1:8080
+```
+
+It is read-only and never deletes anything. A flagged shard is arbitrated by Reed-Solomon before being reported, so a stale sidecar block cannot cause a healthy shard to be flagged. See [[EC Bitrot Detection]].
+
 # S3 IAM Management
 
 The shell provides a set of composable commands for managing S3 users, policies, credentials, service accounts, and anonymous access.

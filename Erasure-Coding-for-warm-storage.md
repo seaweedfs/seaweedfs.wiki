@@ -71,6 +71,10 @@ If disks fail or servers fail, some data shards are lost. With erasure coding, w
 
 The data repair happens for the whole volume, instead of one small file at a time. It is much more efficient and fast to reconstruct the missing data shards than processing each file individually.
 
+### Detecting silent corruption (bitrot)
+
+Data repair recovers *lost* shards, but a shard that is still present can rot silently on disk. Cold parity shards are especially exposed because they are never read during normal serving. An optional per-volume checksum sidecar (`.ecsum`) lets `ec.scrub -mode checksum` detect such corruption and lets the rebuild path refuse to consume unverified bytes. See [[EC Bitrot Detection]].
+
 ### EC data balancing
 With servers added or removed, some data shards may not be laid out optimally. For example, one volume's 5 data shards could be on the same server. If that server goes down, the volume would be unrepairable or part of the data is lost permanently.
 
