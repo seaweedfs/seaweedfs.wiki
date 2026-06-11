@@ -102,6 +102,49 @@ The data directory (`-dataDir`) is used to persist admin configuration data:
 - **Auto-creation**: Directory is automatically created if it doesn't exist
 - **Format**: Configuration files are stored in JSON format for easy editing
 
+## Maintenance Task Configuration
+
+Maintenance task settings (vacuum, balance, erasure coding) are edited in the admin UI and persisted under `<dataDir>/conf`. To manage them declaratively — from Helm values or other version-controlled manifests — declare them in an optional `admin.toml`:
+
+```toml
+[maintenance.vacuum]
+enabled = true
+garbage_threshold = 0.3        # vacuum volumes with more deleted content than this ratio
+scan_interval_seconds = 7200
+max_concurrent = 2
+min_volume_age_seconds = 86400 # rounded up to whole hours
+
+[maintenance.balance]
+imbalance_threshold = 0.2
+scan_interval_seconds = 1800
+max_concurrent = 1
+min_server_count = 2
+
+[maintenance.erasure_coding]
+fullness_ratio = 0.95
+quiet_for_seconds = 3600
+scan_interval_seconds = 3600
+max_concurrent = 1
+min_size_mb = 30
+collection_filter = ""
+preferred_tags = ["fast", "ssd"]
+replica_placement = ""
+```
+
+Keys set in `admin.toml` are applied every time the admin server starts and override values saved from the admin UI; keys left out keep their saved or default values. This makes the settings survive data directory loss, such as a recreated PVC. Requires `-dataDir`.
+
+The file is read from the same locations as `security.toml`, and each value can also be set via environment variable:
+
+```bash
+export WEED_MAINTENANCE_VACUUM_GARBAGE_THRESHOLD=0.03
+```
+
+Generate a commented example:
+
+```bash
+weed scaffold -config=admin
+```
+
 ## Security and Authentication
 
 ### Authentication
@@ -179,7 +222,7 @@ The admin server also runs a gRPC server for worker connections:
 
 ## Configuration File
 
-The admin server reads configuration from `security.toml` in the following order:
+The admin server reads configuration from `security.toml` and `admin.toml` in the following order:
 1. Current directory (`.`)
 2. `$HOME/.seaweedfs/`
 3. `/usr/local/etc/seaweedfs/`
@@ -190,6 +233,9 @@ The admin server reads configuration from `security.toml` in the following order
 ```bash
 # Generate example security.toml
 weed scaffold -config=security
+
+# Generate example admin.toml (maintenance task settings)
+weed scaffold -config=admin
 ```
 
 ## Features
