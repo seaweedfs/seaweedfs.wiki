@@ -4,6 +4,8 @@ To manage quota, the system first needs to know how much storage currently used.
 
 Since SeaweedFS uses one collection for each bucket, the usage can be efficiently collected from the volumes used by the collection. So the usage collection is very cheap and does not interfere with write operations.
 
+> This page covers **server-side** bucket quota, enforced by an admin script that flips an over-quota bucket to read-only. It is distinct from the FUSE mount's [`-collectionQuotaMB`](FUSE-Mount#enforcing-a-collection-quota--collectionquotamb) (used by the [SeaweedFS CSI driver](https://github.com/seaweedfs/seaweedfs-csi-driver)), which is enforced mount-side and fails writes with `ENOSPC`.
+
 # How it works
 
 There are two aspects of quota management: "quota configuration" and "quota enforcement".

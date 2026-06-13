@@ -391,6 +391,26 @@ Notes:
 * `-fuse.congestionThreshold=0` (the default) tells the kernel-FUSE layer to use the conventional `3/4 * max_background`. The kernel silently clamps the value to `max_background` if it is set higher.
 * Raising these values is cheap; raising them without measuring is rarely useful. Confirm queue saturation (e.g. via FUSE-channel latency or stalled-writer symptoms) before tuning.
 
+### Enforcing a collection quota (`-collectionQuotaMB`)
+
+`-collectionQuotaMB=N` caps the SeaweedFS *collection* backing the mount at `N` MiB (default `0` = no quota). The value is stored internally as a byte limit, and a background goroutine polls the filer's `Statistics` for the collection's used size — every 61s normally, dropping to every 5s once usage reaches 90% of the limit. Between polls the mount also counts its own locally buffered writes, so the limit is enforced in real time rather than only at poll boundaries.
+
+```bash
+# Cap the collection backing this mount at 5 GiB.
+weed mount \
+  -filer=localhost:8888 -dir=/mnt/seaweedfs -filer.path=/buckets/data \
+  -collection=data \
+  -collectionQuotaMB=5120
+```
+
+Once usage reaches the limit, space-consuming operations — writes, file and directory creation, hard/symbolic links, and extended-attribute updates — fail with `ENOSPC`. Reads and deletes keep working, so an over-quota mount can be drained back under its limit. `df` inside the mount reports the quota as the filesystem size, with the collection's used size as "used".
+
+Notes:
+* The quota is **collection-scoped**, not per-directory. Usage is summed across the whole collection, so multiple mounts (or other clients) writing to the same collection share a single budget.
+* Enforcement is **mount-side**, not an authoritative server-side limit. A client that writes to the collection without setting a quota is not restricted, and two writers on separate mounts can briefly exceed the limit before the next usage poll catches up.
+* The quota can be changed at runtime over the mount's local gRPC socket (`SeaweedMount.Configure`, field `collection_capacity`) without remounting. The poll loop only starts when a quota is set **at mount time**, so pass a non-zero `-collectionQuotaMB` at startup if you intend to adjust it dynamically later.
+* This is the mechanism the [SeaweedFS CSI driver](https://github.com/seaweedfs/seaweedfs-csi-driver) uses to enforce a PVC's `resources.requests.storage`. It is distinct from [S3 bucket quota](S3-Bucket-Quota) (`s3.bucket.quota` in `weed shell`), which is enforced server-side by flipping the whole bucket read-only.
+
 ### Weed Mount Performance
 
 Compared to any other distributed file systems, the `weed mount` performance should exceed most other solutions, or at least on par. This is because `weed mount` has multiple optimization techniques:
