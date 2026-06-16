@@ -119,6 +119,37 @@ For the full field reference, see the
 and [Declarative IAM](https://github.com/seaweedfs/seaweedfs-operator#declarative-iam-identities-credentials-policies)
 sections of the operator README.
 
+## Mounting volumes via CSI
+
+Besides the cluster and its S3/IAM configuration, the Operator can also deploy
+the [seaweedfs-csi-driver](https://github.com/seaweedfs/seaweedfs-csi-driver) so
+that pods mount a SeaweedFS filer as ordinary `PersistentVolume`s (a POSIX FUSE
+mount), including `ReadWriteMany` volumes shared across nodes. This is the
+filesystem alternative to the S3 API. The CSI driver is cluster infrastructure
+(a controller `Deployment` plus per-node DaemonSets), not an application
+sidecar — pods just request a `PersistentVolumeClaim`.
+
+Because a CSI driver is node-global, it is managed through its own opt-in
+`SeaweedCSIDriver` resource and the controller is disabled until you set
+`ENABLE_CSI_DRIVER=true` on the operator:
+
+```yaml
+apiVersion: seaweed.seaweedfs.com/v1
+kind: SeaweedCSIDriver
+metadata:
+  name: seaweedfs
+spec:
+  seaweedRef: { name: seaweed1 }   # or filerAddress: my-filer:8888
+  storageClass:
+    name: seaweedfs
+    parameters:
+      replication: "000"
+```
+
+For the full guide and field reference, see the
+[CSI Support](https://github.com/seaweedfs/seaweedfs-operator/blob/master/CSI_SUPPORT.md)
+documentation in the operator repository.
+
 # Recommended: Helm Deployment
 
 The SeaweedFS Helm chart is the most flexible and maintained way to deploy SeaweedFS on Kubernetes.
