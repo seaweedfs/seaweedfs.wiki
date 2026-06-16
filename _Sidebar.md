@@ -178,6 +178,7 @@
 * [[Data Backup]]
 * [[Deployment to Kubernetes and Minikube]]
 * [[Deployment with seaweed-up]]
+  * [[seaweed-up Command Reference]]
   * [[Cluster Plan Workflow]]
   * [[Cluster Plan Inventory Reference]]
   * [[Cluster Plan Day 2 Operations]]
