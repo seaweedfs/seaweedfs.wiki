@@ -17,15 +17,24 @@ All keys are set through the admin UI's plugin config for `s3_lifecycle`.
 | `meta_log_retention_days` | int64 | `0` (treated as unbounded) | Stock SeaweedFS doesn't GC the meta-log, so the default is fine. Set positive if your deployment manually trims `/topics/.system/log` — then rules with TTL > retention will route through the walker. |
 | `walker_interval_minutes` | int64 | `0` (fire every pass) | **Important.** See "Walker interval" below — most production deployments should set this to a positive value. |
 
-### Worker config
+### Per-pass runtime cap
 
-| Key | Default | What |
-|---|---|---|
-| `max_runtime_minutes` | 60 | Wall-clock cap per `dailyrun.Run` invocation. The pass returns early if it hits this. |
+There is no separate worker knob for this. The earlier "Per-Run Time Limit (minutes)" form was removed because it duplicated the admin scheduler's **Execution Timeout** — both capped the same `Execute` call and had to be kept in agreement. The single source of truth is now the scheduler's runtime settings for the `s3_lifecycle` job type.
+
+For `s3_lifecycle` the shipped defaults set both **Execution Timeout** and **Job Type Max Runtime** to `math.MaxInt32` seconds — effectively no cap. Lifecycle is a batch job whose natural duration is "as long as today's events take"; the scheduler's generic 90s default would kill every real run, and a finite estimate (1h? 8h?) tends to either truncate a large-bucket pass or be meaningless. Set a finite Execution Timeout in the admin UI only if you specifically want passes bounded.
 
 ### Detection schedule
 
-The admin scheduler's `DetectionIntervalMinutes` for `s3_lifecycle` is `1440` by default — once per day. Each detection produces one execution. Change in the admin UI's runtime defaults for the job type.
+The admin scheduler's runtime defaults for `s3_lifecycle`:
+
+| Setting | Default | What |
+|---|---|---|
+| `DetectionIntervalMinutes` | `1440` (daily) | How often a detection runs; each detection produces one execution (`MaxJobsPerDetection` = 1). |
+| `DetectionTimeoutSeconds` | `60` | Cap on the detection step itself. |
+| Execution Timeout | effectively unbounded | Per-pass wall-clock cap; see above. |
+| Enabled | `true` | Worker is on by default — a bucket with rules but no worker silently retains data past its declared expiration. |
+
+Change any of these in the admin UI's runtime defaults for the job type.
 
 ## Walker interval
 
@@ -94,7 +103,7 @@ After applying a rule:
 1. Wait at least one detection interval (default 24h).
    - **Replay-eligible rules** (`Expiration.Days`, `NoncurrentVersionExpiration.NoncurrentDays`, `AbortIncompleteMultipartUpload`) dispatch as soon as the next pass runs — the walker throttle doesn't apply.
    - **Walker-only rules** (`Expiration.Date`, `Expiration.ExpiredObjectDeleteMarker`, `NoncurrentVersionExpiration.NewerNoncurrentVersions`) additionally wait up to one `walker_interval_minutes` window before the next walker fire.
-2. Read `s3_lifecycle_dispatch_total{bucket="my-bucket"}` — the counter should advance.
+2. Read `SeaweedFS_s3_lifecycle_dispatch_total{bucket="my-bucket"}` — the counter should advance.
 3. Verify a target object is gone: `aws s3 head-object --bucket my-bucket --key <expected-expired>` should return 404.
 
 For testing without waiting, the `weed shell` command supports manual invocation:
@@ -103,6 +112,19 @@ For testing without waiting, the `weed shell` command supports manual invocation
 weed shell -master <host:http_port.grpc_port>
 > s3.lifecycle.run-shard -shards 0-15 -s3 <s3-host:port> -refresh 1s -runtime 30s
 ```
+
+This runs the same `dailyrun.Run` code path as the scheduled worker, driven from your shell. Flags:
+
+| Flag | Default | What |
+|---|---|---|
+| `-shard` | `-1` | Single shard id in `[0, 16)`. Mutually exclusive with `-shards`. |
+| `-shards` | "" | Shard range `"lo-hi"` (inclusive) or comma list `"0,3,7"`. |
+| `-s3` | "" | S3 server gRPC endpoint `host:port` (required). |
+| `-events` | `1000` | Max in-shard events drained per pass. `0` = drain to now. |
+| `-runtime` | `0` | Wall-clock cap on the whole run. `0` = no timeout. |
+| `-refresh` | `0` | Inter-pass interval. `0` = single pass, then exit. |
+
+The legacy `-dispatch`, `-checkpoint`, and `-bootstrap-interval` flags are accepted but ignored (they belonged to the removed streaming worker).
 
 This is exactly what the CI integration suite uses. See [test/s3/lifecycle/](https://github.com/seaweedfs/seaweedfs/tree/master/test/s3/lifecycle) for examples.
 
