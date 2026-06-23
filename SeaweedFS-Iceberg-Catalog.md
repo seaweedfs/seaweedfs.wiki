@@ -119,6 +119,7 @@ If SeaweedFS is running without IAM configuration (e.g., `weed mini` with no `-s
 
 ## See Also
 
+- [[Iceberg REST Catalog API]] - Supported REST Catalog operations
 - [[S3 Table Bucket]] - Creating and managing table buckets
 - [[S3 Tables Security]] - IAM policies for table access
 - [[S3 Table Bucket Commands]] - `weed shell` commands

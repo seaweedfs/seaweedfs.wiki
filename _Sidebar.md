@@ -106,6 +106,7 @@
 * [[S3 Table Bucket Commands]]
 * [[S3 Tables Security]]
 * [[SeaweedFS Iceberg Catalog]]
+* [[Iceberg REST Catalog API]]
 * [[Iceberg Table Maintenance]]
 
 ### Iceberg Integrations
