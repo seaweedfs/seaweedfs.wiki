@@ -149,6 +149,9 @@ The `remote.copy.local` command synchronizes local-only files to remote storage.
 	# force update even if remote file exists
 	remote.copy.local -dir=/xxx -forceUpdate=true
 
+	# delete extraneous files from remote storage (files that do not exist locally), similar to rsync --delete
+	remote.copy.local -dir=/xxx -delete
+
 	# dry run to see what would be copied
 	remote.copy.local -dir=/xxx -dryRun=true
 
