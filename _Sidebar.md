@@ -150,7 +150,7 @@
 * [[Hadoop Compatible File System]]
 * [[run Spark on SeaweedFS]]
 * [[run HBase on SeaweedFS]]
-* [[run Presto on SeaweedFS]]
+* [[Run Trino on SeaweedFS]]
 * [[Hadoop Benchmark]]
 * [[HDFS via S3 connector]]
 
