@@ -29,17 +29,17 @@ Or you can download the latest version from MavenCentral
 
 # Test SeaweedFS on Hadoop
 
-Suppose you are getting a new Hadoop installation. Here are the minimum steps to get SeaweedFS to run.
+Suppose you are getting a new Hadoop installation. Here are the minimum steps to get SeaweedFS to run. This was verified with Hadoop 3.4.1 on JDK 17.
 
-You would need to start a weed filer first, build the seaweedfs-hadoop3-client-4.38.jar, and do the following:
+You would need to start a weed filer first, build or download the seaweedfs-hadoop3-client-4.38.jar, and do the following:
 
 ```
 # optionally adjust hadoop memory allocation
 $ export HADOOP_CLIENT_OPTS="-Xmx4g"
 
 $ cd ${HADOOP_HOME}
-# create etc/hadoop/mapred-site.xml, just to satisfy hdfs dfs. skip this if the file already exists.
-$ echo "<configuration></configuration>" > etc/hadoop/mapred-site.xml
+# Hadoop 3.x already ships etc/hadoop/mapred-site.xml. Create it only if it is missing.
+$ [ -f etc/hadoop/mapred-site.xml ] || echo "<configuration></configuration>" > etc/hadoop/mapred-site.xml
 
 # on hadoop3
 $ bin/hdfs dfs -Dfs.defaultFS=seaweedfs://localhost:8888 \
@@ -49,6 +49,22 @@ $ bin/hdfs dfs -Dfs.defaultFS=seaweedfs://localhost:8888 \
 
 ```
 Both reads and writes are working fine.
+
+A MapReduce job works the same way, passing the client jar with `-libjars`. This teragen writes to SeaweedFS, and terasort reads it back and writes the sorted output, all on `seaweedfs://`:
+
+```
+$ bin/hadoop jar share/hadoop/mapreduce/hadoop-mapreduce-examples-3.4.1.jar teragen \
+               -Dfs.defaultFS=seaweedfs://localhost:8888 \
+               -Dfs.seaweedfs.impl=seaweed.hdfs.SeaweedFileSystem \
+               -libjars ./seaweedfs-hadoop3-client-4.38.jar \
+               100000 seaweedfs://localhost:8888/teragen-out
+
+$ bin/hadoop jar share/hadoop/mapreduce/hadoop-mapreduce-examples-3.4.1.jar terasort \
+               -Dfs.defaultFS=seaweedfs://localhost:8888 \
+               -Dfs.seaweedfs.impl=seaweed.hdfs.SeaweedFileSystem \
+               -libjars ./seaweedfs-hadoop3-client-4.38.jar \
+               seaweedfs://localhost:8888/teragen-out seaweedfs://localhost:8888/terasort-out
+```
 
 # Installation for Hadoop
 * Configure Hadoop to use SeaweedFS in `etc/hadoop/conf/core-site.xml`. `core-site.xml` resides on each node in the Hadoop cluster. You must add the same properties to each instance of `core-site.xml`. There are several properties to modify:

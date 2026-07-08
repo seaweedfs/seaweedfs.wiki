@@ -1,152 +1,182 @@
-# Installation for Presto
-The installation steps are divided into 2 steps:
-## install Hive Metastore
-### Follow instructions for installation of Hive Metastore
-* https://cwiki.apache.org/confluence/display/Hive/AdminManual+Metastore+Administration
+# Run Trino (Presto) on SeaweedFS
 
-### Configure Hive Metastore to support SeaweedFS
-1. Copy the seaweedfs-hadoop3-client-4.38.jar to hive lib directory,for example:
+Trino (the maintained successor to PrestoDB / PrestoSQL) queries data stored on
+SeaweedFS through its Hive connector. These steps replace the older PrestoDB 347
+instructions. The mechanism changed in current Trino: the `hive-hadoop2`
+connector was renamed to `hive`, and the Hadoop FileSystem path is now opt-in
+through `fs.hadoop.enabled`.
+
+Two storage paths work, both verified with Trino 475, Eclipse Temurin JDK 23,
+and `seaweedfs-hadoop3-client-4.38.jar`:
+
+- **A. HCFS** - the Hive connector talks to the filer directly through the
+  `seaweedfs-hadoop3-client` jar (`seaweedfs://` URIs).
+- **B. S3 gateway** - the Hive connector talks to SeaweedFS's S3 gateway with
+  Trino's built-in S3 filesystem (`s3://` URIs). Simpler: no extra jar, no
+  `core-site.xml`.
+
+JDK note: Trino 475 is the last release that runs on JDK 23. Trino 476+ needs
+JDK 24 and 479+ needs JDK 25. Use the JDK your Trino version requires; the config
+below is otherwise the same.
+
+## Metastore
+
+The Hive connector needs a metastore. This guide uses Trino's built-in file
+metastore (`hive.metastore=file`), which stores table metadata as files beside
+the data, so there is no separate service to run. For production, run a
+standalone Hive Metastore and set `hive.metastore=thrift` instead.
+
+## Trino base config
+
+`etc/node.properties`:
 ```
-cp seaweedfs-hadoop3-client-4.38.jar /opt/hadoop/share/hadoop/common/lib/
-cp seaweedfs-hadoop3-client-4.38.jar /opt/hive-metastore/lib/
+node.environment=test
+node.id=trino-1
+node.data-dir=/opt/trino/data
 ```
-2. Modify core-site.xml  
-modify core-site.xml to support SeaweedFS, 30888 is the filer port
+
+`etc/config.properties` (single node coordinator, 8080 is the Trino port):
+```
+coordinator=true
+node-scheduler.include-coordinator=true
+http-server.http.port=8080
+discovery.uri=http://localhost:8080
+```
+
+`etc/jvm.config` (the last two flags are required on JDK 23/24):
+```
+-server
+-Xmx3G
+-XX:InitialRAMPercentage=60
+-XX:MaxRAMPercentage=60
+-XX:+ExitOnOutOfMemoryError
+-XX:+HeapDumpOnOutOfMemoryError
+-XX:-OmitStackTraceInFastThrow
+-Djdk.attach.allowAttachSelf=true
+-Dfile.encoding=UTF-8
+--sun-misc-unsafe-memory-access=allow
+--enable-native-access=ALL-UNNAMED
+```
+
+## A. HCFS with seaweedfs-hadoop3-client
+
+1. Put the client jar on the Hive connector classpath:
+```
+cp seaweedfs-hadoop3-client-4.38.jar /opt/trino/plugin/hive/hdfs/
+```
+
+2. `etc/catalog/core-site.xml`:
 ```
 <configuration>
-	<property>
-	    <name>fs.defaultFS</name>
-	    <value>seaweedfs://10.0.100.51:30888</value>
-	</property>
-	<property>
-	    <name>fs.seaweedfs.impl</name>
-	    <value>seaweed.hdfs.SeaweedFileSystem</value>
-	</property>
-	<property>
-	   <name>fs.AbstractFileSystem.seaweedfs.impl</name>
-	   <value>seaweed.hdfs.SeaweedAbstractFileSystem</value>
-	</property>
-	<property>
-	   <name>fs.seaweed.buffer.size</name>
-	   <value>4194304</value>
-	</property>
-</configuration>
-```
-3. Modify hive-site.xml  
-modify hive-site.xml to support SeaweedFS, need to manually create the /presto/warehouse directory in Filer  
-metastore.thrift.port is the access port exposed by the Hive Metadata service itself
-```
-	<property>
-	    <name>metastore.warehouse.dir</name>
-	    <value>seaweedfs://10.0.100.51:30888/presto/warehouse</value>
-	</property>
-	<property>
-	    <name>metastore.thrift.port</name>
-	    <value>9850</value>
-	</property>
-```
-
-## install Presto
-Follow instructions for installation of Presto:
-* https://prestosql.io/docs/current/installation/deployment.html
-### Configure Presto to support SeaweedFS
-1. Copy the seaweedfs-hadoop3-client-4.38.jar to Presto directory,for example:
-```
-cp seaweedfs-hadoop3-client-4.38.jar /opt/presto-server-347/plugin/hive-hadoop3/
-```
-2. Modify core-site.xml
-
-modify /opt/presto-server-347/etc/catalog/core-site.xml to support SeaweedFS, 30888 is the filer port
-```
-<configuration>
-    <property>
-        <name>fs.defaultFS</name>
-        <value>seaweedfs://10.0.100.51:30888</value>
-    </property>
     <property>
         <name>fs.seaweedfs.impl</name>
         <value>seaweed.hdfs.SeaweedFileSystem</value>
     </property>
     <property>
-       <name>fs.AbstractFileSystem.seaweedfs.impl</name>
-       <value>seaweed.hdfs.SeaweedAbstractFileSystem</value>
+        <name>fs.AbstractFileSystem.seaweedfs.impl</name>
+        <value>seaweed.hdfs.SeaweedAbstractFileSystem</value>
     </property>
     <property>
-       <name>fs.seaweed.buffer.size</name>
-       <value>4194304</value>
+        <name>fs.seaweed.buffer.size</name>
+        <value>4194304</value>
     </property>
 </configuration>
-
-```
-3. Modify hive.properties  
-hive.metastore.uri is the service address of the previously deployed Hive Metastore  
-hive.config.resources points to the core-site.xml above
-```
-connector.name=hive-hadoop2
-hive.metastore.uri=thrift://10.0.100.51:9850
-hive.allow-drop-table=true
-hive.max-partitions-per-scan=1000000
-hive.compression-codec=NONE
-hive.config.resources=/opt/presto-server-347/etc/catalog/core-site.xml
-```
-4. Modify config.properties  
-The default port of presto is 8080  
-If you want to modify the default port of the Presto service, you can modify /opt/presto-server-347/etc/config.properties  
-Need to modify the ports of http-server.http.port and discovery.uri
-
-```
-coordinator=true
-node-scheduler.include-coordinator=true
-http-server.http.port=8080
-query.max-memory=200GB
-query.max-memory-per-node=8GB
-query.max-total-memory-per-node=10GB
-query.max-stage-count=200
-task.writer-count=4
-discovery-server.enabled=true
-discovery.uri=http://10.0.100.51:8080
 ```
 
-# Using Examples
-1. Connect to Presto and create a table boshen  
---server is the ip and port of the Presto service
+3. `etc/catalog/seaweedfs.properties` (8888 is the filer port):
 ```
-[root@cluster9 ~]# ./presto --server 10.0.100.51:8080--catalog hive --schema default
-presto:default> create table boshen(name varchar);
-CREATE TABLE
-presto:default> 
+connector.name=hive
+hive.metastore=file
+hive.metastore.catalog.dir=seaweedfs://localhost:8888/presto/warehouse
+fs.hadoop.enabled=true
+hive.config.resources=/opt/trino/etc/catalog/core-site.xml
 ```
-2. Query whether the boshen directory has been generated in 10.0.10.51:30888/presto/warehouse
+
+`fs.hadoop.enabled=true` is required: current Trino uses native object-storage
+filesystems by default and only loads a Hadoop FileSystem implementation
+(SeaweedFS's) when this is set. The file metastore creates
+`seaweedfs://localhost:8888/presto/warehouse` on demand, so no directory needs
+to be precreated.
+
+## B. S3 gateway with native S3
+
+1. Run SeaweedFS with the S3 gateway and one identity with credentials:
 ```
-[root@cluster9 ~]# curl -H "Accept: application/json"  http://10.0.100.51:30888/presto/warehouse/?pretty=y
+weed server -dir=/data -filer -s3 -s3.config=s3config.json
+```
+`s3config.json`:
+```
 {
-  "Path": "presto/warehouse",
-  "Entries": [
+  "identities": [
     {
-      "FullPath": "/presto/warehouse/boshen",
-      "Mtime": "2020-12-02T20:29:08+08:00",
-      "Crtime": "2020-12-02T20:29:08+08:00",
-      "Mode": 2147484159,
-      "Uid": 0,
-      "Gid": 0,
-      "Mime": "",
-      "Replication": "",
-      "Collection": "",
-      "TtlSec": 0,
-      "UserName": "root",
-      "GroupNames": [
-        "root"
+      "name": "trino",
+      "credentials": [
+        { "accessKey": "trinokey", "secretKey": "trinosecret" }
       ],
-      "SymlinkTarget": "",
-      "Md5": null,
-      "FileSize": 0,
-      "Extended": null,
-      "HardLinkId": null,
-      "HardLinkCounter": 0
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
     }
-  ],
-  "Limit": 100,
-  "LastFileName": "boshen",
-  "ShouldDisplayLoadMore": false
+  ]
 }
 ```
+Create a bucket for the warehouse (8333 is the S3 gateway port):
+```
+AWS_ACCESS_KEY_ID=trinokey AWS_SECRET_ACCESS_KEY=trinosecret \
+  aws --endpoint-url http://localhost:8333 s3 mb s3://warehouse
+```
+
+2. `etc/catalog/seaweedfs.properties`:
+```
+connector.name=hive
+hive.metastore=file
+hive.metastore.catalog.dir=s3://warehouse/
+fs.native-s3.enabled=true
+s3.endpoint=http://localhost:8333
+s3.region=us-east-1
+s3.path-style-access=true
+s3.aws-access-key=trinokey
+s3.aws-secret-key=trinosecret
+```
+No jar and no `core-site.xml` are needed for this path.
+
+## Run a query
+
+Start Trino and connect with the Trino CLI:
+```
+bin/launcher start
+trino --server http://localhost:8080 --catalog seaweedfs
+```
+```
+trino> CREATE SCHEMA seaweedfs.demo;
+CREATE SCHEMA
+trino> CREATE TABLE seaweedfs.demo.boshen (name varchar);
+CREATE TABLE
+trino> INSERT INTO seaweedfs.demo.boshen VALUES ('alice'), ('bob'), ('carol');
+INSERT: 3 rows
+trino> SELECT * FROM seaweedfs.demo.boshen ORDER BY name;
+ name
+-------
+ alice
+ bob
+ carol
+(3 rows)
+```
+
+## Confirm the data is on SeaweedFS
+
+The table is stored as ORC under the metastore catalog directory.
+
+HCFS - list the table directory on the filer:
+```
+curl -H "Accept: application/json" \
+  http://localhost:8888/presto/warehouse/demo/boshen/
+```
+
+S3 - list the bucket:
+```
+AWS_ACCESS_KEY_ID=trinokey AWS_SECRET_ACCESS_KEY=trinosecret \
+  aws --endpoint-url http://localhost:8333 s3 ls s3://warehouse/demo/boshen/ --recursive
+```
+
+Either way you will see the ORC data file, named like
+`20260708_080447_00007_4q5f3_<uuid>`, next to the `.trinoSchema` metadata the
+file metastore wrote. The data file begins and ends with the `ORC` magic bytes.

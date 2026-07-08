@@ -1,10 +1,10 @@
 # Setup Hadoop Benchmark
 
-Here are my steps. First, checkout hadoop 2.10.0 binary, untar, and cd in to the hadoop directory.
+Here are my steps. First, checkout the hadoop 3.4.1 binary, untar, and cd in to the hadoop directory.
 ```
-wget http://apache.mirrors.hoobly.com/hadoop/common/hadoop-2.10.0/hadoop-2.10.0.tar.gz
-tar xvf hadoop-2.10.0.tar.gz
-cd hadoop-2.10.0
+wget https://downloads.apache.org/hadoop/common/hadoop-3.4.1/hadoop-3.4.1.tar.gz
+tar xvf hadoop-3.4.1.tar.gz
+cd hadoop-3.4.1
 ```
 
 Modify the file `./etc/hadoop/core-site.xml`
@@ -19,6 +19,10 @@ Modify the file `./etc/hadoop/core-site.xml`
         <name>fs.defaultFS</name>
         <value>seaweedfs://localhost:8888</value>
     </property>
+    <property>
+       <name>fs.AbstractFileSystem.seaweedfs.impl</name>
+       <value>seaweed.hdfs.SeaweedAbstractFileSystem</value>
+    </property>
 </configuration>
 ```
 
@@ -27,6 +31,7 @@ Then get the seaweedfs hadoop client jar.
 ```
 cd share/hadoop/common/lib/
 wget https://repo1.maven.org/maven2/com/seaweedfs/seaweedfs-hadoop3-client/4.38/seaweedfs-hadoop3-client-4.38.jar
+cd ../../../..
 ```
 
 # TestDFSIO Benchmark
@@ -39,18 +44,17 @@ The TestDFSIO benchmark is used for measuring I/O (read/write) performance.
 Start the TestDFSIO write tests:
 
 ```
-bin/hadoop jar ./share/hadoop/mapreduce/hadoop-mapreduce-client-jobclient-2.10.0-tests.jar TestDFSIO -write -nrFiles 8 -size 32GB -bufferSize 8388608 -resFile /tmp/TestDFSIOwrite.txt
+bin/hadoop jar ./share/hadoop/mapreduce/hadoop-mapreduce-client-jobclient-3.4.1-tests.jar TestDFSIO -write -nrFiles 4 -size 64MB -bufferSize 8388608 -resFile /tmp/TestDFSIOwrite.txt
 
 ...
-20/07/25 16:48:21 INFO fs.TestDFSIO: ----- TestDFSIO ----- : read
-20/07/25 16:48:21 INFO fs.TestDFSIO:             Date & time: Sat Jul 25 16:48:21 PDT 2020
-20/07/25 16:48:21 INFO fs.TestDFSIO:         Number of files: 8
-20/07/25 16:48:21 INFO fs.TestDFSIO:  Total MBytes processed: 262144
-20/07/25 16:48:21 INFO fs.TestDFSIO:       Throughput mb/sec: 399.16
-20/07/25 16:48:21 INFO fs.TestDFSIO:  Average IO rate mb/sec: 399.34
-20/07/25 16:48:21 INFO fs.TestDFSIO:   IO rate std deviation: 8.56
-20/07/25 16:48:21 INFO fs.TestDFSIO:      Test exec time sec: 659.45
-20/07/25 16:48:21 INFO fs.TestDFSIO:
+INFO fs.TestDFSIO: ----- TestDFSIO ----- : write
+INFO fs.TestDFSIO:             Date & time: Wed Jul 08 00:45:01 PDT 2026
+INFO fs.TestDFSIO:         Number of files: 4
+INFO fs.TestDFSIO:  Total MBytes processed: 256
+INFO fs.TestDFSIO:       Throughput mb/sec: 605.2
+INFO fs.TestDFSIO:  Average IO rate mb/sec: 633.27
+INFO fs.TestDFSIO:   IO rate std deviation: 130.3
+INFO fs.TestDFSIO:      Test exec time sec: 1.32
 ```
 
 ## TestDFSIO read tests
@@ -58,19 +62,24 @@ bin/hadoop jar ./share/hadoop/mapreduce/hadoop-mapreduce-client-jobclient-2.10.0
 Start the TestDFSIO read tests:
 
 ```
-bin/hadoop jar ./share/hadoop/mapreduce/hadoop-mapreduce-client-jobclient-2.10.0-tests.jar TestDFSIO -read -nrFiles 8 -size 32GB -bufferSize 8388608 -resFile /tmp/TestDFSIOwrite.txt
+bin/hadoop jar ./share/hadoop/mapreduce/hadoop-mapreduce-client-jobclient-3.4.1-tests.jar TestDFSIO -read -nrFiles 4 -size 64MB -bufferSize 8388608 -resFile /tmp/TestDFSIOread.txt
 
 ...
 
-20/07/17 15:59:38 INFO fs.TestDFSIO: ----- TestDFSIO ----- : read
-20/07/17 15:59:38 INFO fs.TestDFSIO:             Date & time: Fri Jul 17 15:59:38 PDT 2020
-20/07/17 15:59:38 INFO fs.TestDFSIO:         Number of files: 8
-20/07/17 15:59:38 INFO fs.TestDFSIO:  Total MBytes processed: 8192
-20/07/17 15:59:38 INFO fs.TestDFSIO:       Throughput mb/sec: 393.26
-20/07/17 15:59:38 INFO fs.TestDFSIO:  Average IO rate mb/sec: 393.72
-20/07/17 15:59:38 INFO fs.TestDFSIO:   IO rate std deviation: 13.33
-20/07/17 15:59:38 INFO fs.TestDFSIO:      Test exec time sec: 22.76
-20/07/17 15:59:38 INFO fs.TestDFSIO:
+INFO fs.TestDFSIO: ----- TestDFSIO ----- : read
+INFO fs.TestDFSIO:             Date & time: Wed Jul 08 00:45:10 PDT 2026
+INFO fs.TestDFSIO:         Number of files: 4
+INFO fs.TestDFSIO:  Total MBytes processed: 256
+INFO fs.TestDFSIO:       Throughput mb/sec: 1174.31
+INFO fs.TestDFSIO:  Average IO rate mb/sec: 1226.51
+INFO fs.TestDFSIO:   IO rate std deviation: 227.6
+INFO fs.TestDFSIO:      Test exec time sec: 1.28
+```
+
+Clean up the benchmark data when done:
+
+```
+bin/hadoop jar ./share/hadoop/mapreduce/hadoop-mapreduce-client-jobclient-3.4.1-tests.jar TestDFSIO -clean
 ```
 
 # Independent Benchmarks
