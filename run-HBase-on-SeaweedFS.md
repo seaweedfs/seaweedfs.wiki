@@ -1,7 +1,7 @@
 # Installation for HBase
 
 Two steps to run HBase on SeaweedFS
-1. Copy the seaweedfs-hadoop3-client-4.00.jar to `${HBASE_HOME}/lib`
+1. Copy the seaweedfs-hadoop3-client-4.38.jar to `${HBASE_HOME}/lib`
 1. And add the following 2 properties in `${HBASE_HOME}/conf/hbase-site.xml`
 
 ```

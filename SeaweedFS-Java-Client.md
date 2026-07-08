@@ -13,7 +13,7 @@ $ mvn install
 
 Gradle
 ```gradle
-implementation 'com.seaweedfs:seaweedfs-client:4.00'
+implementation 'com.seaweedfs:seaweedfs-client:4.38'
 ```
 
 Maven
@@ -21,7 +21,7 @@ Maven
 <dependency>
   <groupId>com.seaweedfs</groupId>
   <artifactId>seaweedfs-client</artifactId>
-  <version>4.00</version>
+  <version>4.38</version>
 </dependency>
 ```
 Or you can download the latest version from MavenCentral

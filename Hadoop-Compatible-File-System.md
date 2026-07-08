@@ -10,7 +10,7 @@ $ mvn install
 # build for hadoop3
 $cd $GOPATH/src/github.com/seaweedfs/seaweedfs/other/java/hdfs3
 $ mvn package
-$ ls -al target/seaweedfs-hadoop3-client-4.00.jar
+$ ls -al target/seaweedfs-hadoop3-client-4.38.jar
 
 ```
 Maven
@@ -18,20 +18,20 @@ Maven
 <dependency>
   <groupId>com.seaweedfs</groupId>
   <artifactId>seaweedfs-hadoop3-client</artifactId>
-  <version>4.00</version>
+  <version>4.38</version>
 </dependency>
 
 ```
 
 Or you can download the latest version from MavenCentral
 * https://central.sonatype.com/artifact/com.seaweedfs/seaweedfs-hadoop3-client
-  * [seaweedfs-hadoop3-client-4.00.jar](https://repo1.maven.org/maven2/com/seaweedfs/seaweedfs-hadoop3-client/4.00/seaweedfs-hadoop3-client-4.00.jar)
+  * [seaweedfs-hadoop3-client-4.38.jar](https://repo1.maven.org/maven2/com/seaweedfs/seaweedfs-hadoop3-client/4.38/seaweedfs-hadoop3-client-4.38.jar)
 
 # Test SeaweedFS on Hadoop
 
 Suppose you are getting a new Hadoop installation. Here are the minimum steps to get SeaweedFS to run.
 
-You would need to start a weed filer first, build the seaweedfs-hadoop3-client-4.00.jar, and do the following:
+You would need to start a weed filer first, build the seaweedfs-hadoop3-client-4.38.jar, and do the following:
 
 ```
 # optionally adjust hadoop memory allocation
@@ -44,7 +44,7 @@ $ echo "<configuration></configuration>" > etc/hadoop/mapred-site.xml
 # on hadoop3
 $ bin/hdfs dfs -Dfs.defaultFS=seaweedfs://localhost:8888 \
                -Dfs.seaweedfs.impl=seaweed.hdfs.SeaweedFileSystem \
-               -libjars ./seaweedfs-hadoop3-client-4.00.jar \
+               -libjars ./seaweedfs-hadoop3-client-4.38.jar \
                -ls /
 
 ```
@@ -120,7 +120,7 @@ $ bin/hadoop classpath
 # Copy SeaweedFS HDFS client jar to one of the folders
 $ cd ${HADOOP_HOME}
 # for hadoop3
-$ cp ./seaweedfs-hadoop3-client-4.00.jar share/hadoop/common/lib/
+$ cp ./seaweedfs-hadoop3-client-4.38.jar share/hadoop/common/lib/
 ```
 
 Now you can do this:
