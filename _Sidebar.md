@@ -74,6 +74,7 @@
 * [[Cloud Drive Benefits]]
 * [[Cloud Drive Architecture]]
 * [[Configure Remote Storage]]
+* [[Azure Blob Storage Authentication]]
 * [[Mount Remote Storage]]
 * [[Cache Remote Storage]]
 * [[Cloud Drive Quick Setup]]

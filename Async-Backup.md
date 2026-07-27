@@ -17,6 +17,8 @@ A "weed filer.backup" process will subscribe to this topic, and then read the ac
 
 * Sinks can be: AWS S3, Google Cloud Storage, Microsoft Azure, Backblaze B2, or Local Disk.
 
+For Azure, the sink can authenticate with a storage account key or with Entra ID, so a fleet does not have to distribute and rotate account keys. See [[Azure Blob Storage Authentication]].
+
 
 # Configuration
 
