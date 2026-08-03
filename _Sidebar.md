@@ -60,6 +60,7 @@
 * [[Filer Operation Serialization]]
 
 ### [[FUSE Mount]]
+* [[Mount on Windows]]
 * [[FIO benchmark]]
 * [[fstab and systemd mount]]
 * [[POSIX Compliance]]
