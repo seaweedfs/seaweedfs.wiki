@@ -142,7 +142,7 @@ For IAM action names used in bucket policies (e.g., `s3:ListBucketMultipartUploa
 | PutObjectTagging | Yes | |
 | DeleteObjectTagging | Yes | |
 | GetObjectTorrent | No | |
-| RenameObject | No | |
+| RenameObject | Yes | Atomic metadata-only move; unversioned buckets only. See [[S3 RenameObject]] |
 | RestoreObject | No | |
 | SelectObjectContent | No | |
 | WriteGetObjectResponse | No | S3 Object Lambda |
@@ -218,6 +218,7 @@ To be consistent with AWS S3, SeaweedFS automatically cleans up empty folders as
 
 **Features**
 - [[S3 Conditional Operations]] — If-Match, If-None-Match, If-Modified-Since, If-Unmodified-Since
+- [[S3 RenameObject]] — Atomic metadata-only object rename
 - [[S3 CORS]] — Cross-Origin Resource Sharing
 - [[S3 Bucket Quota]] — Storage quota management
 - [[S3 Rate Limiting]] — Request rate limiting

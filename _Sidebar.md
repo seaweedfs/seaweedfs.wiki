@@ -95,6 +95,7 @@
 * [[S3 CORS]]
 * [[S3 Object Lock and Retention]]
 * [[S3 Object Versioning]]
+* [[S3 RenameObject]]
 * [[S3 API Benchmark]]
 * [[S3 API FAQ]]
 * [[S3 Bucket Quota]]
