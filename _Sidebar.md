@@ -66,6 +66,7 @@
 * [[POSIX Compliance]]
 * [[Distributed POSIX Locks]]
 * [[P2P reading in weed mount]]
+* [[Mount over the Internet]]
 
 ### [[WebDAV]]
 
