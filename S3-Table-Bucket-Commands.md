@@ -217,6 +217,90 @@ curl -X POST $S3_ENDPOINT/ \
   -d '{"resourceArn": "arn:aws:s3tables:us-east-1:000000000000:bucket/my-test-bucket"}'
 ```
 
+## 5. Maintenance Configuration
+
+Compaction and snapshot management are configured per table; unreferenced file
+removal is configured on the table bucket. See
+[Iceberg Table Maintenance](Iceberg-Table-Maintenance) for what the worker does
+with these settings, and for the table properties that take precedence over them.
+
+### Put Table Maintenance Configuration
+**AWS CLI:**
+```bash
+aws s3tables put-table-maintenance-configuration --endpoint-url $S3_ENDPOINT \
+  --table-bucket-arn arn:aws:s3tables:us-east-1:000000000000:bucket/my-test-bucket \
+  --namespace my_namespace \
+  --name my_table \
+  --type icebergCompaction \
+  --value '{"status":"enabled","settings":{"icebergCompaction":{"targetFileSizeMB":512,"strategy":"auto"}}}'
+```
+
+**curl:**
+```bash
+curl -X PUT "$S3_ENDPOINT/tables/arn:aws:s3tables:us-east-1:000000000000:bucket/my-test-bucket/my_namespace/my_table/maintenance/icebergCompaction" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "value": {
+      "status": "enabled",
+      "settings": {"icebergCompaction": {"targetFileSizeMB": 512, "strategy": "auto"}}
+    }
+  }'
+```
+
+Turn a maintenance type off for a table:
+
+```bash
+aws s3tables put-table-maintenance-configuration --endpoint-url $S3_ENDPOINT \
+  --table-bucket-arn arn:aws:s3tables:us-east-1:000000000000:bucket/my-test-bucket \
+  --namespace my_namespace \
+  --name my_table \
+  --type icebergSnapshotManagement \
+  --value '{"status":"disabled"}'
+```
+
+### Get Table Maintenance Configuration
+**AWS CLI:**
+```bash
+aws s3tables get-table-maintenance-configuration --endpoint-url $S3_ENDPOINT \
+  --table-bucket-arn arn:aws:s3tables:us-east-1:000000000000:bucket/my-test-bucket \
+  --namespace my_namespace \
+  --name my_table
+```
+
+A table that has never been configured returns an empty configuration; the
+effective values then come from the worker config.
+
+### Get Table Maintenance Job Status
+**AWS CLI:**
+```bash
+aws s3tables get-table-maintenance-job-status --endpoint-url $S3_ENDPOINT \
+  --table-bucket-arn arn:aws:s3tables:us-east-1:000000000000:bucket/my-test-bucket \
+  --namespace my_namespace \
+  --name my_table
+```
+
+Each job type reports `Not_Yet_Run`, `Successful`, `Failed` or `Disabled`, with
+the time of the last run.
+
+### Put Table Bucket Maintenance Configuration
+**AWS CLI:**
+```bash
+aws s3tables put-table-bucket-maintenance-configuration --endpoint-url $S3_ENDPOINT \
+  --table-bucket-arn arn:aws:s3tables:us-east-1:000000000000:bucket/my-test-bucket \
+  --type icebergUnreferencedFileRemoval \
+  --value '{"status":"enabled","settings":{"icebergUnreferencedFileRemoval":{"unreferencedDays":3,"nonCurrentDays":10}}}'
+```
+
+A file is deleted once it is older than `unreferencedDays` **plus**
+`nonCurrentDays` — thirteen days here.
+
+### Get Table Bucket Maintenance Configuration
+**AWS CLI:**
+```bash
+aws s3tables get-table-bucket-maintenance-configuration --endpoint-url $S3_ENDPOINT \
+  --table-bucket-arn arn:aws:s3tables:us-east-1:000000000000:bucket/my-test-bucket
+```
+
 ---
 
 ## Cleanup

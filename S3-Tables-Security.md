@@ -50,6 +50,8 @@ The following actions are supported in policies. Actions can be specified with t
 - `s3tables:PutTableBucketPolicy`
 - `s3tables:GetTableBucketPolicy`
 - `s3tables:DeleteTableBucketPolicy`
+- `s3tables:PutTableBucketMaintenanceConfiguration`
+- `s3tables:GetTableBucketMaintenanceConfiguration`
 
 ### Namespace Operations
 - `s3tables:CreateNamespace`
@@ -65,6 +67,9 @@ The following actions are supported in policies. Actions can be specified with t
 - `s3tables:PutTablePolicy`
 - `s3tables:GetTablePolicy`
 - `s3tables:DeleteTablePolicy`
+- `s3tables:PutTableMaintenanceConfiguration`
+- `s3tables:GetTableMaintenanceConfiguration`
+- `s3tables:GetTableMaintenanceJobStatus`
 
 ---
 
