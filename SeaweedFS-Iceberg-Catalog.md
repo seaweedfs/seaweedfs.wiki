@@ -83,6 +83,36 @@ SeaweedFS supports two authentication methods for the Iceberg REST Catalog:
 
 **OAuth2 (DuckDB, Doris)** — Clients exchange S3 credentials for a bearer token via `POST /v1/oauth/tokens` using the `client_credentials` grant type. The S3 access key is used as `client_id` and the secret key as `client_secret`.
 
+### Credential Vending
+
+Engines that expect the catalog to hand out storage credentials, rather than
+being configured with S3 keys of their own, send:
+
+```
+X-Iceberg-Access-Delegation: vended-credentials
+```
+
+Vending is off until a role is named:
+
+```
+weed server -s3 -s3.iceberg.credentialRole=arn:aws:iam::role/IcebergTableAccess             -s3.iceberg.credentialDurationSeconds=3600
+```
+
+The catalog then assumes that role for the caller and returns temporary
+credentials in the LoadTable response `config` (`s3.access-key-id`,
+`s3.secret-access-key`, `s3.session-token`) and in `storage-credentials`. The
+session is scoped by policy to that one table's prefix plus the bucket listing
+needed to resolve it, so a credential vended for one table cannot read, write,
+or enumerate another.
+
+The role's trust policy decides who may assume it — that is the control point,
+and the role needs advanced IAM (`-s3.iam.config`) configured. Requested
+durations must be between 900 and 43200 seconds.
+
+Without a role configured, the catalog vends nothing and returns no S3 endpoint
+to a client that asked for delegation, so it keeps using the credentials it was
+configured with rather than falling back to unsigned requests.
+
 ### Authorization (IAM)
 Permissions are managed via **S3 Bucket Policies** applied to the Table Bucket.
 - You can define granular permissions for `CreateNamespace`, `CreateTable`, `WriteTable`, etc.

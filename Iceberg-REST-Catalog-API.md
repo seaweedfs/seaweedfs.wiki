@@ -34,14 +34,14 @@ The tables below list the Iceberg REST Catalog operations and their support stat
 |---|---|---|---|
 | ListTables | `GET /v1/{prefix}/namespaces/{ns}/tables` | Yes | |
 | CreateTable | `POST /v1/{prefix}/namespaces/{ns}/tables` | Yes | Includes stage-create |
-| LoadTable | `GET /v1/{prefix}/namespaces/{ns}/tables/{table}` | Yes | Vends S3 FileIO config so clients read data files directly |
+| LoadTable | `GET /v1/{prefix}/namespaces/{ns}/tables/{table}` | Yes | Vends S3 FileIO config so clients read data files directly; `?snapshots=refs` returns only the snapshots refs point at |
 | TableExists | `HEAD /v1/{prefix}/namespaces/{ns}/tables/{table}` | Yes | |
 | UpdateTable | `POST /v1/{prefix}/namespaces/{ns}/tables/{table}` | Yes | Commit with assert-* requirements |
 | DropTable | `DELETE /v1/{prefix}/namespaces/{ns}/tables/{table}` | Yes | |
 | RegisterTable | `POST /v1/{prefix}/namespaces/{ns}/register` | Yes | Registers an existing `metadata.json` location |
 | RenameTable | `POST /v1/{prefix}/tables/rename` | Yes | Catalog-only; data and metadata files do not move |
-| ReportMetrics | `POST /v1/{prefix}/namespaces/{ns}/tables/{table}/metrics` | No | Scan/commit metrics are not collected |
-| LoadCredentials | `GET /v1/{prefix}/namespaces/{ns}/tables/{table}/credentials` | No | Use the vended FileIO config / S3 keys |
+| ReportMetrics | `POST /v1/{prefix}/namespaces/{ns}/tables/{table}/metrics` | Yes | Accepted and discarded; the catalog keeps no metrics store |
+| LoadCredentials | `GET /v1/{prefix}/namespaces/{ns}/tables/{table}/credentials` | No | Credentials come back on LoadTable instead, see [[S3 Tables Security]] |
 | PlanTableScan / FetchScanTasks | `.../tables/{table}/plan` | No | Server-side scan planning |
 
 ## View
@@ -54,6 +54,7 @@ The tables below list the Iceberg REST Catalog operations and their support stat
 | ViewExists | `HEAD /v1/{prefix}/namespaces/{ns}/views/{view}` | Yes | |
 | ReplaceView | `POST /v1/{prefix}/namespaces/{ns}/views/{view}` | Yes | Commit with assert-view-uuid requirements |
 | DropView | `DELETE /v1/{prefix}/namespaces/{ns}/views/{view}` | Yes | |
+| RenameView | `POST /v1/{prefix}/views/rename` | Yes | Catalog-only, like RenameTable |
 
 ## Transaction
 
@@ -63,9 +64,10 @@ The tables below list the Iceberg REST Catalog operations and their support stat
 
 # Notes
 
-- **Naming**: namespace and table/view names use the S3 Tables charset — lowercase `a-z`, `0-9`, and `_`. Names with other characters (hyphens, uppercase) are rejected with `400 BadRequestException`.
+- **Naming**: namespace and table/view names use the S3 Tables charset — lowercase `a-z`, `0-9`, `_` and `-`, starting and ending alphanumeric. Names with other characters (uppercase, dots) are rejected with `400 BadRequestException`.
 - **Table and view names share a namespace**: a name is unique across both within a namespace.
 - **Metadata storage**: the catalog entry is a pointer; the Iceberg `metadata.json` is an object at `s3://{bucket}/{ns}/{table}/metadata/vN.metadata.json`. A commit writes a new metadata file and flips the pointer.
+- **Concurrent commits**: the metadata file is written exclusively and the pointer is flipped conditionally, so two engines committing from the same base cannot lose each other's snapshot. The loser retries against the winner's metadata and, out of attempts, gets `409 CommitFailedException` — which Iceberg clients handle by re-reading and retrying. A commit that finds its `vN.metadata.json` name taken stages under `vN-{uuid}.metadata.json`.
 
 # See Also
 

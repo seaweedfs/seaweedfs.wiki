@@ -158,11 +158,35 @@ Removes old snapshots from table metadata and deletes files that are no longer r
 
 1. Sort snapshots by timestamp (newest first)
 2. The current snapshot is **always kept**
-3. Keep the newest `max_snapshots_to_keep` snapshots regardless of age
-4. Among the rest, expire those older than `snapshot_retention_hours`
-5. Snapshots within the retention window are kept even if they exceed the count
-6. Commit new metadata with expired snapshots removed
-7. Delete files exclusively referenced by expired snapshots (best-effort)
+3. A snapshot a branch or tag points at is **always kept**, however old it is
+4. Keep the newest `max_snapshots_to_keep` snapshots regardless of age
+5. Among the rest, expire those older than `snapshot_retention_hours`
+6. Snapshots within the retention window are kept even if they exceed the count
+7. Commit new metadata with expired snapshots removed
+8. Delete files exclusively referenced by expired snapshots (best-effort)
+
+#### Branches and Tags
+
+A named ref pins its snapshot: expiring it would drop the ref with it, and then
+delete the files it pointed at, so tags used for time travel and write-audit-publish
+branches survive maintenance no matter how far past retention they are.
+
+A branch may also carry its own retention, and those override the worker for the
+ancestors behind its head:
+
+| Ref property | Effect |
+|---|---|
+| `min-snapshots-to-keep` | keeps that many snapshots back from the branch head |
+| `max-snapshot-age-ms` | keeps ancestors newer than this age |
+
+A table's own `history.expire.max-snapshot-age-ms` and
+`history.expire.min-snapshots-to-keep` properties set the table-wide window and
+take precedence over the worker config; the per-ref values above refine it for
+one branch.
+
+If a tag or branch appears while a maintenance run is planning, the run is
+abandoned and re-planned on the next cycle rather than committing a plan made
+before the ref existed.
 
 #### Before / After
 
