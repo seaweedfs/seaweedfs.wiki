@@ -112,6 +112,8 @@
 * [[SeaweedFS Iceberg Catalog]]
 * [[Iceberg REST Catalog API]]
 * [[Iceberg Table Maintenance]]
+* [[SeaweedFS Lance Catalog]]
+* [[Lance Maintenance Worker]]
 
 ### Iceberg Integrations
 * [[Spark Iceberg Integration]]
@@ -121,6 +123,9 @@
 * [[Doris Iceberg Integration]]
 * [[RisingWave Iceberg Integration]]
 * [[Lakekeeper Iceberg Integration]]
+
+### Lance Integrations
+* [[LanceDB Integration]]
 
 ### S3 Authentication & IAM
 * [[S3 Configuration]] - Start Here

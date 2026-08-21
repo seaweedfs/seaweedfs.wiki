@@ -16,6 +16,14 @@ Built-in job types:
 | `erasure_coding` | heavy | Convert volumes to erasure-coded format for storage efficiency |
 | `iceberg_maintenance` | heavy | Compact, expire snapshots, remove orphans for Iceberg tables |
 
+`weed worker` is the Go implementation of the plugin protocol, not the only one.
+`PluginControlService` is language-agnostic, and a worker in another language is
+a first-class worker: it registers capabilities, answers detection and execution,
+and gets its settings page rendered from its own descriptor. The Lance jobs
+(`lance_compact`, `lance_optimize_indices`, `lance_cleanup_versions`) come from
+one — see [[Lance Maintenance Worker]] — because reading the Lance format in Go
+is not implemented.
+
 ## Usage
 
 ```bash
@@ -117,11 +125,15 @@ weed worker -admin=localhost:23646 -id=ec-worker-1 -jobType=erasure_coding
 
 ```bash
 # Enable Prometheus /metrics, /health, /ready endpoints
-weed worker -admin=localhost:23646 -metricsPort=9327
+weed worker -admin=localhost:23646 -metricsPort=9328
 
 # Debug with pprof
 weed worker -admin=localhost:23646 -debug -debug.port=6060
 ```
+
+The metric names are listed in [[System Metrics]]. Note that 9327 is the S3
+gateway's metrics port in the sample configurations, so a worker sharing a host
+with one wants 9328.
 
 ## Worker Architecture
 

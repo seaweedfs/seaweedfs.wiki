@@ -34,6 +34,24 @@ curl -X POST $S3_ENDPOINT/ \
   -d '{"name": "my-test-bucket"}'
 ```
 
+> [!NOTE]
+> A table bucket holds **one table format**. `format` is a SeaweedFS extension to
+> `CreateTableBucket` and accepts `ICEBERG` (the default, and what AWS S3 Tables
+> serves) or `LANCE`. Creating a table of another format in a declared bucket is
+> refused with 409.
+>
+> ```bash
+> curl -X POST $S3_ENDPOINT/ \
+>   -H "X-Amz-Target: S3Tables.CreateTableBucket" \
+>   -H "Content-Type: application/x-amz-json-1.1" \
+>   -d '{"name": "vectors", "format": "LANCE"}'
+> ```
+>
+> From the shell: `s3tables.bucket -create -name vectors -format LANCE -account 000000000000`
+>
+> Buckets created before this field existed carry no declaration and keep
+> accepting either format. See [[SeaweedFS Lance Catalog]].
+
 ---
 
 ### List Table Buckets

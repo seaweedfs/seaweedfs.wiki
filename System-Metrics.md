@@ -40,6 +40,46 @@ Note: All server should be running on different ports for accepting prometheus m
 
 And then you can configure your Prometheus to crawl them periodically.
 
+# Plugin Worker Metrics
+
+Maintenance workers publish their own metrics when started with a metrics port —
+`weed worker -metricsPort=9328` for the Go worker, `--metrics-port 9328` for the
+Rust one (see [[Lance Maintenance Worker]]). Both serve `/health`, `/ready` and
+`/metrics` on it, so one scrape config covers either.
+
+Pick a port that is free: master 9324, volume 9325, filer 9326 and s3 9327 are
+the convention, so a worker on the same host wants 9328.
+
+| Metric | Type | Labels |
+|--------|------|--------|
+| `SeaweedFS_worker_build_info` | gauge | `worker_id`, `version` |
+| `SeaweedFS_worker_connected` | gauge | 1 while the control stream is up |
+| `SeaweedFS_worker_stream_events_total` | counter | `event` = connected, closed, failed, shutdown |
+| `SeaweedFS_worker_slots_used` / `_slots_total` | gauge | `lane` = detection, execution |
+| `SeaweedFS_worker_detections_total` | counter | `job_type`, `result` |
+| `SeaweedFS_worker_detection_seconds` | histogram | `job_type` |
+| `SeaweedFS_worker_proposals_total` | counter | `job_type` |
+| `SeaweedFS_worker_objects_seen_total` | counter | `job_type` |
+| `SeaweedFS_worker_objects_skipped_total` | counter | `job_type`, `reason` |
+| `SeaweedFS_worker_jobs_total` | counter | `job_type`, `result` |
+| `SeaweedFS_worker_job_seconds` | histogram | `job_type` |
+| `SeaweedFS_worker_previews_total` | counter | `result` |
+
+The Lance worker adds what it reclaimed: `SeaweedFS_worker_lance_fragments_removed_total`,
+`_lance_rows_indexed_total`, `_lance_versions_removed_total`, `_lance_bytes_reclaimed_total`.
+
+**The pair worth alerting on is `objects_seen_total` against `objects_skipped_total`.**
+A sweep that proposes nothing because there is nothing to do and a sweep that
+proposes nothing because it could read nothing produce the same
+`proposals_total`; skips are what tells them apart, and the usual cause is
+credentials.
+
+> [!NOTE]
+> `SeaweedFS_admin_workers_connected`, `SeaweedFS_admin_worker_slots` and
+> `SeaweedFS_admin_worker_events_total` are fed by the older maintenance-worker
+> queue, **not** the plugin system. Plugin workers — Go or Rust — do not appear
+> in them. Use the `SeaweedFS_worker_*` family above for those.
+
 # Dashboard
 
 The dashboard is shared at https://github.com/seaweedfs/seaweedfs/blob/master/other/metrics/grafana_seaweedfs.json

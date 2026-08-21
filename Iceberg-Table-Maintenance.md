@@ -141,6 +141,13 @@ Set `apply_deletes=false` to revert to the previous behavior of skipping tables 
 
 #### Skip Conditions
 
+A table whose recorded format is not `ICEBERG` is skipped by every job here,
+before any metadata is read. This matters more than it sounds: a Lance table
+registered through the Iceberg REST adapter keeps its fragments under `data/`,
+where they are unreferenced by any Iceberg snapshot by construction, and orphan
+cleanup would otherwise delete them. See [[SeaweedFS Lance Catalog]] for the
+catalog that serves those tables properly.
+
 | Condition | Result |
 |:---|:---|
 | All files >= `target_file_size_mb` | `"no files eligible for compaction"` |

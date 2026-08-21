@@ -111,6 +111,23 @@ Each job type has its own `detection_interval_seconds` that controls how often t
 | `erasure_coding` | 5 minutes |
 | `admin_script` | configurable |
 | `iceberg_maintenance` | 1 hour |
+| `lance_compact` | from the worker's descriptor |
+| `lance_optimize_indices` | from the worker's descriptor |
+| `lance_cleanup_versions` | from the worker's descriptor |
+
+The Lance job types come from an external worker (see [[Lance Maintenance Worker]]),
+so their defaults arrive with the worker's descriptor rather than being compiled in.
+
+### Lanes
+
+Job types are grouped into lanes, and a lane runs one group at a time. `default`
+takes the cluster admin lock, so anything in it is serialised behind vacuum and
+balancing; `iceberg`, `lifecycle` and `lance` do not, because they act on table
+data rather than on volumes.
+
+Lane assignment lives in the admin server, not in the worker: a new job type from
+an external worker lands in `default` until it is mapped, which silently serialises
+it behind cluster maintenance.
 
 On each iteration, the scheduler:
 
