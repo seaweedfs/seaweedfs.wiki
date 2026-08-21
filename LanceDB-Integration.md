@@ -108,4 +108,5 @@ lance.dataset("s3://vectors/ml/embeddings", storage_options=opts)
 
 - [[SeaweedFS Lance Catalog]]
 - [[Spark Lance Integration]]
+- [[DuckDB Lance Integration]]
 - [[Lance Maintenance Worker]] — compaction, index optimization, version cleanup

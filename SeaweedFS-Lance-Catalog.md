@@ -118,6 +118,7 @@ Table buckets show the format they hold and the endpoint that serves them. For a
 
 - [[LanceDB Integration]]
 - [[Spark Lance Integration]]
+- [[DuckDB Lance Integration]]
 - [[Lance Maintenance Worker]]
 - [[S3 Table Bucket]]
 - [[SeaweedFS Iceberg Catalog]]
