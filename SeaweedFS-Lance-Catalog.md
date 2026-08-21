@@ -58,7 +58,8 @@ declared = ns.declare_table(ln.DeclareTableRequest(id=["vectors", "ml", "embeddi
 lance.write_dataset(table, declared.location, storage_options=declared.storage_options)
 ```
 
-See [[LanceDB Integration]] for the same thing through LanceDB.
+See [[LanceDB Integration]] and [[Spark Lance Integration]] for the same thing
+through those clients.
 
 ## What the catalog serves
 
@@ -116,6 +117,7 @@ Table buckets show the format they hold and the endpoint that serves them. For a
 ## See also
 
 - [[LanceDB Integration]]
+- [[Spark Lance Integration]]
 - [[Lance Maintenance Worker]]
 - [[S3 Table Bucket]]
 - [[SeaweedFS Iceberg Catalog]]

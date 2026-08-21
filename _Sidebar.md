@@ -126,6 +126,7 @@
 
 ### Lance Integrations
 * [[LanceDB Integration]]
+* [[Spark Lance Integration]]
 
 ### S3 Authentication & IAM
 * [[S3 Configuration]] - Start Here
