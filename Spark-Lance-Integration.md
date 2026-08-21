@@ -10,12 +10,14 @@ the integration suite in `test/s3tables/catalog_spark_lance/`.
 ## Prerequisites
 
 - SeaweedFS with the Lance Namespace enabled: `weed server -s3 -s3.port.lance=9101`
-- A table bucket declared `LANCE`:
+- A table bucket declared `LANCE`, made either from the shell:
 
   ```bash
   weed shell
   > s3tables.bucket -create -name vectors -format LANCE -account 000000000000
   ```
+
+  or at startup, with `weed mini -tableBucket=vectors:LANCE`.
 
 ## Configuration
 

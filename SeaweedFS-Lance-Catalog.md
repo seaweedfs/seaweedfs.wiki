@@ -39,10 +39,32 @@ or `weed mini`, which starts the Lance namespace along with everything else.
 
 ### 2. Create a Lance table bucket
 
+Two ways, depending on whether the cluster is already running.
+
+**From the shell**, against a running cluster:
+
 ```bash
 weed shell
 > s3tables.bucket -create -name vectors -format LANCE -account 000000000000
 ```
+
+**At startup**, with `weed mini -tableBucket`, which pre-creates buckets before
+anything connects. Each entry is `name[:FORMAT]`, and an unsuffixed name means
+`ICEBERG`:
+
+```bash
+weed mini -tableBucket=vectors:LANCE
+
+# several at once, in either format
+weed mini -tableBucket=warehouse,vectors:LANCE
+```
+
+The same list can come from the `S3_TABLE_BUCKET` environment variable, which is
+how the Docker images take it.
+
+mini will not create a bucket in a format it does not serve — a `:LANCE` entry
+with the Lance namespace disabled is skipped with a warning rather than made
+unreachable — so keep `-s3.port.lance` enabled (it is, by default).
 
 A bucket holds one format. Declaring `LANCE` means the catalog refuses an Iceberg table in it, and the reverse. Buckets created before formats were declared carry none and keep accepting either.
 

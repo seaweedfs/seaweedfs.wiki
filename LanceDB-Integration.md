@@ -17,6 +17,12 @@ weed shell
 > s3tables.bucket -create -name vectors -format LANCE -account 000000000000
 ```
 
+Or pre-create it at startup, which is one line instead of two:
+
+```bash
+weed mini -tableBucket=vectors:LANCE
+```
+
 ## 3. Connect
 
 ```python

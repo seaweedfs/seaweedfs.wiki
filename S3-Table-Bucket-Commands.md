@@ -49,6 +49,10 @@ curl -X POST $S3_ENDPOINT/ \
 >
 > From the shell: `s3tables.bucket -create -name vectors -format LANCE -account 000000000000`
 >
+> At startup: `weed mini -tableBucket=vectors:LANCE` pre-creates buckets before
+> anything connects, each entry `name[:FORMAT]` with an unsuffixed name meaning
+> ICEBERG. The same list can come from `S3_TABLE_BUCKET`.
+>
 > Buckets created before this field existed carry no declaration and keep
 > accepting either format. See [[SeaweedFS Lance Catalog]].
 
