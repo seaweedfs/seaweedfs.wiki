@@ -22,7 +22,9 @@ a first-class worker: it registers capabilities, answers detection and execution
 and gets its settings page rendered from its own descriptor. The Lance jobs
 (`lance_compact`, `lance_optimize_indices`, `lance_cleanup_versions`) come from
 one — see [[Lance Maintenance Worker]] — because reading the Lance format in Go
-is not implemented.
+is not implemented. That worker ships in the same image, as
+`docker run chrislusf/seaweedfs worker-rust`, and on each release as
+`weed-worker_linux_{amd64,arm64}.tar.gz`.
 
 ## Usage
 

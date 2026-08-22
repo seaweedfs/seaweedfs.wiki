@@ -29,6 +29,10 @@ docker run -d chrislusf/seaweedfs volume-rust -mserver=localhost:9333
 
 The Rust binary is included in the standard Docker image for `amd64` and `arm64` platforms. On `arm` and `386`, only the Go volume server is available.
 
+The image carries one other Rust binary on the same terms: `weed-worker`, the
+maintenance worker for Lance tables, under the verb `worker-rust`. See
+[[Lance Maintenance Worker]].
+
 ### Build from Source
 
 ```bash
