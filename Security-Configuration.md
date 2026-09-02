@@ -71,7 +71,10 @@ expires_after_seconds = 10           # seconds
 # gRPC mTLS configuration
 # All gRPC TLS authentications are mutual (mTLS)
 # The values for ca, cert, and key are paths to the certificate/key files
-# The host name is not checked, so the certificate files can be shared
+# The host name is not checked, only that the peer certificate chains up to the
+# ca below, so the certificate files can be shared. Restrict who may connect with
+# allowed_wildcard_domain here or allowed_commonNames per component.
+# ca accepts a PEM bundle, so peers issued by different CAs can be trusted at once.
 [grpc]
 ca = ""
 # Set wildcard domain for enable TLS authentication by common names
@@ -97,6 +100,11 @@ allowed_commonNames = ""    # comma-separated SSL certificate common names
 cert = ""
 key = ""
 allowed_commonNames = ""    # comma-separated SSL certificate common names
+# Server components also dial their peers, reusing cert/key above by default.
+# If your CA issues serverAuth-only certificates, set a separate pair for the
+# outgoing direction. Available in every [grpc.<component>] section.
+client_cert = ""
+client_key = ""
 
 # S3 server gRPC options (server-side)
 # Enables mTLS for incoming gRPC connections to S3 server
@@ -118,6 +126,8 @@ allowed_commonNames = ""    # comma-separated SSL certificate common names
 # gRPC client configuration for outgoing gRPC connections
 # Used by clients (S3, mount, backup, benchmark, filer.copy, filer.replicate, upload, etc.)
 # when connecting to any gRPC server (master, volume, filer)
+# filer.sync can load a separate file per cluster with -a.security / -b.security, see
+# https://github.com/seaweedfs/seaweedfs/wiki/Filer-Active-Active-cross-cluster-continuous-synchronization#cross-cluster-tls
 [grpc.client]
 cert = ""
 key = ""
