@@ -144,7 +144,7 @@ Create a table bucket, then point engines at the S3 endpoint and the catalog:
 
 ```bash
 export S3_ENDPOINT=http://seaweedfs-s3.seaweedfs.svc:8333
-aws s3tables create-table-bucket --endpoint-url $S3_ENDPOINT --name warehouse
+aws s3tables --region us-east-1 --endpoint-url $S3_ENDPOINT create-table-bucket --name warehouse
 ```
 
 The Iceberg REST catalog is `http://seaweedfs-s3.seaweedfs.svc:8181`, or set `s3.icebergIngress` to reach it from outside. Engine setup is in [[Spark Iceberg Integration]], [[Trino Iceberg Integration]], [[DuckDB Iceberg Integration]], and the other pages under [[S3 Table Bucket]]. `s3.lancePort` (default 9101) serves the [[SeaweedFS Lance Catalog]] the same way.

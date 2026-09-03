@@ -6,7 +6,7 @@ Start a ready-to-use S3 object store with credentials and a pre-created bucket i
 AWS_ACCESS_KEY_ID=admin \
 AWS_SECRET_ACCESS_KEY=secret \
 S3_BUCKET=my-bucket \
-weed mini -dir=/data
+weed mini -dir=./data
 ```
 
 That's it — the S3 endpoint is at http://localhost:8333, `my-bucket` already exists, and `admin`/`secret` are valid credentials. Test it:
@@ -32,7 +32,7 @@ The same command also brings up:
 ### Custom port
 
 ```bash
-weed mini -dir=/data -master.port=9444 -s3.port=8334
+weed mini -dir=./data -master.port=9444 -s3.port=8334
 ```
 
 ### S3 with Reverse Proxy
@@ -41,7 +41,7 @@ If `weed mini` is behind a reverse proxy (e.g. Nginx, Cloudflare Tunnel), use th
 
 ```bash
 # SeaweedFS reachable externally at https://s3.example.com
-weed mini -dir=/data -s3.externalUrl=https://s3.example.com
+weed mini -dir=./data -s3.externalUrl=https://s3.example.com
 ```
 
 For more configuration details, see the **[[S3 Nginx Proxy]]** page.
@@ -227,19 +227,19 @@ aws --endpoint-url $S3_ENDPOINT s3 ls s3://my-bucket/
 
 ```bash
 # Specify data directory
-weed mini -dir=/data
+weed mini -dir=./data
 
 # Custom S3 port
-weed mini -dir=/data -s3.port=8334
+weed mini -dir=./data -s3.port=8334
 
 # Custom IAM config file
-weed mini -dir=/data -s3.iam.config=/path/to/iam.json
+weed mini -dir=./data -s3.iam.config=/path/to/iam.json
 
 # Pre-create one or more S3 buckets on startup if they do not already exist
-weed mini -dir=/data -bucket=raw,processed
+weed mini -dir=./data -bucket=raw,processed
 
 # Pre-create an S3 Tables (Iceberg) bucket
-weed mini -dir=/data -tableBucket=iceberg-tables
+weed mini -dir=./data -tableBucket=iceberg-tables
 ```
 
 ## Growing Into a Small Cluster
