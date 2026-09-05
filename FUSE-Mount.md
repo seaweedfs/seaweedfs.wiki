@@ -203,6 +203,16 @@ mount -t weed fuse /mnt -o "filer='192.168.0.1:8888,192.168.0.2:8888',filer.path
 Now you can operate the SeaweedFS files, browsing or modifying directories and files, in local file system. 
 To unmount, just shut it down the "weed mount".
 
+#### Disk name (`-volumeName`)
+
+Where the platform labels the mount — Finder on macOS, Explorer on Windows, and `mount`/`df` on Linux and FreeBSD — the name is derived from the mounted path: `-filer.path` first, then the `-dir` mount point, then the filer address. `-volumeName` overrides that derivation without changing what is mounted:
+
+```bash
+weed mount -filer=localhost:8888 -dir=/mnt/seaweedfs -filer.path=/ -volumeName=Photos
+```
+
+Leave `-volumeName` empty to keep the derived name. On Windows the override is the volume label Explorer shows; the UNC share name (e.g. `\\seaweedfs\Images`) is unaffected. See [[Mount on Windows]] for the Windows-specific details.
+
 #### Mount with fstab
 
 ```

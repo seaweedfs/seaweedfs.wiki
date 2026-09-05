@@ -38,8 +38,25 @@ Stop the mount with Ctrl-C, which unmounts cleanly and flushes pending writes. K
 | `-readOnly` | Reject every modification at the WinFsp layer. |
 | `-cacheMetaTtlSec` | How long WinFsp may cache attributes and directory entries. |
 | `-debug.fuse` | Log every filesystem operation. |
+| `-volumeName` | Name shown by Explorer for the disk, overriding the name taken from `-filer.path` or `-dir`. See [Disk name](#disk-name). |
 
 Everything else — `-cacheDirForRead`, `-cacheSizeMBForRead`, `-chunkSizeLimitMB`, `-collection`, `-replication`, `-concurrentWriters` — behaves as it does elsewhere. See [[FUSE Mount]].
+
+### Disk name
+
+Explorer labels the mounted disk after the mounted path:
+
+* `-filer.path=/Image Disk` shows up as `Image Disk`.
+* Mounting the whole tree (`-filer.path=/`) takes the name from the mount point instead, so `-dir=\\seaweedfs\Images` labels the disk `Images` while still mounting everything.
+* A bare drive letter (`-dir=S:`) has no name to take, so the disk falls back to the filer address.
+
+The derived name can collide with the real drive it sits on, or with another mount's label. `-volumeName` overrides the derivation without changing what is mounted:
+
+```powershell
+weed.exe mount -filer=127.0.0.1:8888 -dir=\\seaweedfs\Images -volumeName=Photos
+```
+
+This mounts `\\seaweedfs\Images` as before but labels the disk `Photos`. The UNC share name (`\\seaweedfs\Images`) is unaffected — only the volume label changes. Leave `-volumeName` empty to keep the old behaviour. Commas in the value are replaced with `+`, since WinFsp treats commas as option separators.
 
 #### Case sensitivity
 
