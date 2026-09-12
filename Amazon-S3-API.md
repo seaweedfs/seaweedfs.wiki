@@ -171,6 +171,14 @@ SeaweedFS also implements these related AWS service APIs on the same S3 endpoint
 | IAM API | User, policy, access key, and group management | [[Amazon IAM API]], [[AWS IAM CLI]] |
 | S3 Tables | Table bucket, namespace, and table management (Apache Iceberg) | [[S3 Table Bucket]] |
 
+## SeaweedFS Extensions
+
+These are SeaweedFS-specific S3 subresources, not part of the AWS S3 API. They use the same S3 endpoint and SigV4 authentication but are not callable by standard AWS tools (`aws s3api`, `s3cmd`, `rclone`). Use any SigV4-capable HTTP client.
+
+| Subresource | Operations | IAM Permission | Documentation |
+|---|---|---|---|
+| `?seaweedfs-quota` | `PUT /{bucket}?seaweedfs-quota`, `GET /{bucket}?seaweedfs-quota` | `s3:PutBucketQuota`, `s3:GetBucketQuota` | [[S3 Bucket Quota]] |
+
 # Feature Differences
 
 | Feature | SeaweedFS | Amazon S3 |
