@@ -134,15 +134,25 @@ Prefix any string operator with `ForAnyValue:` or `ForAllValues:` for multi-valu
 
 ## Source IP Handling
 
-When SeaweedFS runs behind a reverse proxy, the `aws:SourceIp` condition key is resolved using the following logic:
+By default, the `aws:SourceIp` condition key is resolved from the **direct TCP peer address** (`RemoteAddr`), matching AWS S3 semantics. Forwarding headers (`X-Forwarded-For`, `X-Real-IP`) are intentionally ignored — without an explicit allowlist they are client-controlled and spoofable, which would let a caller behind a private-looking peer bypass any `IpAddress`/`NotIpAddress` restriction.
 
-1. If the direct connection is from a **private/loopback IP** (RFC 1918, IPv6 ULA), forwarding headers are trusted:
-   - `X-Forwarded-For` is checked for the rightmost non-private IP
-   - `X-Real-IP` is used as a fallback
-2. If the direct connection is from a **public IP**, forwarding headers are ignored to prevent spoofing
-3. Final fallback is always `RemoteAddr`
+### Trusted Proxy Allowlist
 
-This ensures correct behavior whether SeaweedFS is accessed directly or through a load balancer.
+When SeaweedFS runs behind a reverse proxy, configure a trusted-proxy allowlist in `security.toml` so that forwarded headers are honored only from known proxies:
+
+```toml
+[s3.trusted_proxies]
+white_list = "10.10.10.0/24"  # comma separated; bare IPs or CIDRs
+```
+
+Can also be set via the environment variable `WEED_S3_TRUSTED_PROXIES_WHITE_LIST`. Reloaded on `SIGHUP`.
+
+When the direct TCP peer is in the allowlist:
+1. `X-Forwarded-For` is walked right-to-left, skipping trusted hops, to find the first non-trusted (public) IP
+2. If all hops are trusted, the leftmost valid IP is used
+3. `X-Real-IP` is used as a fallback when `X-Forwarded-For` is absent or malformed
+
+When the direct TCP peer is **not** in the allowlist (or no allowlist is configured), forwarded headers are ignored and the direct peer address is used.
 
 ## Examples
 
