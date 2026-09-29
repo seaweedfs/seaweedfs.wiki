@@ -127,8 +127,6 @@ the bucket's versioning state:
 POST-created versions can be listed and retrieved using the same APIs
 shown above.
 
-Added in [PR #11316](https://github.com/seaweedfs/seaweedfs/pull/11316).
-
 ## Storage Layout
 
 SeaweedFS stores versioned objects using the following structure:
