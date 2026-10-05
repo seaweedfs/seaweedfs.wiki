@@ -105,6 +105,7 @@
 * [[S3 API Audit log]]
 * [[S3 Nginx Proxy]]
 * [[Docker Compose for S3]]
+* [[Image Gateway]]
 
 ### S3 Table Bucket
 * [[S3 Table Bucket]]
