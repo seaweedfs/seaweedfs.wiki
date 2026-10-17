@@ -135,7 +135,7 @@ For IAM action names used in bucket policies (e.g., `s3:ListBucketMultipartUploa
 | ListObjectsV2 | Yes | |
 | ListObjectVersions | Yes | See [[S3 Object Versioning]] |
 | PostObject | Yes | Browser-based form uploads via POST policy |
-| PutObject | Yes | Supports SSE, user metadata (`x-amz-meta-*`), conditional headers |
+| PutObject | Yes | Supports SSE, user metadata (`x-amz-meta-*`), conditional headers, zip auto-extract (`?extract=zip`, `X-Seaweedfs-Extract: zip`, or `x-amz-meta-snowball-auto-extract` writes each member as its own object under the key's directory) |
 | PutObjectAcl | Yes | |
 | PutObjectLegalHold | Yes | |
 | PutObjectRetention | Yes | |

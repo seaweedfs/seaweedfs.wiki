@@ -36,6 +36,8 @@ You can append to any HTTP API with &pretty=y to see a formatted json output.
 | ttl | time to live, examples, 3m: 3 minutes, 4h: 4 hours, 5d: 5 days, 6w: 6 weeks, 7M: 7 months, 8y: 8 years | empty |
 | maxMB | max chunk size | empty |
 | mode | file mode | 0660 |
+| extract | if "zip", write an uploaded zip archive's members as individual files under the destination directory instead of storing the archive | empty |
+| extract.keep | with `extract=zip`, also store the archive itself | false |
 | offset | incompatible with `op=append`. Defines the number of bytes from the file beginning to insert the uploaded chunk | empty |
 | op | file operation, currently only support "append", incompatible with `offset=`. | empty |
 | skipCheckParentDir | Ensuring parent directory exists cost one metadata API call. Skipping this can reduce network latency. | false |
@@ -67,6 +69,8 @@ Examples:
 {"name":"report.js","size":5514}
 > curl -T test.yaml http://localhost:8888/test.yaml?op=append                         # append to an file by PUT
 {"name":"test.yaml","size":866}
+> curl -T bundle.zip "http://localhost:8888/media/?extract=zip"                       # extract a zip archive server-side
+{"name":"bundle.zip","extracted":[{"name":"photo.png","size":12345},{"name":"docs/readme.txt","size":678}]}
 > curl -H "Accept: application/json" "http://localhost:8888/javascript/?pretty=y"            # list all files under /javascript/
 {
   "Path": "/javascript",
