@@ -31,10 +31,10 @@ Or start a worker with the job type included (it is in the default set):
 
 ```bash
 # Default: includes iceberg_maintenance along with other job types
-weed worker -admin=localhost:23646
+weed worker -admin=localhost:12535
 
 # Explicitly specify job types
-weed worker -admin=localhost:23646 -jobType=iceberg_maintenance
+weed worker -admin=localhost:12535 -jobType=iceberg_maintenance
 ```
 
 ## Operations

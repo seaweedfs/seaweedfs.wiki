@@ -29,7 +29,7 @@ weed shell
 3. Attaches the policy to the user
 
 The access key and secret key are printed in the shell output. You can also
-view them any time from the Admin UI at http://localhost:23646.
+view them any time from the Admin UI at http://localhost:12535.
 
 ### Available roles
 

@@ -15,7 +15,7 @@ carries rather than the only one it ever will.
 
 ```bash
 docker run chrislusf/seaweedfs worker-rust \
-  --admin admin:23646 --namespace http://s3:9101
+  --admin admin:12535 --namespace http://s3:9101
 ```
 
 The standard image carries it at `/usr/bin/weed-worker` on `amd64` and `arm64`,
@@ -45,7 +45,7 @@ A Rust toolchain and a protoc; see [Building it](#building-it) below.
 
 ```bash
 weed-worker \
-  --admin localhost:23646 \
+  --admin localhost:12535 \
   --namespace http://localhost:9101
 ```
 
@@ -53,7 +53,7 @@ weed-worker \
 
 | Flag | Default | Meaning |
 |------|---------|---------|
-| `--admin` | `localhost:23646` | admin server's HTTP address |
+| `--admin` | `localhost:12535` | admin server's HTTP address |
 | `--namespace` | | Lance Namespace URL (`WEED_LANCE_NAMESPACE`) |
 | `--id` | hostname-derived | worker id; **two workers sharing one id evict each other** |
 | `--heartbeat-seconds` | `10` | |

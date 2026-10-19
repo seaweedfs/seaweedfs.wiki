@@ -31,7 +31,7 @@ The admin server connects to the master. Once connected, the master automaticall
 ### 2. Start a worker
 
 ```bash
-weed worker -admin=localhost:23646
+weed worker -admin=localhost:12535
 ```
 
 The worker registers with the admin server and begins handling plugin jobs. By default it handles all available job types including `admin_script` and `erasure_coding`.
@@ -42,7 +42,7 @@ When the `admin_script` worker registers for the first time, the admin server au
 
 If the admin server cannot reach the master or the `master.toml` has no maintenance scripts configured, the worker's built-in defaults are used instead.
 
-You can review and adjust the imported script in the admin UI at `http://<admin-host>:23646/plugin` under the **Admin Script** job type.
+You can review and adjust the imported script in the admin UI at `http://<admin-host>:12535/plugin` under the **Admin Script** job type.
 
 #### Adjustments to make
 
@@ -97,7 +97,7 @@ Some shell commands use different flag names between the legacy scripts and the 
 ```
 ┌──────────────┐         ┌──────────────┐         ┌──────────────┐
 │  weed master │◄────────│  weed admin  │────────►│  weed worker │
-│              │  gRPC   │  :23646      │  gRPC   │              │
+│              │  gRPC   │  :12535      │  gRPC   │              │
 │  master.toml │ ─────── │  Admin UI    │         │ admin_script │
 │  [maintenance│ scripts │  /plugin     │         │ erasure_coding│
 │   scripts    │ imported│              │         │ vacuum       │

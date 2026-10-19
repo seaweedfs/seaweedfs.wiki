@@ -164,7 +164,7 @@ Add `volume.tier.upload -dest s3 -fullPercent=95 -quietFor=1h` to the admin scri
 ```bash
 # Start admin server and worker
 weed admin -master=localhost:9333
-weed worker -admin=localhost:23646
+weed worker -admin=localhost:12535
 ```
 
 Or you can run the `weed shell` periodically in some cron job:

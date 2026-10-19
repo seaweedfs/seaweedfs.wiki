@@ -36,7 +36,7 @@ weed worker [options]
 
 | Option | Default | Description |
 |--------|---------|-------------|
-| `-admin` | `localhost:23646` | Admin server address |
+| `-admin` | `localhost:12535` | Admin server address |
 | `-id` | *(auto-generated)* | Worker ID (persisted to `-workingDir` when auto-generated) |
 | `-jobType` | `all` | Job types or categories to serve (comma-separated) |
 | `-workingDir` | *(empty)* | Directory for persistent worker state (worker.id) |
@@ -65,19 +65,19 @@ Categories and explicit names can be combined freely:
 
 ```bash
 # All registered job types (default behavior)
-weed worker -admin=localhost:23646 -jobType=all
+weed worker -admin=localhost:12535 -jobType=all
 
 # Only lightweight maintenance jobs
-weed worker -admin=localhost:23646 -jobType=default
+weed worker -admin=localhost:12535 -jobType=default
 
 # Only resource-intensive jobs on dedicated hardware
-weed worker -admin=localhost:23646 -jobType=heavy
+weed worker -admin=localhost:12535 -jobType=heavy
 
 # Default category plus a specific heavy job
-weed worker -admin=localhost:23646 -jobType=default,iceberg
+weed worker -admin=localhost:12535 -jobType=default,iceberg
 
 # Explicit job types (aliases work too)
-weed worker -admin=localhost:23646 -jobType=vacuum,ec
+weed worker -admin=localhost:12535 -jobType=vacuum,ec
 ```
 
 ### Job Type Aliases
@@ -98,39 +98,39 @@ Each job type accepts several aliases on the CLI:
 
 ```bash
 # Start worker connecting to local admin server (all job types)
-weed worker -admin=localhost:23646
+weed worker -admin=localhost:12535
 
 # Connect to remote admin server
-weed worker -admin=admin.example.com:23646
+weed worker -admin=admin.example.com:12535
 
 # Persist worker ID across restarts
-weed worker -admin=localhost:23646 -workingDir=/var/lib/seaweedfs-worker
+weed worker -admin=localhost:12535 -workingDir=/var/lib/seaweedfs-worker
 ```
 
 ### Specialised Workers
 
 ```bash
 # Dedicated lightweight worker
-weed worker -admin=localhost:23646 -jobType=default
+weed worker -admin=localhost:12535 -jobType=default
 
 # Dedicated heavy worker on beefy hardware
-weed worker -admin=localhost:23646 -jobType=heavy -maxExecute=8
+weed worker -admin=localhost:12535 -jobType=heavy -maxExecute=8
 
 # Only vacuum
-weed worker -admin=localhost:23646 -jobType=vacuum
+weed worker -admin=localhost:12535 -jobType=vacuum
 
 # Named worker with specific job type
-weed worker -admin=localhost:23646 -id=ec-worker-1 -jobType=erasure_coding
+weed worker -admin=localhost:12535 -id=ec-worker-1 -jobType=erasure_coding
 ```
 
 ### Monitoring
 
 ```bash
 # Enable Prometheus /metrics, /health, /ready endpoints
-weed worker -admin=localhost:23646 -metricsPort=9328
+weed worker -admin=localhost:12535 -metricsPort=9328
 
 # Debug with pprof
-weed worker -admin=localhost:23646 -debug -debug.port=6060
+weed worker -admin=localhost:12535 -debug -debug.port=6060
 ```
 
 The metric names are listed in [[System Metrics]]. Note that 9327 is the S3
@@ -151,7 +151,7 @@ with one wants 9328.
 ### Connection Details
 
 - **Protocol**: Bidirectional gRPC stream (`plugin.proto`)
-- **Port**: Admin HTTP port + 10000 by default (e.g., admin on 23646 → gRPC on 33646)
+- **Port**: Admin HTTP port + 10000 by default (e.g., admin on 12535 → gRPC on 22535)
 - **Auto-discovery**: Worker queries `GET /api/plugin/status` to resolve the gRPC port when it differs from the default offset
 - **Security**: Supports TLS using `[grpc.worker]` in `security.toml`
 

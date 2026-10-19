@@ -20,7 +20,7 @@ The same command also brings up:
 - Volume Server: http://localhost:9340
 - Filer UI: http://localhost:8888
 - WebDAV: http://localhost:7333
-- Admin UI: http://localhost:23646
+- Admin UI: http://localhost:12535
 
 ### What each piece does (and how to drop it)
 
@@ -105,7 +105,7 @@ The `chrislusf/seaweedfs` image runs `weed mini -dir=/data` by default, so the o
 
 ```bash
 docker run -d --name weed-mini \
-  -p 8333:8333 -p 8888:8888 -p 9333:9333 -p 23646:23646 \
+  -p 8333:8333 -p 8888:8888 -p 9333:9333 -p 12535:12535 \
   -v weed-data:/data \
   -e AWS_ACCESS_KEY_ID=admin \
   -e AWS_SECRET_ACCESS_KEY=secret \
@@ -117,7 +117,7 @@ Exposed ports:
 - `8333` — S3 endpoint
 - `8888` — Filer UI
 - `9333` — Master UI
-- `23646` — Admin UI
+- `12535` — Admin UI
 
 Drop any of the env vars to skip that piece (no `S3_BUCKET` → no bucket created; no AWS keys → "Allow All" mode). Drop `-v weed-data:/data` if you don't need data to persist across container restarts.
 
@@ -172,7 +172,7 @@ jobs:
 The S3 gateway starts in **"Allow All" mode** when no credentials are configured — convenient for development, but not what you want in production. The Quick Start command above seeds credentials via `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` so authentication is enabled from the first request.
 
 - **No credentials configured**: All S3 operations are allowed without authentication.
-- **Credentials added**: As soon as *any* credentials are configured (env vars at startup, the Admin UI at http://localhost:23646, or `weed shell`), authentication switches on and all requests must be signed.
+- **Credentials added**: As soon as *any* credentials are configured (env vars at startup, the Admin UI at http://localhost:12535, or `weed shell`), authentication switches on and all requests must be signed.
 
 For larger credential sets, use a JSON file with `-s3.config=s3.config` instead of env vars.
 
@@ -209,7 +209,7 @@ aws --endpoint-url $S3_ENDPOINT s3 ls s3://my-bucket/
 ## Web Interfaces
 
 ### Admin UI
-- **URL**: http://localhost:23646
+- **URL**: http://localhost:12535
 - **Purpose**: User/credential management, task monitoring, system status
 - **No authentication by default** (configurable)
 

@@ -253,7 +253,7 @@ graph LR
     - Set node's ip with dhcp lease per mac address
     - open needed ports
     - allow traffic between nodes
-    - restrict access to the admin interface, which runs on port 23646
+    - restrict access to the admin interface, which runs on port 12535
   - Reboot all node's host for proper/correct ip based on dhcp lease configured above
 
 ---

@@ -265,7 +265,7 @@ s3_servers:
 # Admin UI (dashboard for topology + bucket management)
 admin_servers:
   - ip: 10.0.5.10
-    port: 23646
+    port: 12535
 
 # maintenance Workers (EC, replication, balancing, vacuum)
 worker_servers:

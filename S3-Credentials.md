@@ -60,8 +60,8 @@ Use the SeaweedFS Admin UI to manage S3 credentials through a web interface:
 # Start the admin interface (separate from filer)
 weed admin -masters=localhost:9333
 
-# Access the admin UI (default port 23646)
-http://localhost:23646
+# Access the admin UI (default port 12535)
+http://localhost:12535
 ```
 
 Navigate to **Object Store → Users** (`/object-store/users`) to:
@@ -409,7 +409,7 @@ I0723 12:35:12.456 auth_credentials_subscribe.go:55] updated /etc/seaweedfs/iam/
 
 Admin UI changes are automatically applied in real-time since they use the same filer-based storage:
 
-1. **Access Admin UI**: Navigate to `http://localhost:23646`
+1. **Access Admin UI**: Navigate to `http://localhost:12535`
 2. **Go to Users**: Click **Object Store → Users**
 3. **Make Changes**: Create, edit, or delete users through the web interface
 4. **Automatic Sync**: Changes are immediately applied to all connected S3 servers

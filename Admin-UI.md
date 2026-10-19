@@ -25,9 +25,10 @@ weed admin [options]
 
 | Option | Default | Description |
 |--------|---------|-------------|
-| `-port` | 23646 | Admin server port |
+| `-port` | 12535 | Admin server port (was 23646 before 4.49 — see [Port Migration](#port-migration)) |
 | `-ip` | 127.0.0.1 | IP address to listen on. Auto-upgrades to `0.0.0.0` when `-adminPassword` or `[https.admin]` mTLS is configured (see [Network Binding](#network-binding)) |
 | `-port.grpc` | port + 10000 | gRPC server port for worker connections |
+| `-port.legacy` | 23646 | Also serve admin HTTP and worker gRPC (`-port.legacy` + 10000) on the pre-4.49 default for backward compatibility (0 to disable) |
 | `-master` | localhost:9333 | Comma-separated master servers (`-masters` is deprecated) |
 | `-filerGroup` | "" | filerGroup for the filers, brokers, and S3 servers |
 | `-dataDir` | . | Directory to store admin configuration and data files |
@@ -57,11 +58,11 @@ By default the admin server binds to `127.0.0.1` (loopback only) so the unauthen
 
 ### Running in Docker / Containers
 
-With the loopback default, container port forwarding (`docker run -p 23646:23646 ...`) cannot reach the admin UI. To expose it, enable authentication (recommended — binds `0.0.0.0` automatically):
+With the loopback default, container port forwarding (`docker run -p 12535:12535 ...`) cannot reach the admin UI. To expose it, enable authentication (recommended — binds `0.0.0.0` automatically):
 
 ```bash
 weed admin -master=master:9333 -adminPassword=secret123
-# publish with: docker run -p 23646:23646 ...
+# publish with: docker run -p 12535:12535 ...
 ```
 
 Or bind explicitly without auth on a trusted network:
@@ -75,17 +76,17 @@ weed admin -master=master:9333 -ip=0.0.0.0 -allowInsecureBind  # INSECURE: admin
 ### Basic Usage
 
 ```bash
-# Start admin interface on default port (23646)
+# Start admin interface on default port (12535)
 weed admin -master=localhost:9333
 
 # Start with custom port and multiple masters
 weed admin -port=8080 -master="master1:9333,master2:9333"
 
 # Start with specific data directory
-weed admin -port=23646 -master="localhost:9333" -dataDir="/var/lib/seaweedfs-admin"
+weed admin -port=12535 -master="localhost:9333" -dataDir="/var/lib/seaweedfs-admin"
 
 # Start with home directory expansion
-weed admin -port=23646 -master="localhost:9333" -dataDir="~/seaweedfs-admin"
+weed admin -port=12535 -master="localhost:9333" -dataDir="~/seaweedfs-admin"
 ```
 
 ### With Authentication
@@ -102,13 +103,13 @@ weed admin -adminUser=admin -adminPassword=secret123 -master="localhost:9333"
 weed admin -master="localhost:9333" -urlPrefix=/seaweedfs
 ```
 
-With this configuration, the admin UI is accessible at `http://localhost:23646/seaweedfs/admin`. All static assets, API endpoints, navigation links, and session cookies are automatically scoped to the prefix.
+With this configuration, the admin UI is accessible at `http://localhost:12535/seaweedfs/admin`. All static assets, API endpoints, navigation links, and session cookies are automatically scoped to the prefix.
 
 Example nginx reverse proxy configuration:
 
 ```nginx
 location /seaweedfs/ {
-    proxy_pass http://localhost:23646/seaweedfs/;
+    proxy_pass http://localhost:12535/seaweedfs/;
     proxy_set_header Host $host;
     proxy_set_header X-Real-IP $remote_addr;
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
@@ -121,7 +122,7 @@ location /seaweedfs/ {
 ```bash
 # Production setup with data persistence and authentication
 weed admin \
-  -port=23646 \
+  -port=12535 \
   -master="master1:9333,master2:9333,master3:9333" \
   -dataDir="/var/lib/seaweedfs-admin" \
   -adminUser=admin \
@@ -251,7 +252,13 @@ ca = "/etc/ssl/ca.crt"     # optional, for mutual TLS
 
 The admin server also runs a gRPC server for worker connections:
 
-- **Port**: HTTP port + 10000 by default (e.g., if admin runs on 23646, gRPC runs on 33646); override with `-port.grpc`
+- **Port**: HTTP port + 10000 by default (e.g., if admin runs on 12535, gRPC runs on 22535); override with `-port.grpc`. A worker given `-admin=host:http` always derives the gRPC port this way; use `host:http.grpc` to pin it explicitly.
+
+## Port Migration
+
+The default admin HTTP port changed from `23646` to `12535` in 4.49: the old default derived gRPC port `33646`, which sits inside the Linux ephemeral port range (`32768`–`60999`) and could be stolen by an outgoing connection before the admin gRPC listener bound it, failing startup.
+
+For compatibility, new releases still listen on the old defaults — HTTP on `23646`, worker gRPC on `33646` — so older workers and bookmarks keep working during rolling upgrades. This is best-effort: if the legacy port is already taken, admin logs a warning and continues on the new ports. Set `-port.legacy=0` (or `-admin.port.legacy=0` in `weed mini`) to disable.
 - **Bind address**: follows the explicit `-ip` value; unlike the HTTP listener it does not auto-upgrade to `0.0.0.0` when authentication is configured
 - **Purpose**: Handles worker connections and task distribution
 - **TLS**: Uses `[grpc.admin]` configuration from `security.toml`
@@ -355,7 +362,7 @@ The admin interface provides RESTful API endpoints for:
    - Check firewall rules for gRPC port
 
 5. **Admin UI unreachable from another host or through container port forwarding**:
-   - With no authentication configured, the server binds to `127.0.0.1` (loopback) by default, so `docker -p 23646:23646` forwarding cannot reach it
+   - With no authentication configured, the server binds to `127.0.0.1` (loopback) by default, so `docker -p 12535:12535` forwarding cannot reach it
    - Set `-adminPassword` (binds `0.0.0.0` automatically) or `-ip=0.0.0.0` with `-allowInsecureBind` on trusted networks
    - See [Network Binding](#network-binding)
 
@@ -381,7 +388,7 @@ weed admin -v=4 -master="localhost:9333"
 
 Once the admin server is running, access the web interface at:
 ```
-http://localhost:23646
+http://localhost:12535
 ```
 
 Or with custom port:
@@ -391,7 +398,7 @@ http://localhost:PORT
 
 If `-urlPrefix` is configured, include the prefix in the URL:
 ```
-http://localhost:23646/seaweedfs/admin
+http://localhost:12535/seaweedfs/admin
 ```
 
 ### Dashboard (/)

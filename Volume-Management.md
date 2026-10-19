@@ -12,7 +12,7 @@ Maintenance scripts are managed by the **admin script plugin worker**. Start the
 weed admin -master=localhost:9333
 
 # Start worker (connects to admin server)
-weed worker -admin=localhost:23646
+weed worker -admin=localhost:12535
 ```
 
 The admin script plugin has a built-in default script:
