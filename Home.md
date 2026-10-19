@@ -1,4 +1,4 @@
-# Welcome to the SeaweedFS wiki!
+# Welcome to the SeaweedFS wiki
 
 SeaweedFS is a versatile and efficient storage system designed to meet the needs of modern sysadmins managing a mix of blob, object, file, and data warehouse storage requirements. Its architecture guarantees fast access times, with constant-time (O(1)) disk seeks, regardless of the size of the dataset. This makes it an excellent choice for environments where speed and efficiency are critical.
 
