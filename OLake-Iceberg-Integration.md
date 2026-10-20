@@ -1,16 +1,15 @@
-# OLake Iceberg Integration
+# OLake Go Iceberg Integration
 
 OLake Go syncs data from supported sources to Iceberg destinations. This example uses PostgreSQL
 as the source and SeaweedFS as the Iceberg REST catalog and S3-compatible storage.
 
 ## Prerequisites
 
-- OLake Go v1.0
-- Docker available for running SeaweedFS and the sample PostgreSQL database
+- OLake Go v0.12.3
 
 ## Source and Destination Setup
 
-OLake Go has source-specific drivers and configuration. The [OLake development environment guide](https://olake.io/docs/community/setting-up-a-dev-env/#1-source-and-destination-setup) includes examples for PostgreSQL, MySQL, MongoDB, Oracle, and other sources. This walkthrough uses PostgreSQL.
+OLake Go provides source-specific drivers and configurations for multiple connectors, including [PostgreSQL](https://olake.io/docs/connectors/postgres/), [MongoDB](https://olake.io/docs/connectors/mongodb/), [MySQL](https://olake.io/docs/connectors/mysql/), [Oracle](https://olake.io/docs/connectors/oracle/), [Kafka](https://olake.io/docs/connectors/kafka/), [DB2](https://olake.io/docs/connectors/db2/), [S3](https://olake.io/docs/connectors/s3/), and [Microsoft SQL Server (MSSQL)](https://olake.io/docs/connectors/mssql/). This walkthrough uses PostgreSQL.
 
 ### Start SeaweedFS
 
