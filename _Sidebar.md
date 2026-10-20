@@ -125,6 +125,7 @@
 * [[Doris Iceberg Integration]]
 * [[RisingWave Iceberg Integration]]
 * [[Lakekeeper Iceberg Integration]]
+* [[OLake Iceberg Integration]]
 
 ### Lance Integrations
 * [[LanceDB Integration]]
