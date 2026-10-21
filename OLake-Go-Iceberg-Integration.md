@@ -149,6 +149,8 @@ On subsequent runs, pass the saved state file to continue syncing changes from t
 
 Verify that your data is accessible using a query engine that supports Apache Iceberg tables, such as Apache Spark.
 
+The `postgres_main_public` namespace is the OLake Go destination database where synced tables are stored.
+
 List the tables in the `postgres_main_public` namespace:
 
 <img width="566" height="65" alt="image" src="https://github.com/user-attachments/assets/288e8739-78c2-44c2-8694-527204656d31" />
