@@ -148,6 +148,7 @@ On subsequent runs, pass the saved state file to continue syncing changes from t
 ## Query your data
 
 We used Apache Spark to query the data in Iceberg.
+<img width="592" height="611" alt="image" src="https://github.com/user-attachments/assets/12d0e88c-7607-43b6-92ff-8e5bc5c7bd9d" />
 
 ## See also
 
