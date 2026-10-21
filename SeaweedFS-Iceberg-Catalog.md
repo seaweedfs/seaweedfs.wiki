@@ -53,8 +53,7 @@ See the integration guide for your engine below.
 | **Apache Doris** | OAuth2 | [[Doris Iceberg Integration]] |
 | **RisingWave** | SigV4 | [[RisingWave Iceberg Integration]] |
 | **Lakekeeper** | STS + SigV4 | [[Lakekeeper Iceberg Integration]] |
-| **OLake** | OAuth2 | [OLake Iceberg Integration](https://github.com/seaweedfs/seaweedfs/wiki/OLake-Iceberg-Integration) |
-
+| **OLake Go** | OAuth2 | [OLake Go Iceberg Integration](https://github.com/seaweedfs/seaweedfs/wiki/OLake-Go-Iceberg-Integration) |
 
 ## Metadata Storage
 
