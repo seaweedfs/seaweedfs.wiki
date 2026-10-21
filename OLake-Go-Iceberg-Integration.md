@@ -150,7 +150,8 @@ On subsequent runs, pass the saved state file to continue syncing changes from t
 Verify that your data is accessible using a query engine that supports Apache Iceberg tables, such as Apache Spark.
 
 The namespace comes from the destination database name set in the job. 
-Here it is `postgres_main_public`, so OLake Go created that namespace and stored the synced tables in it.
+By default the destination database name is decided as jobname_database_{$source_namespace$}, 
+Here it is postgres_main_public, so OLake Go created that namespace and stored the synced tables in it.
 
 List the tables in the `postgres_main_public` namespace:
 
