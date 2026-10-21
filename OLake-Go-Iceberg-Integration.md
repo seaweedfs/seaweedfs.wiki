@@ -121,7 +121,7 @@ Discovery generates `streams.json`, which contains the discovered tables, their 
 metadata, and a `selected_streams` section. Keep or add the tables you want to sync under
 `selected_streams`.
 
-To learn more about stream-level properties and how to configure them, see [OLake Terminologies](https://olake.io/docs/understanding/terminologies/olake/).
+To learn more about stream-level properties and how to configure them, see [Stream Level Properties](https://olake.io/docs/understanding/terminologies/olake/).
 
 ### Sync
 
