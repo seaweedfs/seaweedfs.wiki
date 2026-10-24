@@ -32,7 +32,7 @@ The Filer Store persists all file metadata and directory information.
 
 #### Switching between different Stores
 It is easy to switch between different filer stores.  
-This is useful if you started with embedded DB and want to move to distributed one or in reverse.
+This is useful if you started with embedded DB and want to move to distributed one or in reverse. See [[Migrate Between Filer Stores]] for all options, including online migration.
 
 For example:
 ```sh

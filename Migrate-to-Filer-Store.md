@@ -1,3 +1,5 @@
+This page is about copying existing files into SeaweedFS. To migrate the metadata from one filer store to another, see [[Migrate Between Filer Stores]].
+
 If there are already a lot of files, how to move them to the SeaweedFS the most efficient way?
 
 ### 1. Setup Filer

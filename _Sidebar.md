@@ -52,6 +52,7 @@
 
 ### Advanced Filer Configurations
 * [[Migrate to Filer Store]]
+* [[Migrate Between Filer Stores]]
 * [[Add New Filer Store|Customize Filer Store]]
 * [[Filer Store Replication]]
 * [[Filer Active Active cross cluster continuous synchronization]]
