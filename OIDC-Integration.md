@@ -114,6 +114,7 @@ The IAM configuration file has these main sections:
 | `jwksCacheTTLSeconds` | No | integer | How long to cache JWKS before refresh in seconds (default: `3600`) |
 | `roleMapping` | No | object | Configuration for mapping OIDC claims to SeaweedFS roles (see below) |
 | `claimsMapping` | No | object | Map OIDC claims to identity attributes |
+| `jtiReplayProtectionEnabled` | No | boolean | Web-identity token replay protection via `jti` tracking (default: `true`). Set `false` for providers whose clients legitimately reuse one token across multiple `AssumeRoleWithWebIdentity` calls — e.g. Kubernetes projected service-account tokens shared by several pods |
 
 
 ### Policies
