@@ -87,6 +87,7 @@ Create a JSON file containing user credentials. Example: `users.json`
 |------|---------|-------------|
 | `-clientAliveInterval` | `5s` | Interval for sending keep-alive messages |
 | `-clientAliveCountMax` | `3` | Max missed keep-alives before disconnect |
+| `-idleTimeout` | `10` | Connection idle seconds before the listener closes the connection; 0 disables (embedded: `-sftp.idleTimeout`) |
 
 #### Cluster Options
 
