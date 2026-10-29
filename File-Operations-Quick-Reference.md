@@ -155,10 +155,10 @@ fi
 
 ## Related Documentation
 
-- [Filer Server API](Filer-Server-API.md) - Complete API reference
-- [Filer Commands and Operations](Filer-Commands-and-Operations.md) - Command-line tools
-- [Getting Started](Getting-Started.md) - Installation and setup
-- [FAQ](FAQ.md) - Common questions and answers
+- [[Filer Server API]] - Complete API reference
+- [[Filer Commands and Operations]] - Command-line tools
+- [[Getting Started]] - Installation and setup
+- [[FAQ]] - Common questions and answers
 
 ## Examples Repository
 
