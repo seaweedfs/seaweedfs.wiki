@@ -31,3 +31,18 @@ One Redis operation costs about 25 microseconds. The extra Redis operations cost
 
 # Note
 The file read operation is still just one Redis operation, since it does not need to read the list of other directory items.
+# `redis3` configuration
+
+`redis3`, `redis_cluster3`, and `redis3_sentinel` accept the same `username`, `password`, and `keyPrefix` options as `redis2`:
+
+```toml
+[redis3]
+enabled = true
+address = "localhost:6379"
+username = "seaweedfs"   # Redis 6+/Valkey ACL user; requires `password`
+password = "SOME_PASSWORD"
+database = 0
+keyPrefix = "seaweedfs_" # every key the store writes is prefixed
+```
+
+With `keyPrefix` set, all keys — entries, directory lists, skiplist nodes, locks, and Kv — go under the prefix, so an ACL user can be restricted to `~seaweedfs_*`. A `username` without a `password` is rejected at startup, since an empty password sends no AUTH and would silently connect as the `default` user.
