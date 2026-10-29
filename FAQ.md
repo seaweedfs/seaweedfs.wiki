@@ -32,7 +32,7 @@ If your cluster consists entirely of SSDs (with no HDDs), you may encounter issu
 **Solution:**
 In your configuration, simply leave all disk types empty. This is the recommended approach for homogenous clusters.
 
-2.  **Path-Specific Configuration:** If you cannot leave the disk types empty for any specific reason, you can enforce the disk type using the [path-specific filer configuration](https://github.com/seaweedfs/seaweedfs/wiki/Filer-Store-Replication#path-specific-filer-configuration).
+2.  **Path-Specific Configuration:** If you cannot leave the disk types empty for any specific reason, you can enforce the disk type using the [[path-specific filer configuration|Path Specific Configuration]].
 
     Example using `weed shell` to configure the metadata log path:
     ```bash
