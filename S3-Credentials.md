@@ -202,8 +202,9 @@ This user can:
 - ✅ Read, write, list, and tag objects in `mybucket`
 - ✅ Create and delete objects in `mybucket`
 - ✅ Manage bucket settings for `mybucket`
+- ✅ Create `mybucket` itself — `Admin:mybucket` authorizes `CreateBucket` for that name, and implicit bucket auto-creation on upload when `-autoCreateBucket` is enabled
 - ❌ Access any other buckets
-- ❌ Create new buckets (requires global Admin action)
+- ❌ Create buckets other than `mybucket` (requires a matching `Admin:` grant or the global `Admin` action)
 
 ### Bucket-Specific Actions
 
