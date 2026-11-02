@@ -220,7 +220,7 @@ neuromancer 0.01 {'genre': 'scifi', 'pages': 271, 'summary': 'Cyberspace heist.'
 | `ListVectors` page | 500 by default, `maxResults` up to 1000 |
 | `ListVectors` segments | up to 16 |
 | `ListVectorBuckets` / `ListIndexes` `maxResults` | up to 500 |
-| Request body | 32 MiB |
+| Request body | 10 MiB |
 
 Bucket names are 3 to 63 lowercase letters, digits and hyphens, starting and ending with a letter or digit. Index names use lowercase letters, digits, `-` and `_`, and start with a letter or digit. See [[S3 Vectors API]] for the details.
 
@@ -289,7 +289,7 @@ S3 Vectors: discovered weed-vector at 127.0.0.1:8080 via master 172.17.0.3:9333
 | The same, with `500 Internal Server Error for url (http://localhost:8888/lance/v1/table/...)` | `--namespace` was left at its default; point it at the Lance port, e.g. `http://localhost:9101`. |
 | The same, with `Failed to get AWS credentials: CredentialsNotLoaded` | The engine has no storage credential at all (seen on a SeaweedFS without identities). |
 | `weed-vector` exits with `Address already in use (os error 98)` | The `--listen` port is taken; see the port clash note above. |
-| `PutVectors` fails with `403 AccessDenied: authentication failed` although the credential is right | The request body is over 32 MiB. Send fewer vectors per call. |
+| `PutVectors` fails with `403 AccessDenied: authentication failed` although the credential is right | The request body is over 10 MiB. Send fewer vectors per call. |
 | A plain HTTP request to `/ListVectorBuckets` gets `405` | Only requests signed for the `s3vectors` service reach the vectors API. Use an AWS CLI or SDK `s3vectors` client. |
 
 A failed `CreateIndex` leaves no index behind, so it is safe to retry once the engine is fixed.

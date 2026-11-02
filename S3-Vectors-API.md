@@ -65,7 +65,7 @@ s3v.put_vectors(vectorBucketName="media", indexName="movies", vectors=[
 * **A batch is all or nothing**: 1 to 500 vectors, and if any vector has the wrong dimension, or a key appears twice in the batch, the whole request fails with `ValidationException` and nothing is written.
 * **Metadata** is any JSON object: strings, numbers, booleans, arrays and nested objects come back unchanged. Keys may contain characters such as `'`.
 * **`DeleteVectors`** takes 1 to 500 keys.
-* The request body is limited to 32 MiB. A larger `PutVectors` is refused with `403 AccessDenied: authentication failed`, not with a size error. 500 vectors of 4096 dimensions fit (a 9.8 MiB body in our test).
+* The request body is limited to 10 MiB. A larger request is refused with `403 AccessDenied: authentication failed`, not with a size error. In our test 500 vectors of 4096 dimensions made a 9.8 MiB body, which was accepted; the same vectors written with more digits per value made a 19.6 MiB body, which was refused.
 
 ## Reading vectors
 
