@@ -13,7 +13,6 @@ Requests go to the S3 port, signed with SigV4 for the service `s3vectors`. Use a
 | `CreateIndex`, `GetIndex`, `ListIndexes`, `DeleteIndex` | yes |
 | `PutVectors`, `GetVectors`, `ListVectors`, `DeleteVectors`, `QueryVectors` | yes |
 | `TagResource`, `UntagResource`, `ListTagsForResource` | planned ([#12332](https://github.com/seaweedfs/seaweedfs/issues/12332)); today they get HTTP 404 |
-| `UpdateIndexMode`, `PutVectorBucketDefaultIndexMode` | planned ([#12333](https://github.com/seaweedfs/seaweedfs/issues/12333)); today they get `ValidationException: unknown operation` |
 
 Every bucket and index can be addressed by name or by ARN. ARNs always use region `us-east-1` and account `000000000000`, e.g. `arn:aws:s3vectors:us-east-1:000000000000:bucket/media/index/movies`; an ARN with another partition, region or account, or a name that disagrees with the ARN, is rejected with `ValidationException`. The region a request is signed for is not checked.
 
