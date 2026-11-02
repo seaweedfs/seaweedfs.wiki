@@ -10,34 +10,38 @@ SeaweedFS serves the [Amazon S3 Vectors](https://docs.aws.amazon.com/AmazonS3/la
 
 ```mermaid
 flowchart LR
-    client["AWS CLI, boto3,<br/>any AWS SDK"]
-    vapi["<b>S3 Vectors API</b><br/>S3 port 8333<br/>signed for s3vectors"]
-    engine["<b>weed-vector</b><br/>gRPC port 8090"]
-    catalog["<b>Lance catalog</b><br/>port 9101"]
-    sapi["<b>S3 API</b><br/>S3 port 8333<br/>signed for s3"]
-    store[("<b>filer and<br/>volume servers</b>")]
-
-    client -->|"requests"| vapi
-    vapi -->|"bucket and<br/>policy records"| store
-    vapi -->|"index and vector<br/>operations"| engine
-    engine -->|"opens the index's<br/>Lance table"| catalog
-    engine -->|"reads and writes<br/>Lance files"| sapi
-    catalog -->|"table records"| store
-    sapi -->|"s3://bucket/vector/index/"| store
-    master["<b>master</b><br/>port 9333"]
-    engine -.->|"registers"| master
-    vapi -.->|"finds the engine"| master
+    subgraph path ["request and data path"]
+        direction TB
+        client["<b>Clients</b><br/>AWS CLI, boto3, any AWS SDK"]
+        vapi["<b>S3 gateway: S3 Vectors API</b><br/>port 8333, signed for s3vectors"]
+        engines["<b>weed-vector instances</b><br/>gRPC port 8090"]
+        sapi["<b>S3 gateway: Lance catalog, S3 API</b><br/>ports 9101 and 8333"]
+        volumes[("<b>volume servers</b>")]
+        client -->|"S3 Vectors requests"| vapi
+        vapi -->|"index and vector operations"| engines
+        engines -->|"index tables and Lance files"| sapi
+        sapi -->|"file chunks"| volumes
+    end
+    subgraph side ["cluster services"]
+        direction TB
+        master["<b>master</b>, port 9333<br/>engines register here,<br/>the gateway looks them up"]
+        filers[("<b>filers</b><br/>bucket, policy and table<br/>records, file metadata")]
+        master ~~~ filers
+    end
+    path -.- side
 
     classDef s3server fill:#dbeafe,stroke:#2563eb,color:#0f172a
     classDef other fill:#f1f5f9,stroke:#64748b,color:#0f172a
-    class vapi,sapi,catalog s3server
-    class client,engine,master,store other
+    class vapi,sapi s3server
+    class client,engines,master,filers,volumes other
+    style path fill:none,stroke:#94a3b8
+    style side fill:none,stroke:#94a3b8
 ```
 
-The blue boxes all run in the S3 server process. Each index is one Lance dataset under `s3://<bucket>/vector/<index>/`.
+Both blue boxes run in the S3 server process: the engines call back into an S3 server for the index data. Each index is one Lance dataset under `s3://<bucket>/vector/<index>/`, stored as file chunks on the volume servers.
 
 * **The S3 gateway** (`weed s3`, or the S3 server inside `weed server -s3` and `weed mini`) answers S3 Vectors requests on the normal S3 port. It tells them apart by the service name in the SigV4 credential scope: a request signed for `s3vectors` goes to the vectors API, everything else to the S3 API.
-* **The vector engine** is a separate process, `weed-vector`. It registers with the master, and the gateway finds it through the master on the first request that needs it. Bucket and policy operations work without it; index and vector operations need it.
+* **The vector engine** is a separate process, `weed-vector`. It registers with the master, and the gateway finds it through the master on the first request that needs it. Bucket and policy operations work without it; index and vector operations need it. Several can register: the open-source gateway sends its requests to one at a time, and SeaweedFS Enterprise spreads each index and its queries over them (see [[S3 Vector Bucket Performance#beyond-one-engine]]).
 * **The data** is stored as [Lance](https://lancedb.com) datasets. A vector bucket is a table bucket with format `LANCE`, and each index is a Lance table in the bucket's `vector` namespace, stored under `s3://<bucket>/vector/<index>/`. The engine reaches it through the [[SeaweedFS Lance Catalog]] (`-s3.port.lance`, default `9101`, on by default) and the S3 port.
 
 **Queries are exact.** No approximate (ANN) index is built, so every query compares against all vectors of the index; recall@10 was 1.000 in every run of the perf suite. Query time grows with the size of the index; see [[S3 Vector Bucket Performance]].
