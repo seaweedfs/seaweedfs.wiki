@@ -12,7 +12,7 @@ Requests go to the S3 port, signed with SigV4 for the service `s3vectors`. Use a
 | `PutVectorBucketPolicy`, `GetVectorBucketPolicy`, `DeleteVectorBucketPolicy` | yes |
 | `CreateIndex`, `GetIndex`, `ListIndexes`, `DeleteIndex` | yes |
 | `PutVectors`, `GetVectors`, `ListVectors`, `DeleteVectors`, `QueryVectors` | yes |
-| `TagResource`, `UntagResource`, `ListTagsForResource` | planned ([#12332](https://github.com/seaweedfs/seaweedfs/issues/12332)); today they get HTTP 404 |
+| `TagResource`, `UntagResource`, `ListTagsForResource` | yes, see [Tags](#tags) |
 
 Every bucket and index can be addressed by name or by ARN. ARNs always use region `us-east-1` and account `000000000000`, e.g. `arn:aws:s3vectors:us-east-1:000000000000:bucket/media/index/movies`; an ARN with another partition, region or account, or a name that disagrees with the ARN, is rejected with `ValidationException`. The region a request is signed for is not checked.
 
@@ -38,6 +38,21 @@ s3v.create_index(
 * **`dimension`**: 1 to 4096 (`dimension must be 1..=4096`).
 * **`nonFilterableMetadataKeys`**: those keys are stored and returned, but a filter that names one is rejected with `metadata key "description" is not filterable`.
 * Deleting an index removes its vectors. An index created again under the same name starts empty and may have a different dimension or metric.
+
+## Tags
+
+```python
+s3v.tag_resource(resourceArn=bucket_arn, tags={"team": "search", "env": "dev"})
+s3v.untag_resource(resourceArn=bucket_arn, tagKeys=["env"])
+s3v.list_tags_for_resource(resourceArn=bucket_arn)["tags"]  # {"team": "search"}
+```
+
+* `resourceArn` is a vector bucket or index ARN. An index has its own tags and does not inherit the bucket's.
+* `CreateVectorBucket` and `CreateIndex` accept `tags` too.
+* A resource can carry at most 50 tags, counting the ones it already has. A `TagResource` that would exceed that is rejected with `ValidationException`.
+* Keys are 1 to 128 characters and values up to 256, made of letters, digits, spaces and `_ . : / = + - @`.
+* `TagResource` overwrites the value of a key that is already set. `UntagResource` ignores keys that are not set.
+* A missing bucket or index gets `NotFoundException`.
 
 ## Distance metrics
 
