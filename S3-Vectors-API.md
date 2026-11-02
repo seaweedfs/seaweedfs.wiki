@@ -53,6 +53,7 @@ s3v.list_tags_for_resource(resourceArn=bucket_arn)["tags"]  # {"team": "search"}
 * Keys are 1 to 128 characters and values up to 256, made of letters, digits, spaces and `_ . : / = + - @`.
 * `TagResource` overwrites the value of a key that is already set. `UntagResource` ignores keys that are not set.
 * A missing bucket or index gets `NotFoundException`.
+* A vector bucket policy can allow or deny requests by these tags. See [[S3 Vector Bucket Security#tag-conditions]].
 
 ## Distance metrics
 
