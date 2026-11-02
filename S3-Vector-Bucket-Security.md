@@ -95,7 +95,7 @@ An identity with no vector grants of its own can then call `QueryVectors` on `id
 
 ## Tag conditions
 
-Tag conditions need a build that includes [#12351](https://github.com/seaweedfs/seaweedfs/pull/12351).
+Tag conditions are on `master` since [#12351](https://github.com/seaweedfs/seaweedfs/pull/12351) and not yet in a release: 4.52 rejects any `Condition` in a vector bucket policy with `ValidationException`.
 
 A statement in a vector bucket policy can have a `Condition` on the [[S3 Vectors API#tags|tags]] of the bucket or index, or on the tags a request sets:
 
