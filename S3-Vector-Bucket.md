@@ -48,15 +48,17 @@ export AWS_SECRET_ACCESS_KEY=admin-secret
 weed mini -dir=/data/seaweedfs
 ```
 
-**2. Start the engine in another terminal**, pointing it at the master and at the Lance catalog, and giving it the same identity:
+**2. Start the engine in another terminal**, pointing it at the master and giving it the same identity:
 
 ```bash
-weed-vector --masters localhost:9333 --namespace http://localhost:9101 \
+weed-vector --masters localhost:9333 \
   --storage-option aws_access_key_id=admin \
   --storage-option aws_secret_access_key=admin-secret
 ```
 
-The engine needs a real S3 identity: it reads and writes the Lance files over S3 with it, and authenticates to the Lance catalog with it. A SeaweedFS with no identities at all does not work: `CreateIndex` then fails with `InternalFailure`.
+The engine reads and writes the Lance files over S3 with this identity, and authenticates with it to the Lance catalog, which it finds at `http://localhost:9101` by default. It listens on `127.0.0.1:8090`.
+
+**Trying it without identities:** start `weed mini` without the two variables, and the engine without `--storage-option` (`weed-vector --masters localhost:9333`). The S3 port then accepts any access key, so step 3 also works with `AWS_ACCESS_KEY_ID=any` and `AWS_SECRET_ACCESS_KEY=any`.
 
 **3. Create a bucket and an index, write vectors, query:**
 
@@ -185,7 +187,7 @@ for hit in result["vectors"]:
 ```
 
 ```
-neuromancer 0.01 {'genre': 'scifi', 'pages': 271, 'summary': 'Cyberspace heist.'}
+neuromancer 0.1 {'genre': 'scifi', 'pages': 271, 'summary': 'Cyberspace heist.'}
 ```
 
 `summary` is non-filterable: it is stored and returned, but a filter on it is rejected.
@@ -195,12 +197,12 @@ neuromancer 0.01 {'genre': 'scifi', 'pages': 271, 'summary': 'Cyberspace heist.'
 | Flag | Environment variable | Default | Meaning |
 |------|----------------------|---------|---------|
 | `--masters` | `WEED_VECTOR_MASTERS` | none | Comma-separated master addresses to register with. Without it the gateway never finds the engine. |
-| `--namespace` | `WEED_VECTOR_NAMESPACE` | `http://localhost:8888/lance` | The Lance catalog URL. Set it to the S3 server's Lance port, e.g. `http://localhost:9101`; the default does not work with `weed mini` or `weed server`. |
-| `--listen` | `WEED_VECTOR_LISTEN` | `127.0.0.1:8080` | gRPC address. This is the address registered on the master, so the gateway must be able to reach it. |
-| `--storage-option key=value` | | none | Repeatable. `aws_access_key_id` and `aws_secret_access_key` are used for S3 data access and for the Lance catalog. |
+| `--namespace` | `WEED_VECTOR_NAMESPACE` | `http://localhost:9101` | The Lance catalog URL: the S3 server's Lance port (`-s3.port.lance`). |
+| `--listen` | `WEED_VECTOR_LISTEN` | `127.0.0.1:8090` | gRPC address. This is the address registered on the master, so the gateway must be able to reach it. |
+| `--storage-option key=value` | | none | Repeatable. `aws_access_key_id` and `aws_secret_access_key` are used for S3 data access and for the Lance catalog. Needed when the S3 server has identities. |
 | `--read-cache-mb` | `WEED_VECTOR_READ_CACHE_MB` | `512` | Memory for caching reads of the index's (write-once) data files, in MiB. `0` disables it. |
 
-* **Port clash with `weed server`.** Its volume server uses `8080` and `18080` (gRPC), so start the engine with another address, e.g. `--listen 127.0.0.1:8090`. With the default it exits with `Address already in use (os error 98)`. `weed mini` puts its volume server on `9340`, so the default is free there.
+* **Ports.** The default `8090` is free next to `weed mini` and `weed server`, whose volume server uses `8080`. If the port is taken, `weed-vector` exits with `Error: listen on 127.0.0.1:8090` and `Address already in use (os error 98)`; pass another `--listen`.
 * **Engine on another host.** With a wildcard address such as `--listen 0.0.0.0:8090`, the engine registers the IP it uses to reach the first master.
 
 * **A standby engine.** The gateway sends every request to one registered engine at a time. Start a second engine (with its own `--listen`) and it takes over when the first stops: in our test, queries kept succeeding right after the engine in use was stopped.
@@ -219,7 +221,7 @@ neuromancer 0.01 {'genre': 'scifi', 'pages': 271, 'summary': 'Cyberspace heist.'
 | `ListVectors` page | 500 by default, `maxResults` up to 1000 |
 | `ListVectors` segments | up to 16 |
 | `ListVectorBuckets` / `ListIndexes` `maxResults` | up to 500 |
-| Request body | 10 MiB |
+| Request body | 32 MiB |
 
 Bucket names are 3 to 63 lowercase letters, digits and hyphens, starting and ending with a letter or digit. Index names use lowercase letters, digits, `-` and `_`, and start with a letter or digit. See [[S3 Vectors API]] for the details.
 
@@ -268,27 +270,32 @@ The table has three columns: `key`, `vector` (with the metric in the field metad
 
 ## Troubleshooting
 
-Start the S3 server (or `weed mini` / `weed server`) with `-v=1` to see the vectors log lines. When the engine registers, the master logs:
+The S3 server logs engine failures at its default log level, as `W` (no engine) or `E` (engine error) lines that name the operation, the bucket and the index:
 
 ```
-Cluster: vector node 127.0.0.1:8080 added to group ''
+W1102 08:32:24.229055 handlers.go:220 S3 Vectors: CreateIndex media/movies: rpc error: code = Unavailable desc = no weed-vector registered on master
+E1102 08:32:37.582141 handlers.go:223 S3 Vectors: CreateIndex media/movies: rpc error: code = Internal desc = HTTP status client error (403 Forbidden) for url (http://localhost:9101/v1/table/media$vector$movies/describe)
+```
+
+To also see the engine register and be found, put `-v=1` before the command, e.g. `weed -v=1 mini -dir=/data/seaweedfs`. When the engine registers, the master logs:
+
+```
+Cluster: vector node 127.0.0.1:8090 added to group ''
 ```
 
 and on the first request that needs the engine, the gateway logs:
 
 ```
-S3 Vectors: discovered weed-vector at 127.0.0.1:8080 via master 172.17.0.3:9333
+S3 Vectors: discovered weed-vector at 127.0.0.1:8090 via master 172.17.0.3:9333
 ```
 
 | Symptom | Cause |
 |---------|-------|
-| `ServiceUnavailableException: vector service unavailable` on `CreateIndex`, `PutVectors` or `QueryVectors` | No engine is registered: it is not running, it has no `--masters`, or it exited (for example on a busy `--listen` port). Bucket operations keep working. |
-| `InternalFailure: internal error` on `CreateIndex`, and with `-v=1` the gateway logs `S3 Vectors: engine error: ... 403 Forbidden for url (http://localhost:9101/v1/table/.../declare)` | The engine has no credential for the Lance catalog. Pass `--storage-option aws_access_key_id=...` and `--storage-option aws_secret_access_key=...`. |
+| `ServiceUnavailableException: vector service unavailable` on `CreateIndex`, `PutVectors` or `QueryVectors`, and the gateway logs `no weed-vector registered on master` | No engine is registered: it is not running, it has no `--masters`, or it exited (for example on a busy `--listen` port). Bucket operations keep working. |
+| `InternalFailure: internal error, see the S3 gateway log` on `CreateIndex`, and the gateway logs `(403 Forbidden) for url (http://localhost:9101/v1/table/.../describe)` | The S3 server has identities and the engine has no credential. Pass `--storage-option aws_access_key_id=...` and `--storage-option aws_secret_access_key=...`. |
 | The same, with `401 Unauthorized` | The engine's access key is unknown or its secret is wrong. |
-| The same, with `500 Internal Server Error for url (http://localhost:8888/lance/v1/table/...)` | `--namespace` was left at its default; point it at the Lance port, e.g. `http://localhost:9101`. |
-| The same, with `Failed to get AWS credentials: CredentialsNotLoaded` | The engine has no storage credential at all (seen on a SeaweedFS without identities). |
-| `weed-vector` exits with `Address already in use (os error 98)` | The `--listen` port is taken; see the port clash note above. |
-| `PutVectors` fails with `403 AccessDenied: authentication failed` although the credential is right | The request body is over 10 MiB. Send fewer vectors per call. |
+| `weed-vector` exits with `Address already in use (os error 98)` | The `--listen` port is taken; see the ports note above. |
+| `PutVectors` fails with `ValidationException: request body exceeds 32 MiB` | Send fewer vectors per call. In our tests 500 vectors of 4096 dimensions took 9.8 to 33.2 MiB as JSON, depending on the digits per value. |
 | A plain HTTP request to `/ListVectorBuckets` gets `405` | Only requests signed for the `s3vectors` service reach the vectors API. Use an AWS CLI or SDK `s3vectors` client. |
 
 A failed `CreateIndex` leaves no index behind, so it is safe to retry once the engine is fixed.

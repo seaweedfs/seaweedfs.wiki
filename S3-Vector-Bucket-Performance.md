@@ -14,7 +14,7 @@ make perf                                # builds weed, weed-vector and weed-vol
 VOLUME_SERVER_IMPL=go ./run_perf.sh
 ```
 
-The Python packages are `boto3` 1.40 or newer and `pytest` 8 or newer. `make perf` needs Go, Rust and `protoc`, as for building `weed-vector` (see [[S3 Vector Bucket#getting-weed-vector]]).
+The Python packages are `boto3` 1.40 or newer and `pytest` 8 or newer. `make perf` needs Go and Rust; like `weed-vector` (see [[S3 Vector Bucket#getting-weed-vector]]), it builds without a system `protoc`.
 
 | Variable | Default | Meaning |
 |----------|---------|---------|

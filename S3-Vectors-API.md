@@ -21,7 +21,7 @@ Every bucket and index can be addressed by name or by ARN. ARNs always use regio
 
 * **Names**: 3 to 63 characters, lowercase letters, digits and hyphens, starting and ending with a letter or digit.
 * **Deleting** a bucket that still has indexes fails with `ConflictException`.
-* **Encryption**: `encryptionConfiguration` accepts `{"sseType": "AES256"}` and returns it from `GetVectorBucket`; `aws:kms` is rejected with `unsupported sseType "aws:kms"`. **The setting is only recorded: the index files are written without server-side encryption.** A `HeadObject` on an index data file in an `AES256` bucket shows no `ServerSideEncryption`, exactly as in a bucket without the setting.
+* **Encryption**: with `encryptionConfiguration` `{"sseType": "AES256"}`, every object of the bucket's indexes is written with SSE-S3: `HeadObject` on them shows `ServerSideEncryption: AES256`, and queries work as in an unencrypted bucket. `GetVectorBucket` returns the setting. It needs an SSE-S3 key on the S3 gateway (`s3.sse.kek` or `s3.sse.key` in `security.toml`; `weed mini` creates one); without a key, `CreateVectorBucket` is refused with `AES256 encryption needs an SSE-S3 key on the S3 gateway: set s3.sse.kek or s3.sse.key in security.toml`. `aws:kms` is rejected with `unsupported sseType "aws:kms"`.
 * A vector bucket is a table bucket with format `LANCE`, and its objects are visible through the S3 API under `vector/<index>/`.
 
 ## Indexes
@@ -46,7 +46,7 @@ The metric is fixed when the index is created and used by every query; it is ret
 
 | `distanceMetric` | `distance` in results | Example: query `[1, 0]` |
 |------------------|-----------------------|-------------------------|
-| `euclidean` (default when omitted) | **squared** Euclidean distance | `[3, 4]` from `[0, 0]` → `25.0` |
+| `euclidean` (default when omitted) | Euclidean distance | `[3, 4]` from `[0, 0]` → `5.0` |
 | `cosine` | 1 − cosine similarity | `[10, 0]` → `0.0` |
 | `dotproduct` | 1 − dot product | `[2, 0]` → `-1.0`, `[1, 1]` → `0.0`, `[-1, 0]` → `2.0` |
 
@@ -65,7 +65,7 @@ s3v.put_vectors(vectorBucketName="media", indexName="movies", vectors=[
 * **A batch is all or nothing**: 1 to 500 vectors, and if any vector has the wrong dimension, or a key appears twice in the batch, the whole request fails with `ValidationException` and nothing is written.
 * **Metadata** is any JSON object: strings, numbers, booleans, arrays and nested objects come back unchanged. Keys may contain characters such as `'`.
 * **`DeleteVectors`** takes 1 to 500 keys.
-* The request body is limited to 10 MiB. A larger request is refused with `403 AccessDenied: authentication failed`, not with a size error. In our test 500 vectors of 4096 dimensions made a 9.8 MiB body, which was accepted; the same vectors written with more digits per value made a 19.6 MiB body, which was refused.
+* The request body is limited to 32 MiB. A larger request is refused with `ValidationException: request body exceeds 32 MiB`, with or without `Content-Length`. In our test 500 vectors of 4096 dimensions made bodies of 9.8, 19.6 and 25.4 MiB depending on the digits per value, all accepted; with 13 digits per value the body was 33.2 MiB and was refused.
 
 ## Reading vectors
 
@@ -113,10 +113,10 @@ Behaviour to know:
 
 | Error | When |
 |-------|------|
-| `ValidationException` (400) | invalid parameters, limits exceeded, invalid policy |
+| `ValidationException` (400) | invalid parameters, limits exceeded (including a body over 32 MiB), invalid policy |
 | `AccessDeniedException` (403) | not allowed; see [[S3 Vector Bucket Security]] |
 | `AccessDenied` (403) | the credential is unknown or the signature is wrong |
 | `NotFoundException` (404) | bucket, index or policy does not exist |
 | `ConflictException` (409) | bucket or index already exists; bucket still has indexes |
 | `ServiceUnavailableException` (503) | no `weed-vector` engine is registered |
-| `InternalFailure` (500) | an engine error; the gateway logs it with `-v=1` (see [[S3 Vector Bucket#troubleshooting]]) |
+| `InternalFailure` (500) | an engine error, with the message `internal error, see the S3 gateway log`; the gateway logs the cause (see [[S3 Vector Bucket#troubleshooting]]) |
