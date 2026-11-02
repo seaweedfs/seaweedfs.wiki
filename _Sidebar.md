@@ -118,6 +118,12 @@
 * [[SeaweedFS Lance Catalog]]
 * [[Lance Maintenance Worker]]
 
+### S3 Vector Bucket
+* [[S3 Vector Bucket]]
+* [[S3 Vectors API]]
+* [[S3 Vector Bucket Security]]
+* [[S3 Vector Bucket Performance]]
+
 ### Iceberg Integrations
 * [[Spark Iceberg Integration]]
 * [[Trino Iceberg Integration]]

@@ -1,0 +1,120 @@
+# S3 Vectors API
+
+What the SeaweedFS S3 Vectors API supports, and where it differs from AWS. For setup see [[S3 Vector Bucket]]; for permissions see [[S3 Vector Bucket Security]].
+
+## Operations
+
+Requests go to the S3 port, signed with SigV4 for the service `s3vectors`. Use an AWS CLI or SDK `s3vectors` client with its endpoint set to the SeaweedFS S3 address; every example on these pages was run with the AWS CLI and boto3.
+
+| Operation | Supported |
+|-----------|-----------|
+| `CreateVectorBucket`, `GetVectorBucket`, `ListVectorBuckets`, `DeleteVectorBucket` | yes |
+| `PutVectorBucketPolicy`, `GetVectorBucketPolicy`, `DeleteVectorBucketPolicy` | yes |
+| `CreateIndex`, `GetIndex`, `ListIndexes`, `DeleteIndex` | yes |
+| `PutVectors`, `GetVectors`, `ListVectors`, `DeleteVectors`, `QueryVectors` | yes |
+| `TagResource`, `UntagResource`, `ListTagsForResource` | no: HTTP 404 |
+| `UpdateIndexMode`, `PutVectorBucketDefaultIndexMode` | no: `ValidationException: unknown operation` |
+
+Every bucket and index can be addressed by name or by ARN. ARNs always use region `us-east-1` and account `000000000000`, e.g. `arn:aws:s3vectors:us-east-1:000000000000:bucket/media/index/movies`; an ARN with another partition, region or account, or a name that disagrees with the ARN, is rejected with `ValidationException`. The region a request is signed for is not checked.
+
+## Vector buckets
+
+* **Names**: 3 to 63 characters, lowercase letters, digits and hyphens, starting and ending with a letter or digit.
+* **Deleting** a bucket that still has indexes fails with `ConflictException`.
+* **Encryption**: `encryptionConfiguration` accepts `{"sseType": "AES256"}` and returns it from `GetVectorBucket`; `aws:kms` is rejected with `unsupported sseType "aws:kms"`. **The setting is only recorded: the index files are written without server-side encryption.** A `HeadObject` on an index data file in an `AES256` bucket shows no `ServerSideEncryption`, exactly as in a bucket without the setting.
+* A vector bucket is a table bucket with format `LANCE`, and its objects are visible through the S3 API under `vector/<index>/`.
+
+## Indexes
+
+```python
+s3v.create_index(
+    vectorBucketName="media", indexName="movies",
+    dataType="float32", dimension=384, distanceMetric="cosine",
+    metadataConfiguration={"nonFilterableMetadataKeys": ["description"]},
+)
+```
+
+* **Names**: lowercase letters, digits, `-` and `_`, starting with a letter or digit. The AWS CLI and SDKs require 3 to 63 characters before sending.
+* **`dataType`**: `float32` only (`only float32 vectors are supported`).
+* **`dimension`**: 1 to 4096 (`dimension must be 1..=4096`).
+* **`nonFilterableMetadataKeys`**: those keys are stored and returned, but a filter that names one is rejected with `metadata key "description" is not filterable`.
+* Deleting an index removes its vectors. An index created again under the same name starts empty and may have a different dimension or metric.
+
+## Distance metrics
+
+The metric is fixed when the index is created and used by every query; it is returned by `GetIndex` and in each `QueryVectors` response as `distanceMetric`. The metric name is not case-sensitive.
+
+| `distanceMetric` | `distance` in results | Example: query `[1, 0]` |
+|------------------|-----------------------|-------------------------|
+| `euclidean` (default when omitted) | **squared** Euclidean distance | `[3, 4]` from `[0, 0]` → `25.0` |
+| `cosine` | 1 − cosine similarity | `[10, 0]` → `0.0` |
+| `dotproduct` | 1 − dot product | `[2, 0]` → `-1.0`, `[1, 1]` → `0.0`, `[-1, 0]` → `2.0` |
+
+Results are ordered by ascending `distance`. `dotproduct` is a SeaweedFS addition; AWS offers `euclidean` and `cosine`. Any other name is rejected with `unknown distanceMetric`.
+
+## Writing vectors
+
+```python
+s3v.put_vectors(vectorBucketName="media", indexName="movies", vectors=[
+    {"key": "alien", "data": {"float32": [0.2, 0.8, 0.1]},
+     "metadata": {"genre": "scifi", "year": 1979, "cast": {"lead": "Weaver"}, "tags": ["space", "horror"]}},
+])
+```
+
+* **`PutVectors` is an upsert by key**: writing an existing key replaces its vector and metadata.
+* **A batch is all or nothing**: 1 to 500 vectors, and if any vector has the wrong dimension, or a key appears twice in the batch, the whole request fails with `ValidationException` and nothing is written.
+* **Metadata** is any JSON object: strings, numbers, booleans, arrays and nested objects come back unchanged. Keys may contain characters such as `'`.
+* **`DeleteVectors`** takes 1 to 500 keys.
+* The request body is limited to 32 MiB. A larger `PutVectors` is refused with `403 AccessDenied: authentication failed`, not with a size error. 500 vectors of 4096 dimensions fit (a 9.8 MiB body in our test).
+
+## Reading vectors
+
+* **`GetVectors`** takes 1 to 100 keys; keys that do not exist are left out of the result. Data and metadata are returned only when `returnData` / `returnMetadata` are set.
+* **`ListVectors`** pages through every vector: 500 per page by default, `maxResults` up to 1000, continued with `nextToken`. An invalid `nextToken` is rejected.
+* **Parallel listing**: pass `segmentCount` (up to 16) and a `segmentIndex` from 0 to `segmentCount - 1` to list one disjoint part of the index; the parts together hold every vector exactly once. `segmentIndex` without `segmentCount` is rejected.
+
+## Querying
+
+```python
+s3v.query_vectors(
+    vectorBucketName="media", indexName="movies",
+    queryVector={"float32": [0.15, 0.85, 0.15]}, topK=10,
+    filter={"$and": [{"genre": "scifi"}, {"year": {"$gte": 1978}}]},
+    returnDistance=True, returnMetadata=True,
+)
+```
+
+* **`topK`**: 1 to 10000. `topK` larger than the index returns every vector.
+* The query vector must have the index's dimension.
+* `distance` is in the result only with `returnDistance`, and `metadata` only with `returnMetadata`.
+* **Search is exact**: every query compares against every vector in the index; no approximate index is built.
+
+## Metadata filters
+
+| Filter | Matches |
+|--------|---------|
+| `{"genre": "scifi"}` | `genre` equals `"scifi"` |
+| `{"genre": {"$eq": "scifi"}}`, `{"$ne": ...}` | equal / not equal |
+| `{"year": {"$gt": 1977}}`, `$gte`, `$lt`, `$lte` | numeric comparison; the operand must be a number (`$gt expects a number`) |
+| `{"genre": {"$in": ["drama", "western"]}}`, `$nin` | equal to one of / none of the values |
+| `{"tags": {"$exists": true}}` | the key is present (or absent, with `false`) |
+| `{"$and": [ ... ]}`, `{"$or": [ ... ]}` | all / any of the sub-filters |
+| `{"genre": "scifi", "year": 2014}` | several keys in one object: all must match |
+
+Behaviour to know:
+
+* **Types are compared strictly.** `1`, `"1"`, `true` and `"true"` are four different values, for `$eq` as well as `$in` and `$nin`.
+* **Only top-level scalar values match.** A filter does not look inside arrays: with `"tags": ["space", "classic"]`, neither `{"tags": "space"}` nor `{"tags": {"$in": ["space"]}}` matches; only `$exists` sees the key. A dotted path such as `{"info.lang": "fr"}` does not reach into a nested object either.
+* An unknown operator is rejected (`unsupported operator $regex`), and so is a filter on a non-filterable key.
+
+## Errors
+
+| Error | When |
+|-------|------|
+| `ValidationException` (400) | invalid parameters, limits exceeded, invalid policy |
+| `AccessDeniedException` (403) | not allowed; see [[S3 Vector Bucket Security]] |
+| `AccessDenied` (403) | the credential is unknown or the signature is wrong |
+| `NotFoundException` (404) | bucket, index or policy does not exist |
+| `ConflictException` (409) | bucket or index already exists; bucket still has indexes |
+| `ServiceUnavailableException` (503) | no `weed-vector` engine is registered |
+| `InternalFailure` (500) | an engine error; the gateway logs it with `-v=1` (see [[S3 Vector Bucket#troubleshooting]]) |

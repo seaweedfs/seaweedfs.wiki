@@ -152,3 +152,4 @@ sequenceDiagram
 - [SeaweedFS Iceberg Catalog](SeaweedFS-Iceberg-Catalog) - Usage with Apache Spark, Trino, Dremio, and other engines.
 - [Iceberg Table Maintenance](Iceberg-Table-Maintenance) - Automated compaction, snapshot expiration, orphan removal, and manifest rewriting.
 - [S3 Tables Security](S3-Tables-Security) - IAM permissions and policy reference.
+- [S3 Vector Bucket](S3-Vector-Bucket) - The S3 Vectors API, stored as Lance tables in table buckets.

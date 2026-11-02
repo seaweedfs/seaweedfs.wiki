@@ -1,0 +1,305 @@
+# S3 Vector Bucket
+
+SeaweedFS serves the [Amazon S3 Vectors](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-vectors.html) API: vector buckets, vector indexes, and `PutVectors` / `QueryVectors` similarity search. Point the AWS CLI or an AWS SDK's `s3vectors` client at the SeaweedFS S3 endpoint and make the same calls; [[S3 Vectors API]] lists what differs from AWS.
+
+* [[S3 Vectors API]]: supported operations, distance metrics, metadata filters, limits
+* [[S3 Vector Bucket Security]]: who can do what, and vector bucket policies
+* [[S3 Vector Bucket Performance]]: the perf suite and measured numbers
+
+## How it works
+
+```
+ aws s3vectors / boto3 / any AWS SDK
+        │  SigV4, service name "s3vectors"
+        ▼
+ S3 gateway :8333  ── buckets, indexes and policies live in the filer catalog
+        │  gRPC, engine address looked up on the master
+        ▼
+ weed-vector  ── Lance catalog :9101 + S3 :8333 ──►  s3://<bucket>/vector/<index>/
+                                                       (one Lance dataset per index)
+```
+
+* **The S3 gateway** (`weed s3`, or the S3 server inside `weed server -s3` and `weed mini`) answers S3 Vectors requests on the normal S3 port. It tells them apart by the service name in the SigV4 credential scope: a request signed for `s3vectors` goes to the vectors API, everything else to the S3 API.
+* **The vector engine** is a separate process, `weed-vector`. It registers with the master, and the gateway finds it through the master on the first request that needs it. Bucket and policy operations work without it; index and vector operations need it.
+* **The data** is stored as [Lance](https://lancedb.com) datasets. A vector bucket is a table bucket with format `LANCE`, and each index is a Lance table in the bucket's `vector` namespace, stored under `s3://<bucket>/vector/<index>/`. The engine reaches it through the [[SeaweedFS Lance Catalog]] (`-s3.port.lance`, default `9101`, on by default) and the S3 port.
+
+**Queries are exact.** No approximate (ANN) index is built, so every query compares against all vectors of the index; recall@10 was 1.000 in every run of the perf suite. Query time grows with the size of the index; see [[S3 Vector Bucket Performance]].
+
+## Getting weed-vector
+
+`weed-vector` is not part of the release archives or the Docker images. Build it from source with Rust 1.94.1 or newer and `protoc`, which Lance's build scripts need:
+
+```bash
+sudo apt-get install -y protobuf-compiler     # Debian/Ubuntu; provides protoc
+git clone https://github.com/seaweedfs/seaweedfs.git
+cd seaweedfs
+cargo build --release --locked --manifest-path seaweed-vector/Cargo.toml -p weed-vector-server
+# the binary is seaweed-vector/target/release/weed-vector
+```
+
+Without `protoc` the build stops in `lance-encoding` with `Could not find protoc`.
+
+## Quick start
+
+**1. Start SeaweedFS with an S3 identity.** `weed mini` turns the two variables into an identity with admin rights:
+
+```bash
+export AWS_ACCESS_KEY_ID=admin
+export AWS_SECRET_ACCESS_KEY=admin-secret
+weed mini -dir=/data/seaweedfs
+```
+
+**2. Start the engine in another terminal**, pointing it at the master and at the Lance catalog, and giving it the same identity:
+
+```bash
+weed-vector --masters localhost:9333 --namespace http://localhost:9101 \
+  --storage-option aws_access_key_id=admin \
+  --storage-option aws_secret_access_key=admin-secret
+```
+
+The engine needs a real S3 identity: it reads and writes the Lance files over S3 with it, and authenticates to the Lance catalog with it. A SeaweedFS with no identities at all does not work: `CreateIndex` then fails with `InternalFailure`.
+
+**3. Create a bucket and an index, write vectors, query:**
+
+```bash
+export AWS_ACCESS_KEY_ID=admin
+export AWS_SECRET_ACCESS_KEY=admin-secret
+export AWS_DEFAULT_REGION=us-east-1
+
+aws s3vectors create-vector-bucket --endpoint-url http://localhost:8333 \
+  --vector-bucket-name media
+
+aws s3vectors create-index --endpoint-url http://localhost:8333 \
+  --vector-bucket-name media --index-name movies \
+  --data-type float32 --dimension 3 --distance-metric cosine
+
+aws s3vectors put-vectors --endpoint-url http://localhost:8333 \
+  --vector-bucket-name media --index-name movies \
+  --vectors '[
+    {"key": "star-wars", "data": {"float32": [0.1, 0.9, 0.2]}, "metadata": {"genre": "scifi", "year": 1977}},
+    {"key": "alien",     "data": {"float32": [0.2, 0.8, 0.1]}, "metadata": {"genre": "scifi", "year": 1979}},
+    {"key": "amelie",    "data": {"float32": [0.9, 0.1, 0.3]}, "metadata": {"genre": "romance", "year": 2001}}
+  ]'
+
+aws s3vectors query-vectors --endpoint-url http://localhost:8333 \
+  --vector-bucket-name media --index-name movies \
+  --query-vector '{"float32": [0.15, 0.85, 0.15]}' --top-k 2 \
+  --return-distance --return-metadata
+```
+
+```json
+{
+    "vectors": [
+        {
+            "distance": 0.0029967427,
+            "key": "star-wars",
+            "metadata": {
+                "genre": "scifi",
+                "year": 1977
+            }
+        },
+        {
+            "distance": 0.0037363768,
+            "key": "alien",
+            "metadata": {
+                "genre": "scifi",
+                "year": 1979
+            }
+        }
+    ],
+    "distanceMetric": "cosine"
+}
+```
+
+With a metadata filter, only vectors from 1978 on are candidates:
+
+```bash
+aws s3vectors query-vectors --endpoint-url http://localhost:8333 \
+  --vector-bucket-name media --index-name movies \
+  --query-vector '{"float32": [0.15, 0.85, 0.15]}' --top-k 2 \
+  --filter '{"year": {"$gte": 1978}}' --return-metadata
+```
+
+```json
+{
+    "vectors": [
+        {
+            "key": "alien",
+            "metadata": {
+                "genre": "scifi",
+                "year": 1979
+            }
+        },
+        {
+            "key": "amelie",
+            "metadata": {
+                "genre": "romance",
+                "year": 2001
+            }
+        }
+    ],
+    "distanceMetric": "cosine"
+}
+```
+
+`get-vectors`, `list-vectors` and `delete-vectors` work the same way.
+
+**The same with boto3:**
+
+```python
+import boto3
+
+s3v = boto3.client(
+    "s3vectors",
+    endpoint_url="http://localhost:8333",
+    aws_access_key_id="admin",
+    aws_secret_access_key="admin-secret",
+    region_name="us-east-1",
+)
+
+s3v.create_vector_bucket(vectorBucketName="books")
+s3v.create_index(
+    vectorBucketName="books", indexName="titles",
+    dataType="float32", dimension=4, distanceMetric="euclidean",
+    metadataConfiguration={"nonFilterableMetadataKeys": ["summary"]},
+)
+s3v.put_vectors(
+    vectorBucketName="books", indexName="titles",
+    vectors=[
+        {"key": "dune", "data": {"float32": [0.9, 0.1, 0.0, 0.2]},
+         "metadata": {"genre": "scifi", "pages": 412, "summary": "Desert planet politics."}},
+        {"key": "emma", "data": {"float32": [0.1, 0.9, 0.3, 0.0]},
+         "metadata": {"genre": "classic", "pages": 474, "summary": "Matchmaking in Highbury."}},
+        {"key": "neuromancer", "data": {"float32": [0.8, 0.2, 0.1, 0.3]},
+         "metadata": {"genre": "scifi", "pages": 271, "summary": "Cyberspace heist."}},
+    ],
+)
+
+result = s3v.query_vectors(
+    vectorBucketName="books", indexName="titles",
+    queryVector={"float32": [0.85, 0.15, 0.05, 0.25]}, topK=3,
+    filter={"$and": [{"genre": {"$eq": "scifi"}}, {"pages": {"$lt": 400}}]},
+    returnDistance=True, returnMetadata=True,
+)
+for hit in result["vectors"]:
+    print(hit["key"], round(hit["distance"], 4), hit["metadata"])
+```
+
+```
+neuromancer 0.01 {'genre': 'scifi', 'pages': 271, 'summary': 'Cyberspace heist.'}
+```
+
+`summary` is non-filterable: it is stored and returned, but a filter on it is rejected.
+
+## Running the engine
+
+| Flag | Environment variable | Default | Meaning |
+|------|----------------------|---------|---------|
+| `--masters` | `WEED_VECTOR_MASTERS` | none | Comma-separated master addresses to register with. Without it the gateway never finds the engine. |
+| `--namespace` | `WEED_VECTOR_NAMESPACE` | `http://localhost:8888/lance` | The Lance catalog URL. Set it to the S3 server's Lance port, e.g. `http://localhost:9101`; the default does not work with `weed mini` or `weed server`. |
+| `--listen` | `WEED_VECTOR_LISTEN` | `127.0.0.1:8080` | gRPC address. This is the address registered on the master, so the gateway must be able to reach it. |
+| `--storage-option key=value` | | none | Repeatable. `aws_access_key_id` and `aws_secret_access_key` are used for S3 data access and for the Lance catalog. |
+| `--read-cache-mb` | `WEED_VECTOR_READ_CACHE_MB` | `512` | Memory for caching reads of the index's (write-once) data files, in MiB. `0` disables it. |
+
+* **Port clash with `weed server`.** Its volume server uses `8080` and `18080` (gRPC), so start the engine with another address, e.g. `--listen 127.0.0.1:8090`. With the default it exits with `Address already in use (os error 98)`. `weed mini` puts its volume server on `9340`, so the default is free there.
+* **Engine on another host.** With a wildcard address such as `--listen 0.0.0.0:8090`, the engine registers the IP it uses to reach the first master.
+
+* **A standby engine.** The gateway sends every request to one registered engine at a time. Start a second engine (with its own `--listen`) and it takes over when the first stops: in our test, queries kept succeeding right after the engine in use was stopped.
+
+## Limits
+
+| What | Limit |
+|------|-------|
+| Data type | `float32` only |
+| Dimension | 1 to 4096 |
+| Distance metric | `euclidean` (default), `cosine`, `dotproduct` |
+| Vectors per `PutVectors` | 1 to 500 |
+| Keys per `GetVectors` | 1 to 100 |
+| Keys per `DeleteVectors` | 1 to 500 |
+| `topK` | 1 to 10000 |
+| `ListVectors` page | 500 by default, `maxResults` up to 1000 |
+| `ListVectors` segments | up to 16 |
+| `ListVectorBuckets` / `ListIndexes` `maxResults` | up to 500 |
+| Request body | 32 MiB |
+
+Bucket names are 3 to 63 lowercase letters, digits and hyphens, starting and ending with a letter or digit. Index names use lowercase letters, digits, `-` and `_`, and start with a letter or digit. See [[S3 Vectors API]] for the details.
+
+## Reading an index with LanceDB
+
+Each index is an ordinary Lance table in namespace `[<bucket>, "vector"]`, so Lance tools can read it through the [[SeaweedFS Lance Catalog]]. The catalog takes the S3 credential as an `x-api-key` header of the form `access_key:secret_key`:
+
+```python
+import lancedb
+
+db = lancedb.connect_namespace(
+    "rest",
+    {"uri": "http://localhost:9101", "header.x-api-key": "admin:admin-secret"},
+    storage_options={
+        "aws_endpoint": "http://localhost:8333",
+        "allow_http": "true",
+        "aws_access_key_id": "admin",
+        "aws_secret_access_key": "admin-secret",
+        "aws_region": "us-east-1",
+    },
+)
+table = db.open_table("docs", namespace_path=["interop", "vector"])
+print(db.list_tables(namespace_path=["interop", "vector"]).tables)
+print(table.schema)
+print(table.search([1, 0, 0]).limit(1).to_list())
+```
+
+For an index `docs` (dimension 3, `cosine`) in bucket `interop`, holding two vectors:
+
+```
+['interop$vector$docs']
+key: string not null
+vector: fixed_size_list<item: float>[3] not null
+  child 0, item: float
+  -- field metadata --
+  distance_metric: 'COSINE'
+metadata: large_binary
+  -- field metadata --
+  ARROW:extension:name: 'lance.json'
+[{'key': 'a', 'vector': [1.0, 0.0, 0.0], 'metadata': '{"lang":"en"}', '_distance': 0.0}]
+```
+
+The table has three columns: `key`, `vector` (with the metric in the field metadata) and `metadata` (JSON).
+
+**Treat it as read-only from Lance.** The catalog refuses to drop, rename, register or deregister tables in the `vector` namespace (`the vector namespace of a vector bucket is read-only; manage its indexes through S3 Vectors`). Appending rows with LanceDB does reach the dataset, and the S3 Vectors API then returns them, but such writes bypass the API and its validation.
+
+## Troubleshooting
+
+Start the S3 server (or `weed mini` / `weed server`) with `-v=1` to see the vectors log lines. When the engine registers, the master logs:
+
+```
+Cluster: vector node 127.0.0.1:8080 added to group ''
+```
+
+and on the first request that needs the engine, the gateway logs:
+
+```
+S3 Vectors: discovered weed-vector at 127.0.0.1:8080 via master 172.17.0.3:9333
+```
+
+| Symptom | Cause |
+|---------|-------|
+| `ServiceUnavailableException: vector service unavailable` on `CreateIndex`, `PutVectors` or `QueryVectors` | No engine is registered: it is not running, it has no `--masters`, or it exited (for example on a busy `--listen` port). Bucket operations keep working. |
+| `InternalFailure: internal error` on `CreateIndex`, and with `-v=1` the gateway logs `S3 Vectors: engine error: ... 403 Forbidden for url (http://localhost:9101/v1/table/.../declare)` | The engine has no credential for the Lance catalog. Pass `--storage-option aws_access_key_id=...` and `--storage-option aws_secret_access_key=...`. |
+| The same, with `401 Unauthorized` | The engine's access key is unknown or its secret is wrong. |
+| The same, with `500 Internal Server Error for url (http://localhost:8888/lance/v1/table/...)` | `--namespace` was left at its default; point it at the Lance port, e.g. `http://localhost:9101`. |
+| The same, with `Failed to get AWS credentials: CredentialsNotLoaded` | The engine has no storage credential at all (seen on a SeaweedFS without identities). |
+| `weed-vector` exits with `Address already in use (os error 98)` | The `--listen` port is taken; see the port clash note above. |
+| `PutVectors` fails with `403 AccessDenied: authentication failed` although the credential is right | The request body is over 32 MiB. Send fewer vectors per call. |
+| A plain HTTP request to `/ListVectorBuckets` gets `405` | Only requests signed for the `s3vectors` service reach the vectors API. Use an AWS CLI or SDK `s3vectors` client. |
+
+A failed `CreateIndex` leaves no index behind, so it is safe to retry once the engine is fixed.
+
+## Monitoring
+
+S3 Vectors requests are counted in the S3 server's Prometheus metrics, with the operation in the `type` label as `s3vectors.<Operation>`. Enable them with `-metricsPort`; the listener binds to the server's IP address, not to `localhost`.
+
+```
+SeaweedFS_s3_request_total{bucket="",code="200",type="s3vectors.QueryVectors"} 1
+SeaweedFS_s3_request_seconds_bucket{bucket="",type="s3vectors.CreateIndex",le="0.0001"} 0
+SeaweedFS_s3_in_flight_requests{type="s3vectors.QueryVectors"} 0
+```

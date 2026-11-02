@@ -138,6 +138,7 @@ Table buckets show the format they hold and the endpoint that serves them. For a
 
 ## See also
 
+- [[S3 Vector Bucket]]: a vector bucket's indexes are Lance tables in its `vector` namespace; this catalog serves them but refuses to drop, rename or re-register them
 - [[LanceDB Integration]]
 - [[Spark Lance Integration]]
 - [[DuckDB Lance Integration]]
