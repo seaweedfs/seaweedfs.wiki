@@ -27,17 +27,16 @@ SeaweedFS serves the [Amazon S3 Vectors](https://docs.aws.amazon.com/AmazonS3/la
 
 ## Getting weed-vector
 
-`weed-vector` is not part of the release archives or the Docker images. Build it from source with Rust 1.94.1 or newer and `protoc`, which Lance's build scripts need:
+No release or published Docker image includes `weed-vector` yet. Build it from source with Rust 1.94.1 or newer, running cargo inside `seaweed-vector/`. The workspace points Lance's build scripts at a bundled `protoc`, so no system `protoc` is needed:
 
 ```bash
-sudo apt-get install -y protobuf-compiler     # Debian/Ubuntu; provides protoc
 git clone https://github.com/seaweedfs/seaweedfs.git
-cd seaweedfs
-cargo build --release --locked --manifest-path seaweed-vector/Cargo.toml -p weed-vector-server
-# the binary is seaweed-vector/target/release/weed-vector
+cd seaweedfs/seaweed-vector
+cargo build --release --locked -p weed-vector-server
+# the binary is target/release/weed-vector
 ```
 
-Without `protoc` the build stops in `lance-encoding` with `Could not find protoc`.
+Building from another directory with `--manifest-path` skips that setting. The build then needs `protoc` on `PATH` (or `PROTOC` set), or it stops in `lance-encoding` with `Could not find protoc`.
 
 ## Quick start
 

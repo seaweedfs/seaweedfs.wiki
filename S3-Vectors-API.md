@@ -93,18 +93,20 @@ s3v.query_vectors(
 
 | Filter | Matches |
 |--------|---------|
-| `{"genre": "scifi"}` | `genre` equals `"scifi"` |
-| `{"genre": {"$eq": "scifi"}}`, `{"$ne": ...}` | equal / not equal |
+| `{"genre": "scifi"}` | `genre` equals `"scifi"`, or is an array that holds `"scifi"` |
+| `{"genre": {"$eq": "scifi"}}`, `{"$ne": ...}` | equal / not equal; for an array, holds / does not hold the value |
 | `{"year": {"$gt": 1977}}`, `$gte`, `$lt`, `$lte` | numeric comparison; the operand must be a number (`$gt expects a number`) |
-| `{"genre": {"$in": ["drama", "western"]}}`, `$nin` | equal to one of / none of the values |
+| `{"genre": {"$in": ["drama", "western"]}}`, `$nin` | equal to (for an array, holds) one of / none of the values |
 | `{"tags": {"$exists": true}}` | the key is present (or absent, with `false`) |
 | `{"$and": [ ... ]}`, `{"$or": [ ... ]}` | all / any of the sub-filters |
 | `{"genre": "scifi", "year": 2014}` | several keys in one object: all must match |
 
 Behaviour to know:
 
-* **Types are compared strictly.** `1`, `"1"`, `true` and `"true"` are four different values, for `$eq` as well as `$in` and `$nin`.
-* **Only top-level scalar values match.** A filter does not look inside arrays: with `"tags": ["space", "classic"]`, neither `{"tags": "space"}` nor `{"tags": {"$in": ["space"]}}` matches; only `$exists` sees the key. A dotted path such as `{"info.lang": "fr"}` does not reach into a nested object either.
+* **Arrays match by their elements.** With `"tags": ["space", "classic"]`, `{"tags": "space"}`, `{"tags": {"$eq": "classic"}}` and `{"tags": {"$in": ["prison", "space"]}}` all match. `$ne` and `$nin` are their opposites, so `{"tags": {"$ne": "space"}}` does not match. `$gt`, `$gte`, `$lt` and `$lte` do not look inside arrays: `{"scores": {"$gt": 2}}` does not match `"scores": [1, 2.5]`.
+* **Types are compared strictly**, inside arrays too. `1`, `"1"`, `true` and `"true"` are four different values: `{"scores": 1}` matches `[1, 2.5]` but not `["1", "2.5"]`, and `{"flags": true}` matches `[true]` but not `["true"]`.
+* **Nested objects are not searched.** A dotted path such as `{"info.lang": "fr"}` matches nothing, and `{"info": {"lang": "fr"}}` is rejected with `unsupported operator lang`.
+* Array matching needs a gateway and a `weed-vector` of the same release. With an older `weed-vector`, a number or boolean can also match a string element with the same text.
 * An unknown operator is rejected (`unsupported operator $regex`), and so is a filter on a non-filterable key.
 
 ## Errors
