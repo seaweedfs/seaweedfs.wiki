@@ -8,16 +8,33 @@ SeaweedFS serves the [Amazon S3 Vectors](https://docs.aws.amazon.com/AmazonS3/la
 
 ## How it works
 
+```mermaid
+flowchart LR
+    client["AWS CLI, boto3,<br/>any AWS SDK"]
+    vapi["<b>S3 Vectors API</b><br/>S3 port 8333<br/>signed for s3vectors"]
+    engine["<b>weed-vector</b><br/>gRPC port 8090"]
+    catalog["<b>Lance catalog</b><br/>port 9101"]
+    sapi["<b>S3 API</b><br/>S3 port 8333<br/>signed for s3"]
+    store[("<b>filer and<br/>volume servers</b>")]
+
+    client -->|"requests"| vapi
+    vapi -->|"bucket and<br/>policy records"| store
+    vapi -->|"index and vector<br/>operations"| engine
+    engine -->|"opens the index's<br/>Lance table"| catalog
+    engine -->|"reads and writes<br/>Lance files"| sapi
+    catalog -->|"table records"| store
+    sapi -->|"s3://bucket/vector/index/"| store
+    master["<b>master</b><br/>port 9333"]
+    engine -.->|"registers"| master
+    vapi -.->|"finds the engine"| master
+
+    classDef s3server fill:#dbeafe,stroke:#2563eb,color:#0f172a
+    classDef other fill:#f1f5f9,stroke:#64748b,color:#0f172a
+    class vapi,sapi,catalog s3server
+    class client,engine,master,store other
 ```
- aws s3vectors / boto3 / any AWS SDK
-        │  SigV4, service name "s3vectors"
-        ▼
- S3 gateway :8333  ── buckets, indexes and policies live in the filer catalog
-        │  gRPC, engine address looked up on the master
-        ▼
- weed-vector  ── Lance catalog :9101 + S3 :8333 ──►  s3://<bucket>/vector/<index>/
-                                                       (one Lance dataset per index)
-```
+
+The blue boxes all run in the S3 server process. Each index is one Lance dataset under `s3://<bucket>/vector/<index>/`.
 
 * **The S3 gateway** (`weed s3`, or the S3 server inside `weed server -s3` and `weed mini`) answers S3 Vectors requests on the normal S3 port. It tells them apart by the service name in the SigV4 credential scope: a request signed for `s3vectors` goes to the vectors API, everything else to the S3 API.
 * **The vector engine** is a separate process, `weed-vector`. It registers with the master, and the gateway finds it through the master on the first request that needs it. Bucket and policy operations work without it; index and vector operations need it.
