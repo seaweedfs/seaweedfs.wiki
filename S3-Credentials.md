@@ -140,9 +140,11 @@ services:
 Identities can have different permission levels:
 - `Admin`: Full access to all S3 operations
 - `Read`: Read-only access
-- `Write`: Read and write access
-- `Read_ACP`: Read access control permissions
-- `Write_ACP`: Write access control permissions
+- `Write`: Upload, copy and delete objects (does not include `Read`)
+- `ReadAcp`: Read access control lists
+- `WriteAcp`: Write access control lists
+
+Since 4.49 an upload, copy or multipart upload that sets an ACL with `x-amz-acl` or `x-amz-grant-*` needs `WriteAcp` as well as `Write`, even when the ACL is `private`. Some clients (Nextcloud, Outline) send `x-amz-acl: private` on every upload, so their key needs `WriteAcp`. An identity with `WriteAcp` can also make objects public with `public-read`; a bucket policy that denies public canned ACLs on `s3:PutObject` and `s3:PutObjectAcl` (condition key `s3:x-amz-acl`) prevents that.
 
 ### Multiple Credentials
 Each identity can have multiple access key/secret key pairs:
@@ -352,7 +354,7 @@ If no S3 credentials have been configured through any of the methods above (conf
 As soon as **at least one identity** is configured using any method:
 1. **Authentication is automatically enabled** globally for the S3 gateway.
 2. **Anonymous access is restricted**: All requests will require valid credentials by default.
-3. To allow specific anonymous access to certain buckets after authentication is enabled, you must use [[S3-CORS]] or bucket-level policies.
+3. To allow specific anonymous access after authentication is enabled, use bucket policies or public ACLs: a `public-read` bucket ACL, or, since 4.49, a `public-read` object ACL (setting one needs `WriteAcp`). [[S3-CORS]] only controls which browser origins may call the gateway; it does not grant access.
 
 ### Toggling Behavior
 
