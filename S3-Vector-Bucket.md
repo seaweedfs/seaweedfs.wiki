@@ -222,9 +222,13 @@ neuromancer 0.1 {'genre': 'scifi', 'pages': 271, 'summary': 'Cyberspace heist.'}
 | `--listen` | `WEED_VECTOR_LISTEN` | `127.0.0.1:8090` | gRPC address. This is the address registered on the master, so the gateway must be able to reach it. |
 | `--storage-option key=value` | | none | Repeatable. `aws_access_key_id` and `aws_secret_access_key` are used for S3 data access and for the Lance catalog. Needed when the S3 server has identities. |
 | `--read-cache-mb` | `WEED_VECTOR_READ_CACHE_MB` | `512` | Memory for caching reads of the index's (write-once) data files, in MiB. `0` disables it. |
+| `--filer-signing-key` | `WEED_FILER_SIGNING_KEY` | none | The cluster's `jwt.filer_signing.key`. The Lance catalog vends credentials that can write index data only to a caller holding it. |
+| `--security-toml` | `WEED_VECTOR_SECURITY_TOML` | found like `weed` does | The cluster's `security.toml`, for gRPC TLS. Without it the engine looks in `--config-dir`, `.`, `~/.seaweedfs`, `/usr/local/etc/seaweedfs` and `/etc/seaweedfs`. |
+| `--config-dir` | `WEED_VECTOR_CONFIG_DIR` | none | The directory `weed -config_dir` names, searched first for `security.toml`. `~` is expanded. |
 
 * **Ports.** The default `8090` is free next to `weed mini` and `weed server`, whose volume server uses `8080`. If the port is taken, `weed-vector` exits with `Error: listen on 127.0.0.1:8090` and `Address already in use (os error 98)`; pass another `--listen`.
 * **Engine on another host.** With a wildcard address such as `--listen 0.0.0.0:8090`, the engine registers the IP it uses to reach the first master.
+* **gRPC TLS.** With TLS configured in `security.toml`, the engine serves with `[grpc.vector]` and dials masters with `[grpc.client]`. The master's certificate must chain to `grpc.ca`, and its common name or a DNS SAN must pass `grpc.client.master_allowed_server_commonNames` (else `grpc.client.allowed_server_commonNames`, else `grpc.allowed_server_commonNames`) when one is set, as for `weed` clients. `WEED_GRPC_*` environment variables override the file.
 
 * **A standby engine.** The gateway sends every request to one registered engine at a time. Start a second engine (with its own `--listen`) and it takes over when the first stops: in our test, queries kept succeeding right after the engine in use was stopped.
 
