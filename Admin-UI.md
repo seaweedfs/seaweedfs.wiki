@@ -496,7 +496,7 @@ Web-based file system interface:
 - Sort by name, size, or modification date
 
 **File Operations**:
-- **Upload**: Single or multiple file upload with progress tracking
+- **Upload**: Single or multiple file upload with progress tracking, or a whole folder with its subfolders (empty subfolders are skipped)
 - **Download**: Direct file download or streaming
 - **Delete**: Remove files and folders with confirmation
 - **Create Folders**: New directory creation
@@ -504,7 +504,7 @@ Web-based file system interface:
 - **Copy/Move**: File management operations
 
 **Advanced Features**:
-- Drag-and-drop file upload
+- Drag-and-drop file and folder upload
 - Bulk selection for batch operations
 - File property viewing (size, permissions, metadata)
 - Preview for supported file types

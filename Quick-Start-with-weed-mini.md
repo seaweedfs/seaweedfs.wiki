@@ -217,6 +217,7 @@ aws --endpoint-url $S3_ENDPOINT s3 ls s3://my-bucket/
 - **URL**: http://localhost:8888
 - **Purpose**: Hierarchical file system browser
 - **View and manage files** with directory structure
+- **Upload** files or a whole folder, by picker or drag and drop
 
 ### Master UI
 - **URL**: http://localhost:9333
