@@ -36,6 +36,23 @@ A policy document consists of a list of statements:
 - **Resource**: The resource ARN (supports wildcards).
 - **Condition**: (Optional) extra conditions for the rule.
 
+### Policy validation
+
+`PutTableBucketPolicy` and `PutTablePolicy` refuse a policy with a condition that could not be enforced, answering `400 InvalidRequest`:
+
+| Policy content | Message |
+|----------------|---------|
+| An unsupported condition operator, e.g. `StringEqualsIfExists` | `condition operator "StringEqualsIfExists" is not supported` |
+| An operator with no keys, e.g. `"StringEquals": {}` | `condition StringEquals needs at least one key` |
+| A condition key the server never supplies, e.g. `aws:SourceIp` | `condition key "aws:SourceIp" is not supported in a table policy` |
+| A value the operator cannot read: `null`, an object, an empty list, `NaN` or `±Inf`; a non-number for `Numeric*`, a non-RFC 3339 time for `Date*`, anything but `true`/`false` for `Bool` and `Null`, a non-IP/CIDR for `IpAddress` | `condition NumericLessThan on "..." needs values NumericLessThan can read (...)` |
+| An Allow whose `Condition` is `null` | `an Allow statement's Condition must not be null` |
+| A `Condition` written twice in one statement, or under two spellings (`Condition` and `condition`) | `a statement's Condition must be under one key, spelled Condition` |
+
+Supported condition keys: `s3tables:namespace`, `s3tables:tableName`, `s3tables:tableBucketName`, `s3tables:SSEAlgorithm`, `s3tables:KMSKeyArn`, `s3tables:StorageClass`, `aws:TagKeys`, and the tag keys `aws:RequestTag/<key>`, `aws:ResourceTag/<key>`, `s3tables:TableBucketTag/<key>`, `s3vectors:VectorBucketTag/<key>`.
+
+Policies stored by an earlier version that contain such a condition fail safe: an Allow statement with one never grants, and a Deny statement with one always applies. The server logs a warning naming the resource ARN.
+
 ---
 
 ## Supported Actions
