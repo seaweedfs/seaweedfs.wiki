@@ -21,17 +21,17 @@ flowchart TB
     gateway["<b>S3 gateway</b><br/>S3, S3 Tables and S3 Vectors APIs on the S3 port"]
     subgraph buckets [" "]
         direction LR
-        normal["<b>normal bucket</b><br/>objects"]
-        vector["<b>vector bucket</b><br/>a table bucket with format LANCE"]
         table["<b>table bucket</b><br/>Iceberg or Lance tables"]
+        vector["<b>vector bucket</b><br/>a table bucket with format LANCE"]
+        normal["<b>normal bucket</b><br/>objects"]
     end
     engine["<b>weed-vector</b><br/>exact search over the index"]
     filers[("<b>filers</b><br/>file metadata")]
     volumes[("<b>volume servers</b><br/>file chunks")]
     client -->|"S3, S3 Tables and S3 Vectors requests"| gateway
-    gateway --> normal
-    gateway --> vector
     gateway --> table
+    gateway --> vector
+    gateway --> normal
     vector -->|"index and vector operations"| engine
     engine -->|"table and file metadata"| filers
     engine -->|"file chunks"| volumes
