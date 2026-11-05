@@ -25,7 +25,7 @@ flowchart TB
         vector["<b>vector bucket</b><br/>a table bucket with format LANCE"]
         normal["<b>normal bucket</b><br/>objects"]
     end
-    engine["<b>weed-vector</b><br/>exact search over the index"]
+    engine["<b>weed-vector</b><br/>similarity search over the index"]
     filers[("<b>filers</b><br/>file metadata")]
     volumes[("<b>volume servers</b><br/>file chunks")]
     client -->|"S3, S3 Tables and S3 Vectors requests"| gateway
@@ -49,7 +49,7 @@ The gateway serves all three bucket kinds on the S3 port. A vector bucket is a t
 * **The vector engine** is a separate process, `weed-vector`. It registers with the master, and the gateway finds it through the master on the first request that needs it. Bucket and policy operations work without it; index and vector operations need it. Several can register: the open-source gateway sends its requests to one at a time, and SeaweedFS Enterprise spreads each index and its queries over them (see [[S3 Vector Bucket Performance#beyond-one-engine]]).
 * **The data** is stored as [Lance](https://lancedb.com) datasets. A vector bucket is a table bucket with format `LANCE`, and each index is a Lance table in the bucket's `vector` namespace, stored under `s3://<bucket>/vector/<index>/`. The engine reaches it through the [[SeaweedFS Lance Catalog]] (`-s3.port.lance`, default `9101`, on by default) and the S3 port.
 
-**Queries are exact.** No approximate (ANN) index is built, so every query compares against all vectors of the index; recall@10 was 1.000 in every run of the perf suite. Query time grows with the size of the index; see [[S3 Vector Bucket Performance]].
+**Queries are exact until a vector index is built.** Without one, every query compares against all vectors of the index, and recall@10 was 1.000 in every such run of the perf suite. The [[Lance Maintenance Worker]]'s `lance_vector_index` job builds an approximate (ANN) index, IVF, once an index holds at least `min_rows` vectors (50,000 by default). From then on a query searches a tenth of the index's partitions, at least 8, and up to four times that many when that leaves it short of `topK` results. It returns only what it finds in those partitions, so a filter that few vectors match can return fewer results than exist ([[S3 Vectors API]] has numbers). Vectors written after the build are still returned, and the worker's `lance_optimize_indices` job brings them into the index. Like every worker job, both start disabled. See [[S3 Vector Bucket Performance#through-a-vector-index]] for measurements.
 
 ## Getting weed-vector
 
@@ -248,6 +248,7 @@ neuromancer 0.1 {'genre': 'scifi', 'pages': 271, 'summary': 'Cyberspace heist.'}
 | `--listen` | `WEED_VECTOR_LISTEN` | `127.0.0.1:8090` | gRPC address. This is the address registered on the master, so the gateway must be able to reach it. |
 | `--storage-option key=value` | | none | Repeatable. `aws_access_key_id` and `aws_secret_access_key` are used for S3 data access and for the Lance catalog. Needed when the S3 server has identities. |
 | `--read-cache-mb` | `WEED_VECTOR_READ_CACHE_MB` | `512` | Memory for caching reads of the index's (write-once) data files, in MiB. `0` disables it. |
+| `--nprobes` | `WEED_VECTOR_NPROBES` | a tenth of the partitions, at least 8 | Partitions every query searches in a vector index, in place of the default. For measurements; `0` is rejected. |
 | `--filer-signing-key` | `WEED_FILER_SIGNING_KEY` | none | The cluster's `jwt.filer_signing.key`. The Lance catalog vends credentials that can write index data only to a caller holding it. |
 | `--security-toml` | `WEED_VECTOR_SECURITY_TOML` | found like `weed` does | The cluster's `security.toml`, for gRPC TLS. Without it the engine looks in `--config-dir`, `.`, `~/.seaweedfs`, `/usr/local/etc/seaweedfs` and `/etc/seaweedfs`. |
 | `--config-dir` | `WEED_VECTOR_CONFIG_DIR` | none | The directory `weed -config_dir` names, searched first for `security.toml`. `~` is expanded. |

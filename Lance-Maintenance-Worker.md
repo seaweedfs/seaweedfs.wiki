@@ -79,10 +79,13 @@ If detection reports nothing at all, credentials are the first thing to check: a
 | Job type | What it does | Detected from |
 |----------|--------------|---------------|
 | `lance_compact` | merges small fragments | fragment count |
+| `lance_vector_index` | builds the vector index of an S3 Vectors table that has none | row count |
 | `lance_optimize_indices` | extends indices to cover rows written after they were built | rows no index covers |
 | `lance_cleanup_versions` | removes old versions and the files only they referenced | version count and age |
 
-**`lance_optimize_indices` is the one that matters most**, and has no Iceberg equivalent. Rows written after an index was built are not covered by it, so a vector search silently misses them. It is a correctness problem wearing a performance problem's clothes.
+**`lance_optimize_indices` is the one that matters most**, and has no Iceberg equivalent. Rows written after an index was built are not covered by it. A query through the [[S3 Vector Bucket]] API still returns them, because rows outside the index are searched without it; this job is what brings them into the index.
+
+**S3 Vectors tables** (the tables in a vector bucket's `vector` namespace, one per index) get two more rules. `lance_vector_index` builds a table's IVF index once it holds `min_rows` rows and has no index. `lance_optimize_indices` then extends that index when the uncovered rows exceed a tenth of the indexed rows or `max_unindexed_rows`, whichever is smaller, and trains it again, with partitions for the current row count, once the table has grown to four times the rows it was sized for. Both jobs may run for up to an hour.
 
 Each job type has a settings form in the admin UI, rendered from the worker's descriptor:
 
@@ -90,6 +93,7 @@ Each job type has a settings form in the admin UI, rendered from the worker's de
 |---------|-----|---------|
 | `min_fragments` | compact | 8 |
 | `target_rows_per_fragment` | compact | 1048576 |
+| `min_rows` | vector index | 50000 |
 | `max_unindexed_rows` | optimize indices | 100000 |
 | `retain_hours` | cleanup | 168 |
 | `min_versions_to_keep` | cleanup | 5 |

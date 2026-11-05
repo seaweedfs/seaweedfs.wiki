@@ -99,10 +99,10 @@ s3v.query_vectors(
 )
 ```
 
-* **`topK`**: 1 to 10000. `topK` larger than the index returns every vector.
+* **`topK`**: 1 to 10000. `topK` larger than the index returns every vector, as long as no vector index is built (see the last point).
 * The query vector must have the index's dimension.
 * `distance` is in the result only with `returnDistance`, and `metadata` only with `returnMetadata`.
-* **Search is exact**: every query compares against every vector in the index; no approximate index is built.
+* **Search is exact until a vector index is built**: without one, every query compares against every vector in the index. Once the [[Lance Maintenance Worker]] has built an approximate index (from 50,000 vectors by default), a query searches part of it (see [[S3 Vector Bucket#how-it-works]]) and returns only what it finds there, so a `topK` near the size of the index, or a filter that few vectors match, can return fewer results than exist. In a test with 4,000 vectors in 63 partitions, `topK` 4000 returned 2,173 vectors, and a filter that 400 vectors matched returned 210 of them for `topK` 500.
 
 ## Metadata filters
 

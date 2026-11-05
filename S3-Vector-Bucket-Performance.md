@@ -4,12 +4,12 @@ Measured numbers for [[S3 Vector Bucket]]s, and how to reproduce them with the p
 
 ## The perf suite
 
-`test/s3vectors/perf_test.py` starts a local cluster (master, volume server, filer, S3 gateway and `weed-vector`), loads random vectors through the S3 Vectors API and times every data-plane operation. It checks correctness, not speed: recall is checked against an exact search done in the client, and every listing must return every vector.
+`test/s3vectors/perf_test.py` starts a local cluster (master, volume server, filer, S3 gateway and `weed-vector`), loads random vectors through the S3 Vectors API and times every data-plane operation. It checks correctness, not speed: recall is checked against an exact search done in the client (with `PERF_INDEX` it is reported, not asserted), and every listing must return every vector.
 
 ```bash
 cd test/s3vectors
 pip install -r requirements.txt          # boto3, pytest
-make perf                                # builds weed, weed-vector and weed-volume, then runs the suite
+make perf                                # builds weed, weed-vector, weed-vector-cli and weed-volume, then runs the suite
 # or, with the binaries already in this directory:
 VOLUME_SERVER_IMPL=go ./run_perf.sh
 ```
@@ -25,6 +25,10 @@ The Python packages are `boto3` 1.40 or newer and `pytest` 8 or newer. `make per
 | `PERF_TOPK` | 10 | `topK` |
 | `PERF_CONCURRENCY` | `1,4,8` | client threads for the throughput scenario |
 | `PERF_RECALL` | 20 | queries checked against the exact search |
+| `PERF_INDEX` | unset | `1` builds the vector index after the load, so the queries run through it |
+| `PERF_PARTITIONS` | the square root of the vector count | partitions of that index |
+| `PERF_CLUSTERS` | 0 | draw the vectors around this many shared centres; `0` draws each one independently |
+| `PERF_NOISE` | 0.3 | spread of the vectors around their centre |
 | `PERF_REPORT` | `perf-results.json` in the cluster directory | where the JSON report goes |
 | `VOLUME_SERVER_IMPL` | `go,rust` | which volume server(s) to run against |
 
@@ -50,15 +54,45 @@ One 16-core x86_64 host, every process on it, `cosine` metric, top-10, one clien
 
 What the numbers show:
 
-* **Queries scan every vector.** No approximate index is built, so latency grows with the size of the index: going from 10k × 128 to 50k × 384 (15 times the data) raised the median query from about 22 ms to about 55 ms. Recall is 1.000 throughout.
+* **Queries scan every vector.** These runs built no vector index (see [Through a vector index](#through-a-vector-index) for runs that did), so latency grows with the size of the index: going from 10k × 128 to 50k × 384 (15 times the data) raised the median query from about 22 ms to about 55 ms. Recall is 1.000 throughout.
 * **Throughput grows with clients until the index gets large.** At 10k × 128, 8 clients reach about 285 queries/s; at 50k × 384 throughput levels off between 4 and 8 clients at 55 to 65 queries/s.
 * **Parallel listing scales.** `ListVectors` with 16 segments read the whole index 5 to 11 times faster than one sequential listing.
 * **Ingest is steady.** Batch latency did not grow from the first to the last tenth of the load (for example 283 ms → 272 ms at 50k × 384).
 * **No consistent difference between the volume servers.** The largest gap, the filtered query at 50k × 384 (82 ms on Go, 45 ms on Rust), goes the other way at 10k × 128 (40 ms against 51 ms).
 
+## Through a vector index
+
+The runs above have no vector index, so every query compares against all vectors. With `PERF_INDEX=1` the suite builds the IVF index after the load, with the `weed-vector-cli index build` command, and the queries then go through it. On a running cluster the [[Lance Maintenance Worker]]'s `lance_vector_index` job builds it.
+
+Setup: the same 16-core host, shared with other work (load average 3 to 15), every process on it; Go volume server, `cosine` metric, top-10, 384 dimensions, 100 timed queries per scenario, master at 878979af70. The vectors are drawn around 100 shared centres (`PERF_CLUSTERS=100`), the same data with and without the index. The build sizes the index at the square root of the vector count, 224 partitions at 50k and 447 at 200k, and a query searches a tenth of them, 23 and 45. Each configuration ran twice, alternating, and the cells show both runs:
+
+| 50k × 384 | No index | Indexed |
+|---|---:|---:|
+| Query top-10, p50 / p95 | 36 / 84 ms, 40 / 80 ms | 23 / 61 ms, 45 / 58 ms |
+| Query + metadata, p50 | 44 ms, 58 ms | 44 ms, 52 ms |
+| Query with a 10% filter, p50 | 70 ms, 110 ms | 61 ms, 110 ms |
+| Queries/s with 1 / 4 / 8 clients | 29 / 54 / 59, 20 / 59 / 61 | 45 / 136 / 200, 28 / 129 / 225 |
+| Recall@10, unfiltered and filtered | 1.000 | 1.000 |
+| Index build | | 2.0 s, 2.2 s |
+
+| 200k × 384 | No index | Indexed |
+|---|---:|---:|
+| Query top-10, p50 / p95 | 83 / 121 ms, 81 / 120 ms | 37 / 86 ms, 65 / 89 ms |
+| Query + metadata, p50 | 85 ms, 83 ms | 44 ms, 56 ms |
+| Query with a 10% filter, p50 | 237 ms, 362 ms | 228 ms, 198 ms |
+| Queries/s with 1 / 4 / 8 clients | 12 / 18 / 17, 12 / 18 / 18 | 18 / 82 / 115, 29 / 80 / 108 |
+| Recall@10, unfiltered and filtered | 1.000 | 1.000 |
+| Index build | | 4.6 s, 6.2 s |
+
+* **Throughput with several clients is where the index pays.** With 8 clients it served 200 to 225 queries/s instead of 59 to 61 at 50k × 384, and 108 to 115 instead of 17 to 18 at 200k × 384.
+* **One client gains at 200k.** At 200k × 384 the median query took 37 to 65 ms instead of 81 to 83 ms. At 50k × 384 the two runs disagree (23 and 45 ms, against 36 and 40 ms without the index), so no gain can be read from them.
+* **The 10% filter gains little.** At 50k its medians (61 and 110 ms) were about those without the index (70 and 110 ms), and at 200k it took 198 to 228 ms instead of 237 to 362 ms.
+* **Recall depends on the data.** It was 1.000 here because the vectors cluster, as embeddings do. On vectors drawn independently (`PERF_CLUSTERS=0`) recall@10 followed the share of partitions searched: 0.13 with 8 of 224 partitions and 0.56 with 64 of 224.
+* **Building is quick next to loading.** 2 s at 50k and 5 to 6 s at 200k, on vectors that took 27 to 29 s and about two minutes to ingest.
+
 ## Beyond one engine
 
-The open-source gateway sends every query to one `weed-vector` engine at a time, and that engine reads the index's files through the S3 gateway. Every number above comes from a single engine. The [SeaweedFS Enterprise](https://seaweedfs.com/) version adds distributed vector querying: each index is placed on groups of engines, a query goes to one group, each engine in that group searches its share of the index, and the gateway merges the results. The Enterprise engines read the Lance files straight from the filers and volume servers, not through the gateway. When an engine is lost, queries keep returning the same results from the remaining engines.
+The open-source gateway sends every query to one `weed-vector` engine at a time, and that engine reads the index's files through the S3 gateway. Every number above comes from a single engine, and the numbers in this section are measured without a vector index. The [SeaweedFS Enterprise](https://seaweedfs.com/) version adds distributed vector querying: each index is placed on groups of engines, a query goes to one group, each engine in that group searches its share of the index, and the gateway merges the results. The Enterprise engines read the Lance files straight from the filers and volume servers, not through the gateway. When an engine is lost, queries keep returning the same results from the remaining engines.
 
 Setup: one 16-core x86_64 host, shared with other work (load average 9 to 19), every process on it; Go volume server, `cosine` metric, top-10, 100 timed queries per scenario. The open-source build is master at d727c6970f; the Enterprise build is the branch of seaweed-mono#954, which makes every engine read directly. Each configuration ran twice, and the cells show both runs:
 
