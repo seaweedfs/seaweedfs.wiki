@@ -46,6 +46,7 @@ weed admin [options]
 | `-debug.port` | 6060 | HTTP port for the pprof debug server |
 | `-cpuprofile` | "" | CPU profile output file, written on shutdown |
 | `-memprofile` | "" | Memory profile output file, written on shutdown |
+| `-adminLock.fairnessWindow` | 1m | Once scheduled jobs have held the cluster admin lock this long, new jobs wait until every holder releases it, so `weed shell` clients get a turn. `0` lets jobs keep joining the hold; shell clients then get the lock when the scheduler next drains (see [[Plugin Worker Scheduling]]) |
 
 ## Network Binding
 
