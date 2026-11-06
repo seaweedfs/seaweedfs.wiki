@@ -81,6 +81,7 @@ The following actions are supported in policies. Actions can be specified with t
 - `s3tables:DeleteTable`
 - `s3tables:GetTable`
 - `s3tables:ListTables`
+- `s3tables:RenameTable`
 - `s3tables:PutTablePolicy`
 - `s3tables:GetTablePolicy`
 - `s3tables:DeleteTablePolicy`
