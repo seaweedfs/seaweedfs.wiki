@@ -15,7 +15,7 @@ carries rather than the only one it ever will.
 
 ```bash
 docker run chrislusf/seaweedfs worker-rust \
-  --admin admin:12535 --namespace http://s3:9101
+  --admin admin:12535 --masters master:9333 --namespace http://s3:9101
 ```
 
 The standard image carries it at `/usr/bin/weed-worker` on `amd64` and `arm64`,
@@ -46,6 +46,7 @@ A Rust toolchain and a protoc; see [Building it](#building-it) below.
 ```bash
 weed-worker \
   --admin localhost:12535 \
+  --masters localhost:9333 \
   --namespace http://localhost:9101
 ```
 
@@ -54,11 +55,15 @@ weed-worker \
 | Flag | Default | Meaning |
 |------|---------|---------|
 | `--admin` | `localhost:12535` | admin server's HTTP address |
-| `--namespace` | | Lance Namespace URL (`WEED_LANCE_NAMESPACE`) |
+| `--namespace` | `http://localhost:9101` | Lance Namespace URL (`WEED_LANCE_NAMESPACE`) |
+| `--masters` | none; required | masters whose filers the tables are kept through (`WEED_MASTERS`) |
+| `--filer-group` | empty | filer group whose filers it uses (`WEED_FILER_GROUP`) |
+| `--encryptVolumeData` | off | encrypt every chunk it writes for the volume servers, as `weed s3 -encryptVolumeData` does |
+| `--security-toml` | found like `weed` does | the cluster's `security.toml` (`WEED_WORKER_SECURITY_TOML`) |
+| `--filer-signing-key` | `jwt.filer_signing.key` | cluster key for the namespace and the admin stream (`WEED_FILER_SIGNING_KEY`); see [Credentials](#credentials) |
 | `--id` | hostname-derived | worker id; **two workers sharing one id evict each other** |
 | `--heartbeat-seconds` | `10` | |
 | `--max-concurrency` | `1` | detection and execution slots |
-| `--access-key`, `--secret-key` | | storage credentials for a gateway that vends none |
 | `--tls-ca`, `--tls-cert`, `--tls-key` | | mTLS for the control stream; all three together |
 | `--tls-server-name` | | when admin's certificate does not name the address dialled |
 | `--metrics-port` | `0` (off) | serves `/health`, `/ready`, `/metrics` |
@@ -66,9 +71,11 @@ weed-worker \
 
 ### Credentials
 
-The worker holds none of its own. It asks the namespace to describe a table with `vend_credentials` and hands the `storage_options` to lance. A gateway without STS vends no credentials at all, so `--access-key` and `--secret-key` are a fallback; anything the namespace does vend wins over them.
+The worker holds no S3 credentials. The namespace tells it where a table is; it reads and writes the table's files on the filers and volume servers the masters list, with what the cluster's `security.toml` gives it, as `weed-vector` does: `grpc.client` for the masters and filers, `https.client` for volume servers under HTTPS, `jwt.signing.read.key` where volume reads are signed, and `s3.sse.kek` or `s3.sse.key` for buckets with SSE-S3 encryption. It writes a table as its bucket declares, read from the bucket's record on the filer.
 
-If detection reports nothing at all, credentials are the first thing to check: a table the worker cannot open is skipped with a warning, and a sweep that could open nothing looks exactly like a cluster with no work to do. The `objects_skipped_total` metric below exists to tell those apart.
+The namespace knows the worker by a token derived from the cluster's `jwt.filer_signing.key`, the same key that signs the admin stream when admin requires it. The worker takes it from `--filer-signing-key`, else `WEED_JWT_FILER_SIGNING_KEY`, else `[jwt.filer_signing]` in `security.toml`. A worker without it is listed no tables. `--access-key` and `--secret-key` are gone (`error: unexpected argument '--access-key' found`).
+
+If detection reports nothing at all, the cluster key is the first thing to check: a table the worker cannot open is skipped with a warning, and a sweep that could open nothing looks exactly like a cluster with no work to do. The `objects_skipped_total` metric below exists to tell those apart.
 
 ### TLS
 

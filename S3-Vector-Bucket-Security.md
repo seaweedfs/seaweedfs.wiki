@@ -6,7 +6,7 @@ Who may call the [[S3 Vectors API]], and how to grant access with a vector bucke
 
 Requests are signed with SigV4 for the service `s3vectors`, with an identity from the S3 configuration (`-s3.config`, see [[S3 Credentials]]). An unknown access key is refused with `403 AccessDenied: authentication failed`.
 
-On a SeaweedFS without identities, every request is accepted whatever its access key, and `weed-vector` needs no credentials (see [[S3 Vector Bucket#quick-start]]). Configure identities for anything beyond a trial.
+On a SeaweedFS without identities, every request is accepted whatever its access key (see [[S3 Vector Bucket#quick-start]]). Configure identities for anything beyond a trial. `weed-vector` needs no S3 credentials either way; see [The engine, the worker and the CLI](#the-engine-the-worker-and-the-cli).
 
 ## Who can do what
 
@@ -145,9 +145,11 @@ A `Deny` with a tag condition protects the resources carrying the tag. This stat
 * The operators are the ones in [[S3 Policy Conditions#supported-condition-operators]], including the `ForAllValues:` and `ForAnyValue:` forms. The `IfExists` forms are rejected.
 * Condition keys are case-sensitive: `aws:resourcetag/env` is rejected.
 
-## The engine's identity
+## The engine, the worker and the CLI
 
-`weed-vector` reads and writes every index's files with the identity passed in its `--storage-option` flags, whoever called the API. Authorization happens in the gateway before the engine is called. In our tests the engine used an identity with the `Admin` action. On a SeaweedFS without identities it needs none.
+`weed-vector` holds no S3 identity. Authorization happens in the gateway before the engine is called: the gateway checks the caller, looks the index up in the Lance catalog, and sends the engine the index's location with the request. The engine accepts only an index's own location, `s3://<bucket>/vector/<index>/`, and reads and writes its files on the filers and volume servers directly, with what the cluster's `security.toml` gives it: `grpc.client` for the masters and filers, `https.client` for volume servers under HTTPS, `jwt.signing.read.key` where volume reads are signed. In a bucket created with SSE-S3 (`sseType` `AES256`) it encrypts the files as the gateway does, so it needs the gateway's `s3.sse.kek` or `s3.sse.key` (see [[S3 Vector Bucket#running-the-engine]]); `--encryptVolumeData` encrypts every chunk it writes for the volume servers, as `weed s3 -encryptVolumeData` does.
+
+The [[Lance Maintenance Worker]] and `weed-vector-cli` keep the files the same way, and authenticate to the Lance catalog with a token derived from the cluster's `jwt.filer_signing.key`. A request carrying only that token runs as a trusted cluster process and is vended no storage credentials. Without the key the catalog refuses them: the CLI stops with `403 Forbidden`, and the worker is listed no tables.
 
 ## Rejected policies
 

@@ -43,11 +43,11 @@ flowchart TB
     style buckets fill:none,stroke:#94a3b8
 ```
 
-The gateway serves all three bucket kinds on the S3 port. A vector bucket is a table bucket with format `LANCE`; each index is one Lance dataset under `s3://<bucket>/vector/<index>/`. `weed-vector` reads and writes it through the gateway's S3 API, and the gateway, as for any S3 request, keeps the file metadata on the filers and the chunks on the volume servers.
+The gateway serves all three bucket kinds on the S3 port. A vector bucket is a table bucket with format `LANCE`; each index is one Lance dataset under `s3://<bucket>/vector/<index>/`. `weed-vector` reads and writes its files on the filers and volume servers itself, in the layout the gateway gives any S3 object, so the same files are visible through the S3 API.
 
 * **The S3 gateway** (`weed s3`, or the S3 server inside `weed server -s3` and `weed mini`) answers S3 Vectors requests on the normal S3 port. It tells them apart by the service name in the SigV4 credential scope: a request signed for `s3vectors` goes to the vectors API, everything else to the S3 API.
 * **The vector engine** is a separate process, `weed-vector`. It registers with the master, and the gateway finds it through the master on the first request that needs it. Bucket and policy operations work without it; index and vector operations need it. Several can register: the open-source gateway sends its requests to one at a time, and SeaweedFS Enterprise spreads each index and its queries over them (see [[S3 Vector Bucket Performance#beyond-one-engine]]).
-* **The data** is stored as [Lance](https://lancedb.com) datasets. A vector bucket is a table bucket with format `LANCE`, and each index is a Lance table in the bucket's `vector` namespace, stored under `s3://<bucket>/vector/<index>/`. The engine reaches it through the [[SeaweedFS Lance Catalog]] (`-s3.port.lance`, default `9101`, on by default) and the S3 port.
+* **The data** is stored as [Lance](https://lancedb.com) datasets. A vector bucket is a table bucket with format `LANCE`, and each index is a Lance table in the bucket's `vector` namespace, stored under `s3://<bucket>/vector/<index>/`. The gateway looks each index up in the [[SeaweedFS Lance Catalog]] (`-s3.port.lance`, default `9101`, on by default) and sends its location with the request. The engine asks the masters for the filers and keeps the files through them and the volume servers, with no S3 credentials.
 
 **Queries are exact until a vector index is built.** Without one, every query compares against all vectors of the index, and recall@10 was 1.000 in every such run of the perf suite. The [[Lance Maintenance Worker]]'s `lance_vector_index` job builds an approximate (ANN) index, IVF, once an index holds at least `min_rows` vectors (50,000 by default). From then on a query searches a tenth of the index's partitions, at least 8, and up to four times that many when that leaves it short of `topK` results. It returns only what it finds in those partitions, so a filter that few vectors match can return fewer results than exist ([[S3 Vectors API]] has numbers). Vectors written after the build are still returned, and the worker's `lance_optimize_indices` job brings them into the index. Like every worker job, both start disabled. [Building a vector index](#building-a-vector-index) has the steps, and [[S3 Vector Bucket Performance#through-a-vector-index]] the measurements.
 
@@ -56,12 +56,12 @@ The gateway serves all three bucket kinds on the S3 port. A vector bucket is a t
 ### Docker
 
 ```bash
-docker run chrislusf/seaweedfs vector --masters master:9333 \
-  --storage-option aws_access_key_id=admin \
-  --storage-option aws_secret_access_key=admin-secret
+docker run chrislusf/seaweedfs vector --masters master:9333
 ```
 
 Since release 4.52 the standard image carries the engine at `/usr/bin/weed-vector` on `amd64` and `arm64`, beside the Rust volume server and the Lance maintenance worker. The `vector` verb listens on `0.0.0.0:8090` unless `--listen` or `WEED_VECTOR_LISTEN` says otherwise, because the gateway dials it from another container. On `arm` and `386` the verb says the engine is not available for the platform.
+
+**Release 4.52 and earlier:** that engine read and wrote the index files through the S3 gateway and took the gateway's credentials as `--storage-option aws_access_key_id=…` and `--storage-option aws_secret_access_key=…`. Builds that include [#12470](https://github.com/seaweedfs/seaweedfs/pull/12470) refuse that flag (`error: unexpected argument '--storage-option' found`) and need only `--masters`, plus the cluster's `security.toml` where the cluster has one (see [Running the engine](#running-the-engine)).
 
 ### From a release
 
@@ -87,25 +87,24 @@ Building from another directory with `--manifest-path` skips that setting. The b
 
 ## Quick start
 
-**1. Start SeaweedFS with an S3 identity.** `weed mini` turns the two variables into an identity with admin rights:
+**1. Start SeaweedFS with an S3 identity.** `weed mini` turns the two `AWS_` variables into an identity with admin rights. `WEED_JWT_FILER_SIGNING_KEY` is the cluster key (`jwt.filer_signing.key`); the engine does not need it, but the [[Lance Maintenance Worker]] and `weed-vector-cli` authenticate to the Lance catalog with it (see [Building a vector index](#building-a-vector-index)). Any secret string works; the processes that use it must have the same one:
 
 ```bash
 export AWS_ACCESS_KEY_ID=admin
 export AWS_SECRET_ACCESS_KEY=admin-secret
+export WEED_JWT_FILER_SIGNING_KEY=change-me-cluster-key
 weed mini -dir=/data/seaweedfs
 ```
 
-**2. Start the engine in another terminal**, pointing it at the master and giving it the same identity:
+**2. Start the engine in another terminal**, pointing it at the master:
 
 ```bash
-weed-vector --masters localhost:9333 \
-  --storage-option aws_access_key_id=admin \
-  --storage-option aws_secret_access_key=admin-secret
+weed-vector --masters localhost:9333
 ```
 
-The engine reads and writes the Lance files over S3 with this identity, and authenticates with it to the Lance catalog, which it finds at `http://localhost:9101` by default. It listens on `127.0.0.1:8090`.
+The engine registers with the master, asks it for the filers, and reads and writes the index files on the filers and volume servers itself. It needs no S3 credentials. It listens on `127.0.0.1:8090`.
 
-**Trying it without identities:** start `weed mini` without the two variables, and the engine without `--storage-option` (`weed-vector --masters localhost:9333`). The S3 port then accepts any access key, so step 3 also works with `AWS_ACCESS_KEY_ID=any` and `AWS_SECRET_ACCESS_KEY=any`.
+**Trying it without identities:** start `weed mini` without the two `AWS_` variables. The S3 port then accepts any access key, so step 3 also works with `AWS_ACCESS_KEY_ID=any` and `AWS_SECRET_ACCESS_KEY=any`. The engine is started the same way.
 
 **3. Create a bucket and an index, write vectors, query:**
 
@@ -243,18 +242,27 @@ neuromancer 0.1 {'genre': 'scifi', 'pages': 271, 'summary': 'Cyberspace heist.'}
 
 | Flag | Environment variable | Default | Meaning |
 |------|----------------------|---------|---------|
-| `--masters` | `WEED_VECTOR_MASTERS` | none | Comma-separated master addresses to register with. Without it the gateway never finds the engine. |
-| `--namespace` | `WEED_VECTOR_NAMESPACE` | `http://localhost:9101` | The Lance catalog URL: the S3 server's Lance port (`-s3.port.lance`). |
+| `--masters` | `WEED_VECTOR_MASTERS` | none; required | Comma-separated master addresses. The engine registers with them, so the gateway finds it, and asks them for the filers. Without it the engine does not start (`the following required arguments were not provided: --masters <MASTERS>`). |
+| `--filer-group` | `WEED_VECTOR_FILER_GROUP` | empty | The filer group whose filers the engine uses. |
 | `--listen` | `WEED_VECTOR_LISTEN` | `127.0.0.1:8090` | gRPC address. This is the address registered on the master, so the gateway must be able to reach it. |
-| `--storage-option key=value` | | none | Repeatable. `aws_access_key_id` and `aws_secret_access_key` are used for S3 data access and for the Lance catalog. Needed when the S3 server has identities. |
+| `--encryptVolumeData` | `WEED_VECTOR_ENCRYPT_VOLUME_DATA` | off | Encrypt every chunk the engine writes for the volume servers, as `weed s3 -encryptVolumeData` does. A filer configured to encrypt has the same effect. |
 | `--read-cache-mb` | `WEED_VECTOR_READ_CACHE_MB` | `512` | Memory for caching reads of the index's (write-once) data files, in MiB. `0` disables it. |
 | `--nprobes` | `WEED_VECTOR_NPROBES` | a tenth of the partitions, at least 8 | Partitions every query searches in a vector index, in place of the default. For measurements; `0` is rejected. |
-| `--filer-signing-key` | `WEED_FILER_SIGNING_KEY` | none | The cluster's `jwt.filer_signing.key`. The Lance catalog vends credentials that can write index data only to a caller holding it. |
-| `--security-toml` | `WEED_VECTOR_SECURITY_TOML` | found like `weed` does | The cluster's `security.toml`, for gRPC TLS. Without it the engine looks in `--config-dir`, `.`, `~/.seaweedfs`, `/usr/local/etc/seaweedfs` and `/etc/seaweedfs`. |
+| `--security-toml` | `WEED_VECTOR_SECURITY_TOML` | found like `weed` does | The cluster's `security.toml`. Without it the engine looks in `--config-dir`, `.`, `~/.seaweedfs`, `/usr/local/etc/seaweedfs` and `/etc/seaweedfs`. |
 | `--config-dir` | `WEED_VECTOR_CONFIG_DIR` | none | The directory `weed -config_dir` names, searched first for `security.toml`. `~` is expanded. |
+
+`--namespace` and `--filer-signing-key`, which earlier builds took, are still accepted and ignored, so an existing command line starts. `--storage-option` is refused.
 
 * **Ports.** The default `8090` is free next to `weed mini` and `weed server`, whose volume server uses `8080`. If the port is taken, `weed-vector` exits with `Error: listen on 127.0.0.1:8090` and `Address already in use (os error 98)`; pass another `--listen`.
 * **Engine on another host.** With a wildcard address such as `--listen 0.0.0.0:8090`, the engine registers the IP it uses to reach the first master.
+* **What it reads from `security.toml`.** The same settings the weed processes use, with `WEED_*` environment variables over the file: `[grpc.vector]` for its own listener and `[grpc.client]` for the masters and the filers, `https.client` for volume servers under HTTPS, `jwt.signing.read.key` where volume reads are signed, and `s3.sse.kek` or `s3.sse.key` for vector buckets with SSE-S3 encryption (a KEK the filer holds as `/etc/s3/sse_kek` is read too).
+* **Encrypted vector buckets.** The engine writes the index files itself, so for a bucket created with `encryptionConfiguration` `{"sseType": "AES256"}` it needs the gateway's SSE-S3 key. Without it, `CreateIndex` on such a bucket fails with `InternalFailure`, and the S3 gateway logs `the bucket encrypts with SSE-S3, which needs s3.sse.kek or s3.sse.key for the engine as for the S3 gateway`. `weed mini` generates its key into `.mini_sse_kek` in its data directory and gives it only to its own S3 server, so start the engine with it:
+
+  ```bash
+  WEED_S3_SSE_KEK=$(cat /data/seaweedfs/.mini_sse_kek) weed-vector --masters localhost:9333
+  ```
+
+  The index files are then stored with SSE-S3: `HeadObject` on one shows `ServerSideEncryption: AES256`, and a `GetObject` returns the plain Lance file.
 * **gRPC TLS.** With TLS configured in `security.toml`, the engine serves with `[grpc.vector]` and dials masters with `[grpc.client]`. The master's certificate must chain to `grpc.ca`, and its common name or a DNS SAN must pass `grpc.client.master_allowed_server_commonNames` (else `grpc.client.allowed_server_commonNames`, else `grpc.allowed_server_commonNames`) when one is set, as for `weed` clients. `WEED_GRPC_*` environment variables override the file.
 
 * **A standby engine.** The gateway sends every request to one registered engine at a time. Start a second engine (with its own `--listen`) and it takes over when the first stops: in our test, queries kept succeeding right after the engine in use was stopped.
@@ -263,14 +271,14 @@ neuromancer 0.1 {'genre': 'scifi', 'pages': 271, 'summary': 'Cyberspace heist.'}
 
 Without a vector index every query compares against all vectors of the index. The [[Lance Maintenance Worker]] (`weed-worker`) builds the vector index and keeps it covering new vectors; `weed-vector` uses it once it exists. The steps below continue the [quick start](#quick-start), with `weed mini`'s admin server on port `12535`.
 
-**1. Start the worker**, with the engine's identity:
+**1. Start the worker**, with the cluster key `weed mini` was started with:
 
 ```bash
-weed-worker --admin localhost:12535 --namespace http://localhost:9101 \
-  --access-key admin --secret-key admin-secret
+export WEED_JWT_FILER_SIGNING_KEY=change-me-cluster-key
+weed-worker --admin localhost:12535 --masters localhost:9333 --namespace http://localhost:9101
 ```
 
-It logs `connected to admin`, and its job types appear in `curl http://localhost:12535/api/plugin/job-types`, among them `lance_vector_index` and `lance_optimize_indices`.
+Like the engine, it reads and writes the index files on the filers and volume servers and needs no S3 credentials. The Lance catalog knows it by the token it derives from the cluster key; a worker without the key is listed no tables, so detection finds nothing to do. It logs `connected to admin`, and its job types appear in `curl http://localhost:12535/api/plugin/job-types`, among them `lance_vector_index` and `lance_optimize_indices`.
 
 **2. Turn the two jobs on**, in the admin UI at `/plugin` or through its API. They start disabled:
 
@@ -305,10 +313,11 @@ curl -X PUT http://localhost:12535/api/plugin/job-types/lance_vector_index/confi
 
 **Vectors written afterwards** are returned by queries right away, and `lance_optimize_indices` adds them to the vector index once they amount to more than a tenth of the vectors already in it. After 6,000 vectors were added to the 50,000 above, a run of that job reported `"detected_count":1,"success_count":1`, and none were left outside the vector index. See [[Lance Maintenance Worker#the-jobs]] for the rules and settings.
 
-**Checking the result.** `weed-vector-cli`, built from source (`cargo build --release --locked -p weed-vector-core --bin weed-vector-cli` inside `seaweed-vector/`), prints what the vector index of `movies` in bucket `media` covers:
+**Checking the result.** `weed-vector-cli`, built from source (`cargo build --release --locked -p weed-vector-core --bin weed-vector-cli` inside `seaweed-vector/`), prints what the vector index of `movies` in bucket `media` covers. Like the worker, it takes `--masters` and the cluster key:
 
 ```bash
-weed-vector-cli --access-key admin --secret-key admin-secret coverage 'media$vector$movies'
+export WEED_JWT_FILER_SIGNING_KEY=change-me-cluster-key
+weed-vector-cli --masters localhost:9333 coverage 'media$vector$movies'
 ```
 
 ```json
@@ -325,7 +334,7 @@ weed-vector-cli --access-key admin --secret-key admin-secret coverage 'media$vec
 ]
 ```
 
-An empty list means no vector index has been built. `unindexed_rows` counts the vectors written since the last build or optimize run.
+An empty list means no vector index has been built. `unindexed_rows` counts the vectors written since the last build or optimize run. Without the cluster key the CLI stops with `HTTP status client error (403 Forbidden) for url (http://localhost:9101/v1/table/media$vector$movies/describe)`.
 
 ## Limits
 
@@ -412,8 +421,8 @@ S3 Vectors: discovered weed-vector at 127.0.0.1:8090 via master 172.17.0.3:9333
 | Symptom | Cause |
 |---------|-------|
 | `ServiceUnavailableException: vector service unavailable` on `CreateIndex`, `PutVectors` or `QueryVectors`, and the gateway logs `no weed-vector registered on master` | No engine is registered: it is not running, it has no `--masters`, or it exited (for example on a busy `--listen` port). Bucket operations keep working. |
-| `InternalFailure: internal error, see the S3 gateway log` on `CreateIndex`, and the gateway logs `(403 Forbidden) for url (http://localhost:9101/v1/table/.../describe)` | The S3 server has identities and the engine has no credential. Pass `--storage-option aws_access_key_id=...` and `--storage-option aws_secret_access_key=...`. |
-| The same, with `401 Unauthorized` | The engine's access key is unknown or its secret is wrong. |
+| `InternalFailure: internal error, see the S3 gateway log` on `CreateIndex` in an encrypted bucket, and the gateway logs `the bucket encrypts with SSE-S3, which needs s3.sse.kek or s3.sse.key for the engine as for the S3 gateway` | The engine has no SSE-S3 key. Give it the gateway's; see [Running the engine](#running-the-engine). |
+| `weed-vector` exits with `error: unexpected argument '--storage-option' found` | A command line written for release 4.52 or earlier. Drop the `--storage-option` flags; the engine needs no S3 credentials. |
 | `weed-vector` exits with `Address already in use (os error 98)` | The `--listen` port is taken; see the ports note above. |
 | `PutVectors` fails with `ValidationException: request body exceeds 32 MiB` | Send fewer vectors per call. In our tests 500 vectors of 4096 dimensions took 9.8 to 33.2 MiB as JSON, depending on the digits per value. |
 | A plain HTTP request to `/ListVectorBuckets` gets `405` | Only requests signed for the `s3vectors` service reach the vectors API. Use an AWS CLI or SDK `s3vectors` client. |
