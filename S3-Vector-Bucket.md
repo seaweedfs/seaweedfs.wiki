@@ -251,7 +251,7 @@ neuromancer 0.1 {'genre': 'scifi', 'pages': 271, 'summary': 'Cyberspace heist.'}
 | `--security-toml` | `WEED_VECTOR_SECURITY_TOML` | found like `weed` does | The cluster's `security.toml`. Without it the engine looks in `--config-dir`, `.`, `~/.seaweedfs`, `/usr/local/etc/seaweedfs` and `/etc/seaweedfs`. |
 | `--config-dir` | `WEED_VECTOR_CONFIG_DIR` | none | The directory `weed -config_dir` names, searched first for `security.toml`. `~` is expanded. |
 
-`--namespace` and `--filer-signing-key`, which earlier builds took, are still accepted and ignored, so an existing command line starts. `--storage-option` is refused.
+The engine takes no catalog or S3 settings: `--storage-option` is refused since [#12470](https://github.com/seaweedfs/seaweedfs/pull/12470), and `--namespace` and `--filer-signing-key`, which builds between that and [#12485](https://github.com/seaweedfs/seaweedfs/pull/12485) still accepted and ignored, are refused from #12485 on (`error: unexpected argument '--namespace' found`). Drop them from a command line written for release 4.52 or earlier.
 
 * **Ports.** The default `8090` is free next to `weed mini` and `weed server`, whose volume server uses `8080`. If the port is taken, `weed-vector` exits with `Error: listen on 127.0.0.1:8090` and `Address already in use (os error 98)`; pass another `--listen`.
 * **Engine on another host.** With a wildcard address such as `--listen 0.0.0.0:8090`, the engine registers the IP it uses to reach the first master.
@@ -422,7 +422,7 @@ S3 Vectors: discovered weed-vector at 127.0.0.1:8090 via master 172.17.0.3:9333
 |---------|-------|
 | `ServiceUnavailableException: vector service unavailable` on `CreateIndex`, `PutVectors` or `QueryVectors`, and the gateway logs `no weed-vector registered on master` | No engine is registered: it is not running, it has no `--masters`, or it exited (for example on a busy `--listen` port). Bucket operations keep working. |
 | `ValidationException: the bucket encrypts with SSE-S3, which needs s3.sse.kek or s3.sse.key for the engine as for the S3 gateway` on an index of an encrypted bucket | The engine has no SSE-S3 key. Give it the gateway's; see [Running the engine](#running-the-engine). |
-| `weed-vector` exits with `error: unexpected argument '--storage-option' found` | A command line written for release 4.52 or earlier. Drop the `--storage-option` flags; the engine needs no S3 credentials. |
+| `weed-vector` exits with `error: unexpected argument '--storage-option' found` (or `'--namespace'`, `'--filer-signing-key'`) | A command line written for release 4.52 or earlier. Drop those flags; the engine needs no S3 credentials and no catalog. |
 | `weed-vector` exits with `Address already in use (os error 98)` | The `--listen` port is taken; see the ports note above. |
 | `PutVectors` fails with `ValidationException: request body exceeds 32 MiB` | Send fewer vectors per call. In our tests 500 vectors of 4096 dimensions took 9.8 to 33.2 MiB as JSON, depending on the digits per value. |
 | A plain HTTP request to `/ListVectorBuckets` gets `405` | Only requests signed for the `s3vectors` service reach the vectors API. Use an AWS CLI or SDK `s3vectors` client. |
