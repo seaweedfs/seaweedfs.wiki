@@ -8,6 +8,8 @@ However, there could be many volume servers. And the volumes may be tiered to th
 ### Encrypt data on volume servers
 `weed filer -encryptVolumeData` is an option to encrypt the data on volume servers. 
 
+The other writers follow the filer's setting: the S3 gateway (`weed s3`, and the S3 server inside `weed filer -s3`, `weed server -s3` and `weed mini`), the S3 Vectors engine `weed-vector`, the [[Lance Maintenance Worker]] and `weed-vector-cli`. They read it when they start. `weed s3 -encryptVolumeData` still turns encryption on for that gateway alone.
+
 The encryption keys are randomly generated during write time, and are different for different files. The encryption keys are stored as metadata in filer store.
 
 So the volume data on the volume servers are encrypted. As long as the filer store is not exposed, it is nearly impossible to guess the encryption keys for all the files.

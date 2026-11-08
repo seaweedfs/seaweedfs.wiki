@@ -58,7 +58,6 @@ weed-worker \
 | `--namespace` | `http://localhost:9101` | Lance Namespace URL (`WEED_LANCE_NAMESPACE`) |
 | `--masters` | none; required | masters whose filers the tables are kept through (`WEED_MASTERS`) |
 | `--filer-group` | empty | filer group whose filers it uses (`WEED_FILER_GROUP`) |
-| `--encryptVolumeData` | off | encrypt every chunk it writes for the volume servers, as `weed s3 -encryptVolumeData` does |
 | `--security-toml` | found like `weed` does | the cluster's `security.toml` (`WEED_WORKER_SECURITY_TOML`) |
 | `--filer-signing-key` | `jwt.filer_signing.key` | cluster key for the namespace and the admin stream (`WEED_FILER_SIGNING_KEY`); see [Credentials](#credentials) |
 | `--id` | hostname-derived | worker id; **two workers sharing one id evict each other** |
