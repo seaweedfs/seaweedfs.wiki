@@ -802,7 +802,7 @@ weed filer \
 
 ### `s3.json` (S3.config) — `/etc/seaweedfs/s3.json`
 
-This is the standard S3 identity/credential config with encryption enabled (no Object Lock). Place on all 3 VMs.
+This is the standard S3 identity/credential config (no Object Lock). Place on all 3 VMs. It holds identities only: default bucket encryption is set per bucket in [Step 10](#step-10-bucket-creation).
 
 ```json
 {
@@ -851,23 +851,24 @@ This is the standard S3 identity/credential config with encryption enabled (no O
         "Write"
       ]
     }
-  ],
-  "buckets": [
-    {
-      "name": "my-encrypted-bucket",
-      "encryption": {
-        "sseS3": {
-          "enabled": true
-        }
-      }
-    }
   ]
 }
 ```
 
+### `security.toml` (SSE-S3 key) — `/etc/seaweedfs/security.toml`
+
+SSE-S3 needs a key encryption key (KEK). Without one, uploads to a bucket with default encryption fail with `InternalError` and the gateway logs `SSE-S3 encryption is not configured`. Generate it once with `openssl rand -hex 32` and put the same value on all 3 VMs:
+
+```toml
+[s3.sse]
+kek = "REPLACE_WITH_64_HEX_CHARACTERS"
+```
+
+See [KEK Configuration](Server-Side-Encryption#kek-configuration) for the other options.
+
 ### `s3.iam.json` (S3.iam.config) — `/etc/seaweedfs/s3.iam.json`
 
-This is the advanced IAM config with STS support, policies, and encryption. No Object Lock.
+This is the advanced IAM config with STS support and policies. No Object Lock.
 
 ```json
 {
@@ -1039,8 +1040,11 @@ export AWS_ACCESS_KEY_ID=REPLACE_WITH_ADMIN_ACCESS_KEY
 export AWS_SECRET_ACCESS_KEY=REPLACE_WITH_ADMIN_SECRET_KEY
 export AWS_DEFAULT_REGION=us-east-1
 
-# Create an encrypted bucket (SSE-S3 is configured in s3.json)
+# Create a bucket and make SSE-S3 its default encryption
 aws --endpoint-url http://192.168.10.30:8333 s3 mb s3://my-encrypted-bucket
+aws --endpoint-url http://192.168.10.30:8333 s3api put-bucket-encryption \
+  --bucket my-encrypted-bucket \
+  --server-side-encryption-configuration '{"Rules":[{"ApplyServerSideEncryptionByDefault":{"SSEAlgorithm":"AES256"}}]}'
 
 # Verify
 aws --endpoint-url http://192.168.10.30:8333 s3 ls
@@ -1071,7 +1075,7 @@ curl -o /tmp/downloaded.txt \
 curl http://192.168.10.30:8333/my-encrypted-bucket?list-type=2
 ```
 
-> **NOTE on encryption:** The `-encryptVolumeData` flag on the filer and S3 gateway enables server-side encryption of data on volume servers. The `sseS3` bucket config in `s3.json` enables S3-compatible SSE-S3 encryption headers. Object Lock is **not** configured in this setup as requested.
+> **NOTE on encryption:** The `-encryptVolumeData` flag on the filer and S3 gateway enables server-side encryption of data on volume servers. `put-bucket-encryption` makes SSE-S3 the bucket's default, so new objects are encrypted with the KEK from `security.toml` and report `ServerSideEncryption: AES256`; objects uploaded before it stay unencrypted. Object Lock is **not** configured in this setup as requested.
 
 ---
 ---
