@@ -170,3 +170,18 @@ Recall@10 was 1.000 in every run. The host's load average was about 5 when the 1
 * **Reads by key were faster direct.** `GetVectors` of 100 keys took about 17% less time at 128 dimensions with the cache, and about half the time without it, in every run.
 * **Queries moved in no single direction.** Unfiltered queries were a little faster direct with the cache; without it the runs overlap (205 and 440 ms through the gateway, 232 and 240 ms direct). Queries with a 10% filter were slower direct in both cached runs. With two runs each on a shared host, none of this is firm.
 * **Ingest costs the same either way.** A `PutVectors` call of 500 vectors took about 110 ms at 128 dimensions and about 700 ms at 1,024 in both builds, which the S3 hop the direct engine saves does not move.
+
+## Reuse across reads
+
+Before [#12573](https://github.com/seaweedfs/seaweedfs/pull/12573), every read opened its index from scratch: it read the latest manifest, loaded the vector index into a fresh Lance session, and wrote and deleted a lease tag on the filer. #12573 keeps these between reads in three steps: one shared session, one lease per version shared by its reads, and the opened index. Master before it and a build after each step ran the perf suite twice each, in alternating order, on one 16-core x86_64 host shared with other work (load average 5 to 15): release builds, Go volume server, single engine, `cosine`, top-10, 50,000 × 128, vector index built (`PERF_INDEX=1`), 200 queries per scenario. The cells show both runs, p50 in ms.
+
+| | Before | + shared session | + shared lease | + kept index |
+|---|---:|---:|---:|---:|
+| Query top-10 | 24.7, 22.2 | 20.3, 16.3 | 15.0, 13.9 | 10.9, 10.9 |
+| Query, returning metadata | 43.0, 27.0 | 38.9, 20.8 | 31.5, 18.1 | 14.6, 13.2 |
+| Query with a 10% filter | 72.7, 63.5 | 59.7, 58.5 | 56.5, 56.6 | 55.5, 51.6 |
+| GetVectors, 100 keys | 48.7, 41.3 | 37.6, 37.9 | 35.2, 36.4 | 32.8, 40.3 |
+| Queries/s, 1 client | 39, 44 | 59, 60 | 68, 67 | 70, 92 |
+| Queries/s, 8 clients | 148, 178 | 215, 305 | 363, 352 | 299, 407 |
+
+Recall@10 over 5 sampled queries was 0.72 and 0.76 before and 0.74 and 0.82 after; the cache does not change what a query searches. The builds measured are the three commits before review fixes that changed when leases are pruned and kept indexes are dropped, which were not measured.
