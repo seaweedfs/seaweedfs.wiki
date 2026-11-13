@@ -301,7 +301,12 @@ WEED_LEVELDB2_ENABLED=false
 WEED_ETCD_ENABLED=true
 WEED_ETCD_SERVERS=etcd1:2379,etcd2:2379,etcd3:2379
 WEED_ETCD_KEY_PREFIX=seaweedfs.
+# connect timeout
 WEED_ETCD_TIMEOUT=3s
+# deadline for each read or delete (writes have none); 0s sets none
+WEED_ETCD_REQUEST_TIMEOUT=3s
+# drop the connection to an etcd member that stays silent this long; 0s turns keepalive off
+WEED_ETCD_KEEPALIVE_TIMEOUT=3s
 WEED_LEVELDB2_ENABLED=false
 ```
 
