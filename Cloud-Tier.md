@@ -48,6 +48,7 @@ Compared to direct S3 storage, this is both faster and cheaper!
 1. Use `weed scaffold -config=master` to generate `master.toml`, tweak it, and start master server with the `master.toml`.
 1. Use `volume.tier.upload` in `weed shell` to move volumes to the cloud.
 1. Use `volume.tier.download` in `weed shell` to move volumes to the local cluster.
+   It downloads the `.dat` file once onto one replica, copies that replica over every other replica, and only then deletes the remote object. The object is kept while fewer replicas are listed than the replica placement expects; rerun the command once they are back. A replica on an offline volume server that the placement does not account for still references the deleted object: delete that replica and run `volume.fix.replication`.
 1. Use `volume.tier.compact` in `weed shell` to reclaim space from deleted files on the cloud.
 
 ## Configuring Storage Backend
