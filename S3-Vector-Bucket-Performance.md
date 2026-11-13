@@ -96,10 +96,10 @@ Setup: the same 16-core host, shared with other work (load average 3 to 15), eve
 
 The open-source gateway sends every query to one `weed-vector` engine at a time. Every number above comes from a single engine, and the numbers in this section are measured without a vector index. The [SeaweedFS Enterprise](https://seaweedfs.com/) version adds distributed vector querying: each index is placed on groups of engines, a query goes to one group, each engine in that group searches its share of the index, and the gateway merges the results. The Enterprise engines read the Lance files straight from the filers and volume servers; at the time of these runs the open-source engine still went through the gateway. When an engine is lost, queries keep returning the same results from the remaining engines.
 
-Setup: one 16-core x86_64 host, shared with other work (load average 9 to 19), every process on it; Go volume server, `cosine` metric, top-10, 100 timed queries per scenario. The open-source build is master at d727c6970f; the Enterprise build is the branch of seaweed-mono#954, which makes every engine read directly. Each configuration ran twice, and the cells show both runs:
+Setup: one 16-core x86_64 host, shared with other work (load average 9 to 19), every process on it; Go volume server, `cosine` metric, top-10, 100 timed queries per scenario. The open-source build is master at d727c6970f; the Enterprise build was a pre-release in which every engine reads directly. Each configuration ran twice, and the cells show both runs:
 
 * **Single engine**: the open-source `weed-vector`.
-* **1 group of 4**: four Enterprise engines in one group (`min_width = 4`, `min_replicas = 1`), so each query is split four ways.
+* **1 group of 4**: four Enterprise engines in one group (`min_width = 4`, `min_replicas = 1` in `master.toml`), so each query is split four ways. Enterprise now also sets this for one index alone, with the tags `seaweedfs:min-width=4` and `seaweedfs:max-replicas=1` on the index; see [Tuning one index](https://seaweedfs.com/docs/distributed_vector_search/#tuning-one-index).
 
 | 50k × 384 | Single engine | 1 group of 4 |
 |---|---:|---:|
