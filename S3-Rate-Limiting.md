@@ -50,7 +50,7 @@ Circuit breaker is configured via `weed shell` and stored in the filer at `/etc/
 
 | Type | Description |
 |------|-------------|
-| `count` | Maximum number of simultaneous requests |
+| `Count` | Maximum number of simultaneous requests |
 | `MB` | Maximum total content size (in MB) of simultaneous requests |
 
 ### Examples
@@ -60,24 +60,24 @@ Circuit breaker is configured via `weed shell` and stored in the filer at `/etc/
 ```bash
 # Limit globally: max 500 concurrent Read requests, max 200 concurrent Write requests
 weed shell
-> s3.circuitBreaker -global -type count -actions Read,Write -values 500,200 -apply
+> s3.circuitBreaker -global -type Count -actions Read,Write -values 500,200 -apply
 
 # Limit by content size: max 1024MB concurrent Write data globally
 > s3.circuitBreaker -global -type MB -actions Write -values 1024 -apply
 
 # Apply same limit to all actions
-> s3.circuitBreaker -global -type count -actions Read,Write,List,Tagging,Admin -values 100 -apply
+> s3.circuitBreaker -global -type Count -actions Read,Write,List,Tagging,Admin -values 100 -apply
 ```
 
 #### Per-Bucket Limits
 
 ```bash
 # Limit specific buckets: max 200 concurrent Reads, 100 concurrent Writes
-> s3.circuitBreaker -buckets mybucket,otherbucket -type count -actions Read,Write -values 200,100 -apply
+> s3.circuitBreaker -buckets mybucket,otherbucket -type Count -actions Read,Write -values 200,100 -apply
 
 # Different limits per action for a bucket
-> s3.circuitBreaker -buckets critical-bucket -type count -actions Read -values 50 -apply
-> s3.circuitBreaker -buckets critical-bucket -type count -actions Write -values 10 -apply
+> s3.circuitBreaker -buckets critical-bucket -type Count -actions Read -values 50 -apply
+> s3.circuitBreaker -buckets critical-bucket -type Count -actions Write -values 10 -apply
 ```
 
 #### Managing Configuration
@@ -96,7 +96,7 @@ weed shell
 > s3.circuitBreaker -buckets mybucket -delete -apply
 
 # Delete specific actions from global config
-> s3.circuitBreaker -global -actions Read -type count -delete -apply
+> s3.circuitBreaker -global -actions Read -type Count -delete -apply
 
 # Clear all circuit breaker configuration
 > s3.circuitBreaker -delete -apply
@@ -118,22 +118,24 @@ The circuit breaker configuration is stored as JSON. Here's an example of what t
   "global": {
     "enabled": true,
     "actions": {
-      "Read:count": 500,
-      "Write:count": 200,
-      "Write:bytes": 1073741824
+      "Read:Count": 500,
+      "Write:Count": 200,
+      "Write:MB": 1073741824
     }
   },
   "buckets": {
     "mybucket": {
       "enabled": true,
       "actions": {
-        "Read:count": 100,
-        "Write:count": 50
+        "Read:Count": 100,
+        "Write:Count": 50
       }
     }
   }
 }
 ```
+
+Keys are `<Action>:<Type>`, with the type spelled as in `-type` (`Count` or `MB`). `MB` limits are stored in bytes, so `-values 1024` becomes `1073741824`.
 
 ## Choosing the Right Approach
 
