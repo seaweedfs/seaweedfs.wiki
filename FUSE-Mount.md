@@ -34,8 +34,11 @@ weed mount -filer=localhost:8888 -dir=/mnt/seaweedfs -dlm
 
 DLM is off by default. It is automatically disabled if `-writebackCache` is
 also set, since writeback implies single-writer semantics and the extra
-coordination would only add latency. When DLM is disabled, writers across
-mounts are unordered — last writer wins on flush.
+coordination would only add latency. Concurrent writers to one file from
+different mounts require `-dlm`: without it, a write that conflicts with
+another mount's newer content fails with EIO instead of overwriting it, and
+the file may refuse further appends from that mount until it is reopened
+after the mount's cached copy of the file is dropped.
 
 #### Flow
 
