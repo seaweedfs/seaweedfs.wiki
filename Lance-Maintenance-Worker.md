@@ -37,6 +37,18 @@ md5s, on each GitHub release. Linux only: the worker runs beside the cluster it
 maintains, and lance, arrow and datafusion make every extra target an expensive
 build.
 
+SeaweedFS Enterprise has its own worker build; add `--enterprise` to install it
+from `weed-worker-enterprise_linux_<arch>.tar.gz` on the
+[Enterprise releases](https://github.com/seaweedfs/artifactory/releases):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/seaweedfs/seaweedfs/master/install.sh \
+  | bash -s -- --enterprise --component worker-rust
+```
+
+Enterprise releases carry it after 4.53; on 4.53 the download stops with a 404,
+and `--component all` skips it.
+
 ### From source
 
 A Rust toolchain and a protoc; see [Building it](#building-it) below.

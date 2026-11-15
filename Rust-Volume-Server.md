@@ -17,6 +17,12 @@ curl -fsSL https://raw.githubusercontent.com/seaweedfs/seaweedfs/master/install.
 curl -fsSL https://raw.githubusercontent.com/seaweedfs/seaweedfs/master/install.sh | bash -s -- --component volume-rust --large-disk
 ```
 
+For SeaweedFS Enterprise, add `--enterprise`. The script then downloads from the [Enterprise releases](https://github.com/seaweedfs/artifactory/releases): `weed-enterprise-<os>_<arch>[_large_disk]` and `weed-volume-enterprise[_large_disk]_linux_<arch>.tar.gz`. The Enterprise Rust volume server is published for Linux `amd64` and `arm64` only, so `--component all` skips it elsewhere.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/seaweedfs/seaweedfs/master/install.sh | bash -s -- --enterprise --component volume-rust
+```
+
 ### Docker
 
 ```bash

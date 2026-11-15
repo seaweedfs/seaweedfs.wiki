@@ -70,6 +70,15 @@ curl -fsSL https://raw.githubusercontent.com/seaweedfs/seaweedfs/master/install.
 
 The assets are `weed-vector_linux_amd64.tar.gz` and `weed-vector_linux_arm64.tar.gz`, with md5s, on each GitHub release from 4.52 on. `--component all` installs it along with `weed`, the Rust volume server and the worker, and skips it on a platform or release that has no build. Linux only, like the worker.
 
+For the SeaweedFS Enterprise engine, add `--enterprise`:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/seaweedfs/seaweedfs/master/install.sh \
+  | bash -s -- --enterprise --component vector
+```
+
+It installs `weed-vector` from `weed-vector-enterprise_linux_<arch>.tar.gz` on the [Enterprise releases](https://github.com/seaweedfs/artifactory/releases), Linux `amd64` and `arm64` only. Enterprise releases carry it after 4.53; on 4.53 the download stops with a 404, and `--component all` skips it.
+
 ### From source
 
 Build it with Rust 1.94.1 or newer, running cargo inside `seaweed-vector/`. The workspace points Lance's build scripts at a bundled `protoc`, so no system `protoc` is needed:
