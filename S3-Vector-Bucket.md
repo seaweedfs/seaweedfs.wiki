@@ -68,7 +68,7 @@ curl -fsSL https://raw.githubusercontent.com/seaweedfs/seaweedfs/master/install.
   | bash -s -- --component vector
 ```
 
-The assets are `weed-vector_linux_amd64.tar.gz` and `weed-vector_linux_arm64.tar.gz`, with md5s, on each GitHub release from 4.52 on. `--component all` installs it along with `weed`, the Rust volume server and the worker, and skips it on a platform or release that has no build. Linux only, like the worker.
+The assets are `weed-vector_linux_amd64.tar.gz` and `weed-vector_linux_arm64.tar.gz`, with md5s, on each GitHub release from 4.52 on. From 4.54 on, releases also carry `weed-vector_darwin_amd64.tar.gz`, `weed-vector_darwin_arm64.tar.gz` and `weed-vector_windows_amd64.zip`. `--component all` installs it along with `weed`, the Rust volume server and the worker, and skips it on a platform or release that has no build.
 
 For the SeaweedFS Enterprise engine, add `--enterprise`:
 
@@ -77,7 +77,7 @@ curl -fsSL https://raw.githubusercontent.com/seaweedfs/seaweedfs/master/install.
   | bash -s -- --enterprise --component vector
 ```
 
-It installs `weed-vector` from `weed-vector-enterprise_linux_<arch>.tar.gz` on the [Enterprise releases](https://github.com/seaweedfs/artifactory/releases), Linux `amd64` and `arm64` only. Enterprise releases carry it after 4.53; on 4.53 the download stops with a 404, and `--component all` skips it.
+It installs `weed-vector` from `weed-vector-enterprise_linux_<arch>.tar.gz` on the [Enterprise releases](https://github.com/seaweedfs/artifactory/releases), Linux `amd64` and `arm64` only, from Enterprise 4.54 on.
 
 ### From source
 
