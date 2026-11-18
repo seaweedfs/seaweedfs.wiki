@@ -145,6 +145,12 @@ A `Deny` with a tag condition protects the resources carrying the tag. This stat
 * The operators are the ones in [[S3 Policy Conditions#supported-condition-operators]], including the `ForAllValues:` and `ForAnyValue:` forms. The `IfExists` forms are rejected.
 * Condition keys are case-sensitive: `aws:resourcetag/env` is rejected.
 
+## One index per tenant
+
+Access is granted per index: a caller allowed `GetVectors` or `ListVectors` on an index can read every vector in it, with its data and metadata. [[S3 Vectors API#metadata-filters|Metadata filters]] narrow a `QueryVectors` result, but they are chosen by the caller, so they do not restrict access: the same caller can query without the filter, or page through the whole index with `ListVectors` (`returnMetadata`, `returnData`, and `segmentCount` for parallel scans). AWS S3 Vectors behaves the same way.
+
+To keep tenants or users apart, give each its own index, or its own vector bucket, and grant each caller only the ARNs of its own, e.g. `arn:aws:s3vectors:us-east-1:000000000000:bucket/team-a/index/tenant-a`. Do not store several tenants' vectors in one index and rely on a filter such as `{"tenant": "a"}` to separate them.
+
 ## The engine, the worker and the CLI
 
 `weed-vector` holds no S3 identity. Authorization happens in the gateway before the engine is called: the gateway checks the caller, looks the index up in the Lance catalog, and sends the engine the index's location with the request. The engine accepts only an index's own location, `s3://<bucket>/vector/<index>/`, and reads and writes its files on the filers and volume servers directly, with what the cluster's `security.toml` gives it: `grpc.client` for the masters and filers, `https.client` for volume servers under HTTPS, `jwt.signing.read.key` where volume reads are signed. In a bucket created with SSE-S3 (`sseType` `AES256`) it encrypts the files as the gateway does, so it needs the gateway's `s3.sse.kek` or `s3.sse.key` (see [[S3 Vector Bucket#running-the-engine]]). With `weed filer -encryptVolumeData`, it also encrypts every chunk it writes for the volume servers, as the gateway does.
