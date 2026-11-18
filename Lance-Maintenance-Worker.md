@@ -96,11 +96,11 @@ If detection reports nothing at all, the cluster key is the first thing to check
 | `lance_compact` | merges small fragments | fragment count |
 | `lance_vector_index` | builds the vector index of an S3 Vectors table that has none | row count |
 | `lance_optimize_indices` | extends indices to cover rows written after they were built | rows no index covers |
-| `lance_cleanup_versions` | removes old versions and the files only they referenced | version count and age |
+| `lance_cleanup_versions` | removes old versions and the files only they referenced, and purges deleted rows on request | version count and age, or a [purge request](#purging-deleted-rows) |
 
 **`lance_optimize_indices` is the one that matters most**, and has no Iceberg equivalent. Rows written after an index was built are not covered by it. A query through the [[S3 Vector Bucket]] API still returns them, because rows outside the index are searched without it; this job is what brings them into the index.
 
-**S3 Vectors tables** (the tables in a vector bucket's `vector` namespace, one per index) get two more rules. `lance_vector_index` builds a table's IVF index once it holds `min_rows` rows and has no index. `lance_optimize_indices` then extends that index when the uncovered rows exceed a tenth of the indexed rows or `max_unindexed_rows`, whichever is smaller, and trains it again, with partitions for the current row count, once the table has grown to four times the rows it was sized for. Both jobs may run for up to an hour.
+**S3 Vectors tables** (the tables in a vector bucket's `vector` namespace, one per index) get two more rules. `lance_vector_index` builds a table's IVF index once it holds `min_rows` rows and has no index. `lance_optimize_indices` then extends that index when the uncovered rows exceed a tenth of the indexed rows or `max_unindexed_rows`, whichever is smaller, and trains it again, with partitions for the current row count, once the table has grown to four times the rows it was sized for. Both jobs may run for up to an hour, and so may `lance_cleanup_versions`, because a purge (below) rebuilds the indices.
 
 Each job type has a settings form in the admin UI, rendered from the worker's descriptor:
 
@@ -114,6 +114,37 @@ Each job type has a settings form in the admin UI, rendered from the worker's de
 | `min_versions_to_keep` | cleanup | 5 |
 
 `min_versions_to_keep` is a floor applied when the job runs, not only when it is proposed: versions that age past the retention window between proposal and execution do not take the table below it.
+
+### Per-table retention
+
+A table can override the cleanup job's retention in its own Lance config. The setting travels with the table, and any client that can write the table can set it:
+
+| Table config key | Overrides | Range |
+|------------------|-----------|-------|
+| `seaweedfs.cleanup.retain_hours` | `retain_hours` | 0 to 8760 |
+| `seaweedfs.cleanup.min_versions` | `min_versions_to_keep` | 1 to 1000 |
+
+A value that is not an integer in range is ignored with a warning, and the worker's setting applies.
+
+### Purging deleted rows
+
+A deleted row stays in storage until compaction rewrites its fragment, which deletions alone cause only once more than a tenth of the fragment is deleted, and until the cleanup job has removed every version that still references it, a week with the defaults. To remove deleted rows now, request a purge by giving `seaweedfs.purge.requested` a new value:
+
+```python
+import lance
+from datetime import datetime, timezone
+
+ds = lance.dataset("s3://vectors/ml/embeddings", storage_options=opts)
+ds.update_config({"seaweedfs.purge.requested": datetime.now(timezone.utc).isoformat()})
+```
+
+The next `lance_cleanup_versions` detection proposes the table whatever its version count, and the job:
+
+1. rewrites every fragment that has deleted rows;
+2. rebuilds the vector indices, because compaction only remaps an index and an IVF_FLAT index would still hold the deleted vector's values, then every scalar index from the rows that remain;
+3. removes the older versions, keeping only the latest, and records the request in `seaweedfs.purge.completed`.
+
+A tagged version fails the removal, and so does the lease an [[S3 Vector Bucket]] read holds on the version it reads; the request then stays pending. So does a version from before the rebuild that the cleanup's retention keeps, which the job reports as `purge pending`. Either way the next run retries only the removal, not the rebuild. A purge fails without touching the table when a vector column's index is sharded over several index names, since a rebuild would build each name over the whole table.
 
 ### Job types start disabled
 
