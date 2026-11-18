@@ -120,3 +120,28 @@ systemctl enable seaweedfiler.service
 ```
 
 
+
+# All-in-one `weed server`
+
+`weed server` and `weed mini` reach their own master, volume, filer and S3 services over Unix sockets, which default to `/tmp`. systemd-tmpfiles ages `/tmp`, including a `PrivateTmp=yes` folder. Once it deletes a socket, writes that need a new volume fail until the service restarts. Since 4.55, `-grpc.localSocketDir` moves the gRPC sockets. Point it, and the filer and S3 HTTP sockets, at a `RuntimeDirectory`, which the cleaner does not sweep:
+
+```
+[Unit]
+Description=SeaweedFS Server
+After=network.target
+
+[Service]
+Type=simple
+User=root
+Group=root
+RuntimeDirectory=seaweedfs
+
+ExecStart=/usr/local/bin/weed server -dir=/data/seaweedfs -filer -s3 -grpc.localSocketDir=/run/seaweedfs -filer.localSocket=/run/seaweedfs/seaweedfs-filer-8888.sock -s3.localSocket=/run/seaweedfs/seaweedfs-s3-8333.sock
+WorkingDirectory=/usr/local/bin
+SyslogIdentifier=seaweedfs-server
+
+[Install]
+WantedBy=multi-user.target
+```
+
+The folder must exist and be writable by the service user, or `weed server` refuses to start. The separate `weed master`, `weed volume` and `weed filer` services above do not use these gRPC sockets.
