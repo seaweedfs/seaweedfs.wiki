@@ -36,7 +36,7 @@ s3v.create_index(
 * **Names**: lowercase letters, digits, `-` and `_`, starting with a letter or digit. The AWS CLI and SDKs require 3 to 63 characters before sending.
 * **`dataType`**: `float32` only (`only float32 vectors are supported`).
 * **`dimension`**: 1 to 4096 (`dimension must be 1..=4096`).
-* **`nonFilterableMetadataKeys`**: those keys are stored and returned, but a filter that names one is rejected with `metadata key "description" is not filterable`.
+* **`nonFilterableMetadataKeys`**: up to 10 keys of 1 to 63 characters. Those keys are stored and returned, but a filter that names one is rejected with `metadata key "description" is not filterable`.
 * Deleting an index removes its vectors. An index created again under the same name starts empty and may have a different dimension or metric.
 
 ## Tags
@@ -78,7 +78,9 @@ s3v.put_vectors(vectorBucketName="media", indexName="movies", vectors=[
 
 * **`PutVectors` is an upsert by key**: writing an existing key replaces its vector and metadata.
 * **A batch is all or nothing**: 1 to 500 vectors, and if any vector has the wrong dimension, or a key appears twice in the batch, the whole request fails with `ValidationException` and nothing is written.
+* **Vector keys** are 1 to 1024 characters.
 * **Metadata** is any JSON object: strings, numbers, booleans, arrays and nested objects come back unchanged. Keys may contain characters such as `'`.
+* **Metadata limits**, as on AWS ENHANCED indexes: up to 50 keys and 100 KB per vector, of which at most 2 KB may be in filterable keys (those not in `nonFilterableMetadataKeys`). Sizes are measured on the JSON encoding. A vector over a limit fails the batch with `ValidationException`.
 * **`DeleteVectors`** takes 1 to 500 keys.
 * The request body is limited to 32 MiB. A larger request is refused with `ValidationException: request body exceeds 32 MiB`, with or without `Content-Length`. In our test 500 vectors of 4096 dimensions made bodies of 9.8, 19.6 and 25.4 MiB depending on the digits per value, all accepted; with 13 digits per value the body was 33.2 MiB and was refused.
 
@@ -123,6 +125,7 @@ Behaviour to know:
 * **Nested objects are not searched.** A dotted path such as `{"info.lang": "fr"}` matches nothing, and `{"info": {"lang": "fr"}}` is rejected with `unsupported operator lang`.
 * Array matching needs a gateway and a `weed-vector` of the same release. With an older `weed-vector`, a number or boolean can also match a string element with the same text.
 * An unknown operator is rejected (`unsupported operator $regex`), and so is a filter on a non-filterable key.
+* A filter holds up to 100 constraints, one per comparison on a field: `{"year": 1979}` is one, `{"year": {"$gte": 1970, "$lt": 1980}}` two, and `$and` / `$or` add none of their own.
 
 ## Errors
 
