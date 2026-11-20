@@ -104,28 +104,11 @@ s3v.query_vectors(
 * **`topK`**: 1 to 10000. `topK` larger than the index returns every vector, as long as no vector index is built (see the last point).
 * The query vector must have the index's dimension.
 * `distance` is in the result only with `returnDistance`, and `metadata` only with `returnMetadata`.
-* **Search is exact until a vector index is built**: without one, every query compares against every vector in the index. Once the [[Lance Maintenance Worker]] has built an approximate index (from 50,000 vectors by default), a query searches part of it (see [[S3 Vector Bucket#how-it-works]]) and returns only what it finds there, so a `topK` near the size of the index, or a filter that few vectors match, can return fewer results than exist. In a test with 4,000 vectors in 63 partitions, `topK` 4000 returned 2,173 vectors, and a filter that 400 vectors matched returned 210 of them for `topK` 500.
+* **Search is exact until a vector index is built**: without one, every query compares against every vector in the index. Once the [[Lance Maintenance Worker]] has built an approximate index (from 50,000 vectors by default), a query searches part of it (see [[S3 Vector Bucket#how-it-works]]) and returns only what it finds there, so a `topK` near the size of the index can return fewer results than exist: with 4,000 vectors in 63 partitions, `topK` 4000 returned 1,924 to 2,071 vectors. A filtered query that comes back short is run again as an exact scan, so a filter that 400 of those vectors matched returned all 400 for `topK` 500 (see [[S3 Vector Bucket Metadata Filtering#how-a-filtered-query-runs]]).
 
 ## Metadata filters
 
-| Filter | Matches |
-|--------|---------|
-| `{"genre": "scifi"}` | `genre` equals `"scifi"`, or is an array that holds `"scifi"` |
-| `{"genre": {"$eq": "scifi"}}`, `{"$ne": ...}` | equal / not equal; for an array, holds / does not hold the value |
-| `{"year": {"$gt": 1977}}`, `$gte`, `$lt`, `$lte` | numeric comparison; the operand must be a number (`$gt expects a number`) |
-| `{"genre": {"$in": ["drama", "western"]}}`, `$nin` | equal to (for an array, holds) one of / none of the values |
-| `{"tags": {"$exists": true}}` | the key is present (or absent, with `false`) |
-| `{"$and": [ ... ]}`, `{"$or": [ ... ]}` | all / any of the sub-filters |
-| `{"genre": "scifi", "year": 2014}` | several keys in one object: all must match |
-
-Behaviour to know:
-
-* **Arrays match by their elements.** With `"tags": ["space", "classic"]`, `{"tags": "space"}`, `{"tags": {"$eq": "classic"}}` and `{"tags": {"$in": ["prison", "space"]}}` all match. `$ne` and `$nin` are their opposites, so `{"tags": {"$ne": "space"}}` does not match. `$gt`, `$gte`, `$lt` and `$lte` do not look inside arrays: `{"scores": {"$gt": 2}}` does not match `"scores": [1, 2.5]`.
-* **Types are compared strictly**, inside arrays too. `1`, `"1"`, `true` and `"true"` are four different values: `{"scores": 1}` matches `[1, 2.5]` but not `["1", "2.5"]`, and `{"flags": true}` matches `[true]` but not `["true"]`.
-* **Nested objects are not searched.** A dotted path such as `{"info.lang": "fr"}` matches nothing, and `{"info": {"lang": "fr"}}` is rejected with `unsupported operator lang`.
-* Array matching needs a gateway and a `weed-vector` of the same release. With an older `weed-vector`, a number or boolean can also match a string element with the same text.
-* An unknown operator is rejected (`unsupported operator $regex`), and so is a filter on a non-filterable key.
-* A filter holds up to 100 constraints, one per comparison on a field: `{"year": 1979}` is one, `{"year": {"$gte": 1970, "$lt": 1980}}` two, and `$and` / `$or` add none of their own.
+`QueryVectors` takes a `filter` on the metadata stored with each vector: `$eq`, `$ne`, `$gt`, `$gte`, `$lt`, `$lte`, `$in`, `$nin`, `$exists`, `$and` and `$or`, with up to 100 constraints. Arrays match by their elements, types are compared strictly, and a key listed in `nonFilterableMetadataKeys` cannot be filtered on. [[S3 Vector Bucket Metadata Filtering]] has the syntax, how missing keys, `null`, arrays and mixed types match, how a filtered query runs, and what it costs.
 
 ## Errors
 

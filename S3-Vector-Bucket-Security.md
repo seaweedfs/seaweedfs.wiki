@@ -147,7 +147,7 @@ A `Deny` with a tag condition protects the resources carrying the tag. This stat
 
 ## One index per tenant
 
-Access is granted per index: a caller allowed `GetVectors` or `ListVectors` on an index can read every vector in it, with its data and metadata. [[S3 Vectors API#metadata-filters|Metadata filters]] narrow a `QueryVectors` result, but they are chosen by the caller, so they do not restrict access: the same caller can query without the filter, or page through the whole index with `ListVectors` (`returnMetadata`, `returnData`, and `segmentCount` for parallel scans). AWS S3 Vectors behaves the same way.
+Access is granted per index: a caller allowed `GetVectors` or `ListVectors` on an index can read every vector in it, with its data and metadata. [[S3 Vector Bucket Metadata Filtering|Metadata filters]] narrow a `QueryVectors` result, but they are chosen by the caller, so they do not restrict access: the same caller can query without the filter, or page through the whole index with `ListVectors` (`returnMetadata`, `returnData`, and `segmentCount` for parallel scans). AWS S3 Vectors behaves the same way.
 
 To keep tenants or users apart, give each its own index, or its own vector bucket, and grant each caller only the ARNs of its own, e.g. `arn:aws:s3vectors:us-east-1:000000000000:bucket/team-a/index/tenant-a`. Do not store several tenants' vectors in one index and rely on a filter such as `{"tenant": "a"}` to separate them.
 

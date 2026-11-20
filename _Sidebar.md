@@ -121,6 +121,7 @@
 ### S3 Vector Bucket
 * [[S3 Vector Bucket]]
 * [[S3 Vectors API]]
+* [[S3 Vector Bucket Metadata Filtering]]
 * [[S3 Vector Bucket Security]]
 * [[S3 Vector Bucket Performance]]
 
