@@ -104,9 +104,10 @@ JWT Summary:
 * All other volume server HTTP accesses are disabled when `jwt.signing` is enabled.
 
 ## JWT for Read Access Control
-The volume server can also check JWT for reads. This mode does not work with `weed filer`. But this could be useful if the volume server is exposed to public and you do not want anyone to access it with a URL, e.g., paid content.
+The volume server can also check JWT for reads. This could be useful if the volume server is exposed to public and you do not want anyone to access it with a URL, e.g., paid content.
 
 * To enable it, set the `jwt.signing.read.key` in `security.toml` file.
+* Every process that reads chunks straight from volume servers signs its own read JWT with this key, so it needs the key too: master, volume, filer, S3 gateway, mount, webdav, sftp, filer.sync, filer.backup, workers, admin and `weed shell`. A reader without it gets `401 wrong jwt`. This matters when each component gets its own keys (for example `WEED_JWT_*` env vars per component): the S3 gateway needs `jwt.signing.read.key` in addition to the filer keys, or every GET fails.
 * To obtain a JWT for read, the JWT can be read from the response header `Authorization` of  `http://<master>:<port>/dir/lookup?fileId=xxxxx&read=yes`.
 
 # Securing Filer HTTP with JWT

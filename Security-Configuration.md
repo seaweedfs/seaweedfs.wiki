@@ -41,10 +41,12 @@ ui = false
 [filer.expose_directory_metadata]
 enabled = true
 
-# this jwt signing key is read by master and volume server, and it is used for read operations:
+# this jwt signing key is used for read operations on volume servers:
 # - the Master server generates the JWT, which can be used to read a certain file on a volume server
+# - every process that reads chunks straight from volume servers generates its
+#   own: filer, s3, mount, webdav, sftp, filer.sync, filer.backup, workers,
+#   admin and weed shell. Without the key, their reads fail with "wrong jwt".
 # - the Volume server validates the JWT on reading
-# NOTE: jwt for read is only supported with master+volume setup. Filer does not support this mode.
 [jwt.signing.read]
 key = ""
 expires_after_seconds = 10           # seconds
@@ -195,7 +197,8 @@ Instead of putting JWT keys in `security.toml`:
 # Volume server JWT (write)
 export WEED_JWT_SIGNING_KEY="your-secret-key"
 
-# Volume server JWT (read)
+# Volume server JWT (read): also needed by every chunk reader
+# (filer, S3 gateway, mount, webdav, sftp, filer.sync, workers, ...)
 export WEED_JWT_SIGNING_READ_KEY="your-read-secret-key"
 
 # Filer JWT (write)
