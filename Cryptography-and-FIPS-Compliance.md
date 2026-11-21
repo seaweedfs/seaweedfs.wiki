@@ -69,6 +69,8 @@ GODEBUG=fips140=on ./weed server ...
 GODEBUG=fips140=only ./weed server ...
 ```
 
+> **`fips140=only` is not supported yet.** In this mode Go panics on any MD5 or SHA-1 call, and SeaweedFS still uses MD5 for non-security purposes: the default `leveldb2` filer store hashes directory names with MD5, so `weed server -filer` panics at startup, and S3 object and multipart ETags, `Content-MD5` checks and some internal hashes use MD5 or SHA-1 as well. Use `fips140=on` instead. Under `fips140=only`, S3 Signature V2, SSE-C and SHA-1 checksums are refused with an error.
+
 You can verify FIPS mode is enabled programmatically:
 
 ```go
