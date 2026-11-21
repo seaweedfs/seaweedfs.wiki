@@ -339,6 +339,58 @@ Environment variables create global admin access and cannot be scoped to specifi
 - Check that all required actions are granted (e.g., `List` for listing objects)
 - Test with AWS CLI: `aws --endpoint-url $S3_ENDPOINT s3 ls s3://mybucket`
 
+## Client Certificate Authentication
+
+Since 4.55, an identity can name the TLS client certificates it authenticates with. A request that carries no signature, presigned query or token is then authenticated as the identity whose `certificates` match the client certificate the gateway verified, so mTLS clients (for example SPIFFE workloads) need no access keys.
+
+```json
+{
+  "identities": [
+    {
+      "name": "ingest-writer",
+      "certificates": [
+        { "uriSan": "spiffe://example.org/ns/ingest/sa/writer" }
+      ],
+      "actions": ["Write:ingest", "List:ingest"]
+    },
+    {
+      "name": "reporter",
+      "certificates": [
+        { "subjectCn": "reporter", "dnsSan": "reporter.example.internal" }
+      ],
+      "actions": ["Read:reports"]
+    }
+  ]
+}
+```
+
+Each entry in `certificates` can set:
+
+| Field | Matches |
+|-------|---------|
+| `uriSan` | one of the certificate's URI SANs, exact string |
+| `dnsSan` | one of the certificate's DNS SANs, case-insensitive |
+| `subjectCn` | the subject Common Name, exact string |
+
+An entry matches only when every field it sets matches, and an entry that sets no field matches nothing. An identity matches when any of its entries does. `actions`, policies and bucket policies then apply as for any other identity.
+
+The gateway must terminate TLS and verify client certificates against your CA:
+
+```bash
+weed s3 -config=/path/to/s3.json -filer=localhost:8888 \
+  -cert.file=server.crt -key.file=server.key \
+  -cacert.file=client-ca.crt -tlsVerifyClientCert
+```
+
+With `weed filer -s3`, `weed server -s3` or `weed mini`, the flags are `-s3.cert.file`, `-s3.key.file`, `-s3.cacert.file` and `-s3.tlsVerifyClientCert`. Note:
+
+- Without `-tlsVerifyClientCert` the gateway does not ask for client certificates, so no request matches by certificate. With it, every TLS connection must present a certificate signed by `-cacert.file`. If `-port.https` is set, plain HTTP on `-port` stays available and never matches a certificate.
+- A signature, presigned URL or token on the request still decides the identity; the certificate is used only for unsigned requests.
+- A request whose certificate matches a disabled identity, or more than one identity, is denied rather than treated as anonymous.
+- A certificate that matches no identity leaves the request anonymous (see below).
+- `certificates` can be set in the `-config` file or in the filer-stored identity configuration. The Admin UI keeps existing mappings when it edits a user but cannot change them.
+- If the gateway sits behind a proxy that terminates TLS, the gateway never sees the client certificate.
+
 ## Anonymous Access
 
 By default, the SeaweedFS S3 gateway handles anonymous access differently depending on whether any credentials have been configured:
