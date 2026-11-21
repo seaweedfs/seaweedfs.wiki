@@ -307,9 +307,26 @@ What the numbers show:
 * **Recall stays approximate when the probes find `topK` rows.** The 20-row author at 200k got recall 0.968 to 0.972, the worst query 0.7, and the 1% author at 50k 0.992. The fallback does not run when 10 rows come back.
 * **Placement made no consistent difference.** Scattered and clustered rows read the same metadata and gave latencies within the round-to-round spread. With the caches warm, clustered rows needed fewer storage reads in the first round (1.2 against 4.7 per query for 10% at 200k), but both rounded to nothing once the cache was full.
 
+### With indexed metadata keys
+
+Measured at 50,000 rows through the S3 Vectors API, on the branch of [#12813](https://github.com/seaweedfs/seaweedfs/pull/12813): 128 dimensions, cosine, 100 clusters, an `author` key spread across them, one engine and a Go volume server, release builds. Two indexes hold the same rows, one with `author` indexed. Warm, top-10, 20 queries per row, two rounds with all rows interleaved in each.
+
+| author (matching rows) | without the index, p50 ms | with the index, p50 ms | recall@10 without → with |
+|---|---|---|---|
+| 10% (5,000) | 113.5 / 110.7 | 12.2 / 23.4 | 1.000 → 1.000 |
+| 1% (500) | 92.3 / 106.1 | 23.4 / 23.4 | 1.000 → 0.995 |
+| 62 rows | 67.1 / 52.4 | 14.0 / 14.3 | 0.815 → 1.000 |
+| 44 rows | 55.3 / 100.0 | 19.9 / 13.3 | 0.845 → 1.000 |
+| 5 rows | 151.1 / 167.0 | 13.3 / 21.8 | 1.000 → 1.000 |
+| no filter | 7.8 / 10.8 | | |
+
+Up to 256 matching rows the indexed path scores the matches exactly, which is why recall reaches 1.000 there. Above that both search the vector index; the two indexes trained their vector indexes separately, so recall there can differ between them.
+
+Counting a key's matches through its index ([#12820](https://github.com/seaweedfs/seaweedfs/pull/12820)), measured on a local table of 2M rows (warm, two rounds): 1.2 to 2.9 ms in one segment, 2 to 5 ms in 16 segments, 9 to 14 ms in 65 segments, and 0.4 to 1.5 ms when it stops at 256 matches.
+
 ### Prototype: 256 to 2,000 matching rows
 
-**These numbers come from a prototype, not from master.** They were measured with a local benchmark that calls the engine's query code on a Lance table in the engine's schema, built from master `4ac3633f1c` with a prototype patch that adds a typed `author` column with a `LABEL_LIST` scalar index next to the JSON metadata. No released build has that column; master runs path 1 below.
+**These numbers come from a prototype, not from master.** They were measured with a local benchmark that calls the engine's query code on a Lance table in the engine's schema, built from master `4ac3633f1c` with a prototype patch that adds a typed `author` column with a `LABEL_LIST` scalar index next to the JSON metadata. It predates [indexed metadata keys](#with-indexed-metadata-keys), which ship paths 2 and 3: path 3 up to 256 matching rows, path 2 above.
 
 * **Data:** 200,000 × 128 vectors around 100 centres (noise 0.3, numpy seed 1), written as 400 fragments of 500 rows; IVF with 447 partitions, 45 to 180 probed. Authors with 256, 500, 1,000 and 2,000 rows, either at random positions (scattered) or as consecutive rows (clustered).
 * **Paths:** 1. the JSON prefilter as the gateway sends it, plus IVF (master's path); 2. the scalar index as the prefilter, plus IVF; 3. the scalar index to find the matching rows, then exact scoring of every one of them. Paths 1 and 2 had the short-result fallback on; it never fired here, since every query returned 10 rows.

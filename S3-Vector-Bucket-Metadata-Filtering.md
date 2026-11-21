@@ -1,6 +1,6 @@
 # S3 Vector Bucket Metadata Filtering
 
-A `QueryVectors` call can take a `filter` on the metadata stored with each vector. Only vectors whose metadata matches are candidates for the `topK` nearest. This page covers the filter syntax, how values match, how a filtered query runs, and what it costs. For the rest of the API see [[S3 Vectors API]]; for setup see [[S3 Vector Bucket]].
+A `QueryVectors` call can take a `filter` on the metadata stored with each vector. Only vectors whose metadata matches are candidates for the `topK` nearest. This page covers the filter syntax, how values match, how a filtered query runs, [indexed metadata keys](#indexed-metadata-keys) that make filters on chosen keys fast, and what filters cost. For the rest of the API see [[S3 Vectors API]]; for setup see [[S3 Vector Bucket]].
 
 ```python
 s3v.query_vectors(
@@ -45,6 +45,7 @@ The cases in this section were checked through the S3 API on master `a91def90c0`
 
 `weed-vector` turns the filter into a predicate on the Lance table's metadata column and hands it to Lance as a **prefilter**: the set of matching rows is worked out first, and the vector search then only scores rows in that set.
 
+* **Conditions on an [indexed key](#indexed-metadata-keys) are answered from its scalar index.** The rest of this section is about filters on keys without one.
 * **The prefilter reads every row's metadata.** In Lance's query plan for a 1% filter on 50,000 rows (master `4ac3633f1c`), building the set of matching rows read the metadata of all 100 fragments, 3.0 MB, and took 34.5 of the query's 36.5 ms; the vector search took about 1 ms. Through the S3 API on master `a91def90c0`, a filtered query with the engine's caches off made 3 to 7 times the volume server requests of an unfiltered one (430 against 130 at 50,000 rows, 1,400 against 200 at 200,000), and with the caches warm a filtered query took 50 to 86 ms against 15 ms unfiltered at 50,000 rows, whether 10% or 1% of the rows matched.
 * **Without a vector index** the search is exact: every matching row is scored.
 * **With a vector index (IVF)** the search scores matching rows only in the partitions it probes (see [[S3 Vector Bucket#how-it-works]] for how many). Unfiltered, this is why a `topK` near the size of the index returns fewer vectors than exist: 4,000 vectors in 63 partitions with `topK` 4000 returned 1,924 to 2,071.
@@ -65,7 +66,75 @@ The fallback only runs when the answer is short. When the probed partitions hold
 | 200,000 | 5 | 1.000 (1.0) | 5 |
 | 50,000 and 200,000 | 0 | | 0 |
 
+A filter on an [indexed key](#indexed-metadata-keys) that matches at most 256 rows is scored exactly, so its recall is 1.
+
 Before #12802, a 20-row filter at 200,000 rows returned 7.8 results out of 10 on average, with recall 0.73, in a local benchmark of the engine's query code on master `4ac3633f1c`.
+
+## Indexed metadata keys
+
+A metadata filter normally reads every row's metadata and evaluates the JSON for each one. An indexed metadata key keeps a scalar index of the string values a filter compares, so a filter on that key reads the index instead. Query results are the same with or without the index; only latency changes.
+
+### When to index a key
+
+Index a key that your queries filter on with strings, for example `{"author": "alice"}` or `{"genre": {"$in": ["drama", "comedy"]}}`, and that you query often. The admin panel lists the keys an index's queries filtered on most in the last hour that are not indexed, with how many queries per hour and their average latency. An engine counts a limited number of keys per index; when it has stopped counting new ones, the panel says the list is partial.
+
+### Adding and removing a key
+
+In the admin UI, open the vector bucket: each index has a **Metadata indexes** panel. **+ Index a key** asks for the key name; a listed key's **Index** button fills it in. **Remove** stops indexing a ready key, **Cancel** a requested or building one.
+
+From `weed shell`:
+
+```
+s3vectors.index.metadata -bucket embeddings -index articles
+s3vectors.index.metadata -bucket embeddings -index articles -add author
+s3vectors.index.metadata -bucket embeddings -index articles -remove author
+```
+
+Without `-add` or `-remove` the command lists each key with its state, the share of the index's rows its index covers, its segments and its size.
+
+Adding is refused for a key the index declares non-filterable, for a ninth key (an index has at most **8** indexed keys), and while any registered vector engine is too old to fill indexed key columns on its writes.
+
+### States
+
+| State | Meaning |
+|-------|---------|
+| requested | Recorded on the index's table; the `lance_metadata_index` worker job has not added the key yet. |
+| building | The key's column exists and every write fills it; its index is being built. Queries do not use it yet. |
+| ready | Queries use the key's index. |
+| off | Being removed. Queries stopped using it at once; the job drops the index and the column. |
+
+A key stays `building` for at least 3 minutes after its column is added. The job waits that long so that every `PutVectors` that opened the table before the add has committed, then derives the key's values again for the rows written meanwhile, and only then marks the key ready.
+
+The admin dispatches the job when you add or remove a key from the panel and a worker can run it. A key added with the shell is picked up by the job's detection. The job types start disabled, see [[Lance Maintenance Worker]].
+
+### Writes while a key is added
+
+So that the wait above is enough, a `PutVectors` call must commit within **120 s** of the engine opening the index's table, whether or not any key is being added. A call that takes longer fails with `InternalFailure` (HTTP 500); since `PutVectors` overwrites by key, sending it again is safe.
+
+### What an indexed key covers
+
+| Filter on a ready key | Uses the index |
+|---|---|
+| a string: `{"author": "alice"}`, `{"author": {"$eq": "alice"}}` | yes |
+| `$in` of strings: `{"author": {"$in": ["alice", "bob"]}}` | yes |
+| either, ANDed with other conditions | yes; the other conditions still apply to the rows the index finds |
+| numbers, booleans, `$in` mixing strings with other types | no |
+| `$ne`, `$nin`, `$exists` | no |
+| inside `$or` | no |
+
+A string value matches a stored string and the string elements of a stored array, exactly as without the index. Filters the index does not cover read the metadata as before.
+
+### Exact scoring of few matches
+
+Before searching, the engine counts the rows the indexed conditions match, through the index. When there are at most `--exact-match-limit` of them (default **256**; set with the engine flag or `WEED_VECTOR_EXACT_MATCH_LIMIT`, `0` turns it off), it scores those rows exactly instead of searching the vector index, so a selective filter gets the exact top-k. Above the limit it searches the vector index with the indexed rows as the prefilter. Counting stops as soon as the count passes the limit.
+
+### Segments and the size cap
+
+A key's index is kept as segments ordered by time: the newest one, the head, takes new rows. Once rows written since the last update reach `min_unindexed_rows` (default 50,000), the job folds them into the head, or starts a new segment once the head holds `segment_rows` (default 1,000,000). Rows not in a segment yet are still found, by reading the key's column. Compaction keeps each segment's rows apart. Both settings are on the job's form in the admin UI.
+
+### Storage cost
+
+Each indexed key adds a hidden list column and its index to the index's table. The index measured about 2.6 bytes per row with 1,000 distinct values (2.7 MB for 1M rows).
 
 ## Performance
 
@@ -82,6 +151,8 @@ Median latency of a filtered query through the S3 API on master `a91def90c0`, si
 
 The ranges cover the two placements of the matching rows, scattered over the index or written together; neither was consistently faster. At 50,000 rows the 0.01% author has 5 rows and is in the "5 rows" line.
 
+These are filters on a key without an index. In a separate run at 50,000 rows with the key indexed, filters matching 10% of the rows down to 5 rows took 12 to 23 ms, and recall@10 was 1.000 up to 256 matching rows: see [[S3 Vector Bucket Performance#with-indexed-metadata-keys]].
+
 ## Limits
 
-The limits on metadata size, filterable metadata, `nonFilterableMetadataKeys` and filter constraints are in [[S3 Vector Bucket#limits]].
+The limits on metadata size, filterable metadata, `nonFilterableMetadataKeys` and filter constraints are in [[S3 Vector Bucket#limits]]. An index has at most 8 indexed metadata keys, each holding string values.
