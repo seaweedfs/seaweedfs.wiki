@@ -161,6 +161,10 @@ For IAM action names used in bucket policies (e.g., `s3:ListBucketMultipartUploa
 
 All multipart operations are implicitly allowed when `s3:PutObject` is granted. See [[S3 Bucket Policies#multipart-upload-permission-inheritance]].
 
+### Long-running copies
+
+Like AWS S3, a CopyObject or UploadPartCopy that is still running after about one second gets a `200 OK` straight away. The XML declaration follows, then whitespace every second until the copy ends, so clients and proxies do not time out the idle connection. If the copy fails after that point, the status stays 200 and the body holds an `<Error>` document instead of the copy result, so clients must check the body (AWS SDKs do). This does not apply when the destination bucket has versioning enabled, when an UploadPartCopy response must carry SSE headers, or while a remote-mounted source with `x-amz-copy-source-if-*` conditions is fetched into the cluster (the conditions are checked on the fetched object and keep their 412). Those requests answer with the final status once the copy is done.
+
 ## Additional APIs
 
 SeaweedFS also implements these related AWS service APIs on the same S3 endpoint:
