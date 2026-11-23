@@ -284,7 +284,7 @@ Without a vector index every query compares against all vectors of the index. Th
 
 ```bash
 export WEED_JWT_FILER_SIGNING_KEY=change-me-cluster-key
-weed-worker --admin localhost:12535 --masters localhost:9333 --namespace http://localhost:9101
+weed-worker --admin localhost:12535
 ```
 
 Like the engine, it reads and writes the index files on the filers and volume servers and needs no S3 credentials. The Lance catalog knows it by the token it derives from the cluster key; a worker without the key is listed no tables, so detection finds nothing to do. It logs `connected to admin`, and its job types appear in `curl http://localhost:12535/api/plugin/job-types`, among them `lance_vector_index` and `lance_optimize_indices`.

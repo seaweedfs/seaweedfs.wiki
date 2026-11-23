@@ -14,8 +14,7 @@ carries rather than the only one it ever will.
 ### Docker
 
 ```bash
-docker run chrislusf/seaweedfs worker-rust \
-  --admin admin:12535 --masters master:9333 --namespace http://s3:9101
+docker run chrislusf/seaweedfs worker-rust --admin admin:12535
 ```
 
 The standard image carries it at `/usr/bin/weed-worker` on `amd64` and `arm64`,
@@ -53,20 +52,18 @@ A Rust toolchain and a protoc; see [Building it](#building-it) below.
 ## Running it
 
 ```bash
-weed-worker \
-  --admin localhost:12535 \
-  --masters localhost:9333 \
-  --namespace http://localhost:9101
+weed-worker --admin localhost:12535
 ```
+
+Admin is all it needs, as with `weed worker`. Every request admin sends names the cluster's filers and the Lance Namespace of each S3 gateway, which tells the master the port it serves the namespace on once that listener is up. Admin lists the filers and gateways of its own `-filerGroup`, so run it with the group the filers use. A process sticks to one of the named gateways, picked at random, so several workers spread over them.
+
+Up to 4.55 the worker took `--masters`, `--namespace` and `--filer-group` instead; from 4.56 they are gone, and a worker under an admin or gateways older than 4.56 is named no namespace and says so when it runs a job.
 
 `--admin` takes the admin server's **HTTP** address; the gRPC port is derived from it the same way the Go worker does. Dialling the gRPC port directly fails with "frame with invalid size", which reads like a protocol bug rather than a wrong port.
 
 | Flag | Default | Meaning |
 |------|---------|---------|
 | `--admin` | `localhost:12535` | admin server's HTTP address |
-| `--namespace` | `http://localhost:9101` | Lance Namespace URL (`WEED_LANCE_NAMESPACE`) |
-| `--masters` | none; required | masters whose filers the tables are kept through (`WEED_MASTERS`) |
-| `--filer-group` | empty | filer group whose filers it uses (`WEED_FILER_GROUP`) |
 | `--security-toml` | found like `weed` does | the cluster's `security.toml` (`WEED_WORKER_SECURITY_TOML`) |
 | `--filer-signing-key` | `jwt.filer_signing.key` | cluster key for the namespace and the admin stream (`WEED_FILER_SIGNING_KEY`); see [Credentials](#credentials) |
 | `--id` | hostname-derived | worker id; **two workers sharing one id evict each other** |
@@ -79,7 +76,7 @@ weed-worker \
 
 ### Credentials
 
-The worker holds no S3 credentials. The namespace tells it where a table is; it reads and writes the table's files on the filers and volume servers the masters list, with what the cluster's `security.toml` gives it, as `weed-vector` does: `grpc.client` for the masters and filers, `https.client` for volume servers under HTTPS, `jwt.signing.read.key` where volume reads are signed, and `s3.sse.kek` or `s3.sse.key` for buckets with SSE-S3 encryption. It writes a table as its bucket declares, read from the bucket's record on the filer.
+The worker holds no S3 credentials. The namespace tells it where a table is; it reads and writes the table's files on the filers admin names and on the volume servers, with what the cluster's `security.toml` gives it, as `weed-vector` does: `grpc.client` for the filers, `https.client` for volume servers under HTTPS, `jwt.signing.read.key` where volume reads are signed, and `s3.sse.kek` or `s3.sse.key` for buckets with SSE-S3 encryption. It writes a table as its bucket declares, read from the bucket's record on the filer.
 
 The namespace knows the worker by a token derived from the cluster's `jwt.filer_signing.key`, the same key that signs the admin stream when admin requires it. The worker takes it from `--filer-signing-key`, else `WEED_JWT_FILER_SIGNING_KEY`, else `[jwt.filer_signing]` in `security.toml`. A worker without it is listed no tables. `--access-key` and `--secret-key` are gone (`error: unexpected argument '--access-key' found`).
 
