@@ -4,7 +4,7 @@ This document describes the cryptographic algorithms used in SeaweedFS and provi
 
 ## Overview
 
-SeaweedFS uses Go's standard library cryptographic packages (`crypto/*`) for all encryption operations. All algorithms used are **FIPS-approved algorithms**. Starting with Go 1.24, native FIPS 140-3 mode can be enabled at runtime.
+SeaweedFS uses Go's standard library cryptographic packages (`crypto/*`) for all encryption operations. All algorithms used for cryptography are **FIPS-approved algorithms**. MD5 and SHA1 are used by default for some checksums that are not used for security. Starting with Go 1.24, native FIPS 140-3 mode can be enabled at runtime.
 
 ## Cryptographic Algorithms Used
 
