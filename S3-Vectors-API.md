@@ -104,11 +104,11 @@ s3v.query_vectors(
 * **`topK`**: 1 to 10000. `topK` larger than the index returns every vector, as long as no vector index is built (see the last point).
 * The query vector must have the index's dimension.
 * `distance` is in the result only with `returnDistance`, and `metadata` only with `returnMetadata`.
-* **Search is exact until a vector index is built**: without one, every query compares against every vector in the index. Once the [[Lance Maintenance Worker]] has built an approximate index (from 50,000 vectors by default), a query searches part of it (see [[S3 Vector Bucket#how-it-works]]) and returns only what it finds there, so a `topK` near the size of the index can return fewer results than exist: with 4,000 vectors in 63 partitions, `topK` 4000 returned 1,924 to 2,071 vectors. A filtered query that comes back short is run again as an exact scan, so a filter that 400 of those vectors matched returned all 400 for `topK` 500 (see [[S3 Vector Bucket Metadata Filtering#how-a-filtered-query-runs]]).
+* **Default searches are exact until a vector index is built**: without one, the query scores candidates without an approximate index. Once the [[Lance Maintenance Worker]] has built an approximate index (from 50,000 vectors by default), a query searches part of it (see [[S3 Vector Bucket#how-it-works]]) and returns only what it finds there, so a `topK` near the size of the index can return fewer results than exist: with 4,000 vectors in 63 partitions, `topK` 4000 returned 1,924 to 2,071 vectors. A filtered query that comes back short is run again as an exact scan, so a filter that 400 of those vectors matched returned all 400 for `topK` 500 (see [[S3 Vector Bucket Metadata Filtering#how-a-filtered-query-runs]]).
 
 ### Search indexed data only
 
-This SeaweedFS extension requires a gateway and vector engine built with support for it. [PR #12932](https://github.com/seaweedfs/seaweedfs/pull/12932) tracks availability.
+This SeaweedFS extension requires a gateway and vector engine that include [PR #12932](https://github.com/seaweedfs/seaweedfs/pull/12932).
 
 Send `x-seaweedfs-vector-search-mode: indexed-only` on `QueryVectors` to skip fragments the vector index or any required metadata index does not cover. Omit the header or set it to `all` to include recent writes. For SigV4 requests, add the header before signing so it appears in `SignedHeaders`.
 
@@ -141,7 +141,7 @@ Successful indexed-only responses include these HTTP headers:
 | `x-seaweedfs-vector-data-excluded` | `true` if any fragments were excluded, otherwise `false` |
 | `x-seaweedfs-vector-excluded-fragments` | Number of excluded fragments in the table snapshot |
 
-Check that the response echoes `x-seaweedfs-vector-search-mode: indexed-only` before relying on reduced coverage. Older gateways can ignore the request header. A fragment can contain many vectors. The count describes index coverage and does not indicate how many potential matches were skipped. New or updated vectors and data rewritten by compaction can be temporarily absent until indexing catches up. Deletions still apply. A valid search with no covered fragments returns an empty list.
+Check that the response echoes `x-seaweedfs-vector-search-mode: indexed-only` before relying on reduced coverage. Older gateways can ignore the request header. A fragment can contain many vectors. The count describes index coverage and does not indicate how many potential matches were skipped. New or updated vectors and data rewritten by compaction can be temporarily absent until indexing catches up. Deletions still apply. A valid search with no covered fragments returns an empty list. If the approximate search comes back short, the engine can score the covered fragments exactly.
 
 A missing usable vector index or an unsupported metadata filter returns `ValidationException`. A gateway that supports this mode returns `ServiceUnavailableException` if the vector engine is too old to run it. See [filtering in indexed-only mode](S3-Vector-Bucket-Metadata-Filtering#filtering-in-indexed-only-mode) for supported filters.
 
