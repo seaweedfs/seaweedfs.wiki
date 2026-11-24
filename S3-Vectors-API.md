@@ -108,7 +108,7 @@ s3v.query_vectors(
 
 ### Search indexed data only
 
-This SeaweedFS extension requires a gateway and vector engine that include [PR #12932](https://github.com/seaweedfs/seaweedfs/pull/12932).
+This SeaweedFS extension needs the gateway and the `weed-vector` engine from 4.56 on.
 
 Send `x-seaweedfs-vector-search-mode: indexed-only` on `QueryVectors` to skip fragments the vector index or any required metadata index does not cover. Omit the header or set it to `all` to include recent writes. For SigV4 requests, add the header before signing so it appears in `SignedHeaders`.
 
@@ -158,5 +158,5 @@ A missing usable vector index or an unsupported metadata filter returns `Validat
 | `AccessDenied` (403) | the credential is unknown or the signature is wrong |
 | `NotFoundException` (404) | bucket, index or policy does not exist |
 | `ConflictException` (409) | bucket or index already exists; bucket still has indexes |
-| `ServiceUnavailableException` (503) | no `weed-vector` engine is registered |
+| `ServiceUnavailableException` (503) | no `weed-vector` engine is registered; an [indexed-only](#search-indexed-data-only) query reached an engine older than 4.56 |
 | `InternalFailure` (500) | an engine error, with the message `internal error, see the S3 gateway log`; the gateway logs the cause (see [[S3 Vector Bucket#troubleshooting]]) |
