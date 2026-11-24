@@ -275,7 +275,9 @@ neuromancer 0.1 {'genre': 'scifi', 'pages': 271, 'summary': 'Cyberspace heist.'}
 
 ## Building a vector index
 
-Without a vector index every query compares against all vectors of the index. The [[Lance Maintenance Worker]] (`weed-worker`) builds the vector index and keeps it covering new vectors; `weed-vector` uses it once it exists. The steps below continue the [quick start](#quick-start), with `weed mini`'s admin server on port `12535`.
+Without a vector index, default queries compare against all vectors of the index. The [[Lance Maintenance Worker]] (`weed-worker`) builds the vector index and keeps it covering new vectors; `weed-vector` uses it once it exists. The steps below continue the [quick start](#quick-start), with `weed mini`'s admin server on port `12535`.
+
+By default, `QueryVectors` can scan recent data the worker has yet to index. If your application can wait for new data to become searchable, [indexed-only search](S3-Vectors-API#search-indexed-data-only) skips those fragments. It requires a built vector index and, for filtered queries, ready metadata indexes on the filter keys.
 
 **1. Start the worker**, with the cluster key `weed mini` was started with:
 

@@ -72,7 +72,7 @@ Before #12802, a 20-row filter at 200,000 rows returned 7.8 results out of 10 on
 
 ## Indexed metadata keys
 
-A metadata filter normally reads every row's metadata and evaluates the JSON for each one. An indexed metadata key keeps a scalar index of the string values a filter compares, so a filter on that key reads the index instead. Query results are the same with or without the index; only latency changes.
+A metadata filter normally reads every row's metadata and evaluates the JSON for each one. An indexed metadata key keeps a scalar index of the string values a filter compares, so a filter on that key reads the index instead. With the default search mode, indexing a metadata key changes how the filter is evaluated and leaves uncovered rows eligible for the query.
 
 ### When to index a key
 
@@ -124,13 +124,23 @@ So that the wait above is enough, a `PutVectors` call must commit within **120 s
 
 A string value matches a stored string and the string elements of a stored array, exactly as without the index. Filters the index does not cover read the metadata as before.
 
+### Filtering in indexed-only mode
+
+[Indexed-only queries](S3-Vectors-API#search-indexed-data-only) consider only fragments covered by the vector index and by every metadata index used by the filter. Each condition must be string equality (a bare string or `$eq`) or `$in` with string values, and each key must have a `ready` metadata index. Combine conditions with AND. For example, with `author` and `genre` both ready:
+
+```json
+{"$and": [{"author": "alice"}, {"genre": {"$in": ["drama", "comedy"]}}]}
+```
+
+An unsupported condition or a key whose index is missing or still building returns `ValidationException`. A ready key can still have uncovered fragments. `lance_metadata_index` expands metadata coverage and `lance_optimize_indices` expands vector coverage. Candidate counting and exact scoring stay within the fragments covered by both.
+
 ### Exact scoring of few matches
 
 Before searching, the engine counts the rows the indexed conditions match, through the index. When there are at most `--exact-match-limit` of them (default **256**; set with the engine flag or `WEED_VECTOR_EXACT_MATCH_LIMIT`, `0` turns it off), it scores those rows exactly instead of searching the vector index, so a selective filter gets the exact top-k. Above the limit it searches the vector index with the indexed rows as the prefilter. Counting stops as soon as the count passes the limit.
 
 ### Segments and the size cap
 
-A key's index is kept as segments ordered by time: the newest one, the head, takes new rows. Once rows written since the last update reach `min_unindexed_rows` (default 50,000), the job folds them into the head, or starts a new segment once the head holds `segment_rows` (default 1,000,000). Rows not in a segment yet are still found, by reading the key's column. Compaction keeps each segment's rows apart. Both settings are on the job's form in the admin UI.
+A key's index is kept as segments ordered by time: the newest one, the head, takes new rows. Once rows written since the last update reach `min_unindexed_rows` (default 50,000), the job folds them into the head, or starts a new segment once the head holds `segment_rows` (default 1,000,000). Default queries can still find rows outside the segments by reading the key's column. Indexed-only queries skip those rows. Compaction keeps each segment's rows apart. Both settings are on the job's form in the admin UI.
 
 ### Storage cost
 
