@@ -100,6 +100,8 @@ Filtered queries at several match rates, with caches off, and with clustered row
 
 The open-source gateway sends every query to one `weed-vector` engine at a time. Every number above comes from a single engine, and the numbers in this section are measured without a vector index. The [SeaweedFS Enterprise](https://seaweedfs.com/) version adds distributed vector querying: each index is placed on groups of engines, a query goes to one group, each engine in that group searches its share of the index, and the gateway merges the results. The Enterprise engines read the Lance files straight from the filers and volume servers; at the time of these runs the open-source engine still went through the gateway. When an engine is lost, queries keep returning the same results from the remaining engines.
 
+In Enterprise builds with [indexed-only search](S3-Vectors-API#search-indexed-data-only), the gateway sends that request to one vector engine. The distributed measurements below use the default search mode.
+
 Setup: one 16-core x86_64 host, shared with other work (load average 9 to 19), every process on it; Go volume server, `cosine` metric, top-10, 100 timed queries per scenario. The open-source build is master at d727c6970f; the Enterprise build was a pre-release in which every engine reads directly. Each configuration ran twice, and the cells show both runs:
 
 * **Single engine**: the open-source `weed-vector`.
@@ -323,6 +325,10 @@ Measured at 50,000 rows through the S3 Vectors API, on the branch of [#12813](ht
 Up to 256 matching rows the indexed path scores the matches exactly, which is why recall reaches 1.000 there. Above that both search the vector index; the two indexes trained their vector indexes separately, so recall there can differ between them.
 
 Counting a key's matches through its index ([#12820](https://github.com/seaweedfs/seaweedfs/pull/12820)), measured on a local table of 2M rows (warm, two rounds): 1.2 to 2.9 ms in one segment, 2 to 5 ms in 16 segments, 9 to 14 ms in 65 segments, and 0.4 to 1.5 ms when it stops at 256 matches.
+
+### Skipping data the indexes do not cover
+
+[Indexed-only search](S3-Vectors-API#search-indexed-data-only) can reduce work when new writes leave fragments outside the indexes. The engine can still score covered fragments exactly when a query is selective or the approximate search returns too few results. The measurements above use the default mode, which also searches uncovered fragments.
 
 ### Prototype: 256 to 2,000 matching rows
 
