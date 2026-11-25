@@ -426,6 +426,27 @@ Notes:
 * The quota can be changed at runtime over the mount's local gRPC socket (`SeaweedMount.Configure`, field `collection_capacity`) without remounting. The poll loop only starts when a quota is set **at mount time**, so pass a non-zero `-collectionQuotaMB` at startup if you intend to adjust it dynamically later.
 * This is the mechanism the [SeaweedFS CSI driver](https://github.com/seaweedfs/seaweedfs-csi-driver) uses to enforce a PVC's `resources.requests.storage`. It is distinct from [S3 bucket quota](S3-Bucket-Quota) (`s3.bucket.quota` in `weed shell`), which is enforced server-side by flipping the whole bucket read-only.
 
+### Re-exporting the mount over NFS (`-nfsExport`)
+
+NFS servers such as `nfsd` hand out file handles that clients keep using long after the kernel has dropped the inode from its cache. A plain FUSE mount cannot decode such a handle once the inode is evicted, so `open_by_handle_at` and NFS clients get `ESTALE` (`Stale file handle`). Pass `-nfsExport` (default `false`, available after 4.55) to make these handles work:
+
+```bash
+weed mount -filer=localhost:8888 -dir=/mnt/seaweedfs -nfsExport
+```
+
+```
+# /etc/exports: FUSE file systems need an explicit fsid
+/mnt/seaweedfs  *(rw,sync,no_subtree_check,fsid=1)
+```
+
+With the flag set, the mount advertises FUSE export support to the kernel and remembers the paths of the last 65536 inodes the kernel forgot, so a handle to one of them is resolved again by path.
+
+Notes:
+* A handle whose file was deleted or replaced by another file at the same path returns `ESTALE`, as it should.
+* Handles older than the last 65536 forgotten inodes return `ESTALE`.
+* Some renames break handles to evicted inodes: a file renamed by another client, any file below a renamed directory, or a hard-linked file whose remembered name was removed returns `ESTALE`. Opening the file again by path gives the client a new handle.
+* Handles do not survive a remount.
+
 ### Weed Mount Performance
 
 Compared to any other distributed file systems, the `weed mount` performance should exceed most other solutions, or at least on par. This is because `weed mount` has multiple optimization techniques:
