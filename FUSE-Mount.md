@@ -208,28 +208,13 @@ To unmount, just shut it down the "weed mount".
 
 #### Per-file volume read authorization (`-volumeReadAuth`) (From 4.56)
 
-`-volumeReadAuth` is an opt-in mount flag and defaults to `false`. When it is
-enabled, `weed mount` reads chunks with short-lived, exact-file tokens returned
-in the filer's `LookupDirectoryEntries` `read_auth` field instead of signing
-volume reads locally with `jwt.signing.read.key`. The mount tracks the chunk
-file IDs for each entry and asks the filer for fresh tokens as needed; it does
-not hold the cluster read-signing key.
+`-volumeReadAuth` is an opt-in mount flag and defaults to `false`. When it is enabled, `weed mount` reads chunks with short-lived, exact-file tokens returned in the filer's `LookupDirectoryEntries` `read_auth` field instead of signing volume reads locally with `jwt.signing.read.key`. The mount tracks the chunk file IDs for each entry and asks the filer for fresh tokens as needed; it does not hold the cluster read-signing key.
 
-The filer must be able to mint the tokens with `jwt.signing.read.key`, and the
-volume servers must validate that same key. If a direct volume read has no
-token, the mount sends no volume-read bearer and an enforcing volume server
-rejects the read. The mount does not fall back to signing locally. With
-`-volumeReadAuth` disabled, the existing `jwt.signing.read.key` behavior is
-unchanged.
+The filer must be able to mint the tokens with `jwt.signing.read.key`, and the volume servers must validate that same key. If a direct volume read has no token, the mount sends no volume-read bearer and an enforcing volume server rejects the read. The mount does not fall back to signing locally. With `-volumeReadAuth` disabled, the existing `jwt.signing.read.key` behavior is unchanged.
 
-In this mode, metadata-log chunk replay is disabled because a replayed chunk
-does not have an entry path from which to obtain an exact-file token. The mount
-uses filer-decoded metadata events instead.
+In this mode, metadata-log chunk replay is disabled because a replayed chunk does not have an entry path from which to obtain an exact-file token. The mount uses filer-decoded metadata events instead. 
 
-Known limitation: an open-but-unlinked file can return `EIO` after its cached
-exact-file token expires. Refreshing that token requires looking up the entry
-by path, but unlinking has removed that path. This flag does not provide an
-open-file lease or read grant.
+Known limitation: an open-but-unlinked file can return `EIO` after its cached exact-file token expires. Refreshing that token requires looking up the entry by path, but unlinking has removed that path. This flag does not provide an open-file lease or read grant.
 
 Example:
 
