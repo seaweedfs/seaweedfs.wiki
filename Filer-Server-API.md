@@ -38,8 +38,8 @@ You can append to any HTTP API with &pretty=y to see a formatted json output.
 | mode | file mode | 0660 |
 | extract | if "zip", write an uploaded zip archive's members as individual files under the destination directory instead of storing the archive | empty |
 | extract.keep | with `extract=zip`, also store the archive itself | false |
-| offset | incompatible with `op=append`. Defines the number of bytes from the file beginning to insert the uploaded chunk | empty |
-| op | file operation, currently only support "append", incompatible with `offset=`. | empty |
+| `offset` | Incompatible with `op=append`. Defines the number of bytes from the file beginning to insert the uploaded chunk. From 4.56: on an uncached remote-only entry, returns HTTP 400 until `remote.cache` materializes the entry locally. | empty |
+| `op` | File operation, currently only supports `append`, and is incompatible with `offset=`. From 4.56: `op=append` on an uncached remote-only entry returns HTTP 400 until `remote.cache` materializes the entry locally. | empty |
 | skipCheckParentDir | Ensuring parent directory exists cost one metadata API call. Skipping this can reduce network latency. | false |
 | header: `Content-Type` | used for auto compression | empty |
 | header: `Content-Disposition` | used as response content-disposition | empty |
