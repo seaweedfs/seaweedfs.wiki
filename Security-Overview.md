@@ -110,6 +110,14 @@ The volume server can also check JWT for reads. This could be useful if the volu
 * Every process that reads chunks straight from volume servers signs its own read JWT with this key, so it needs the key too: master, volume, filer, S3 gateway, mount, webdav, sftp, filer.sync, filer.backup, workers, admin and `weed shell`. A reader without it gets `401 wrong jwt`. This matters when each component gets its own keys (for example `WEED_JWT_*` env vars per component): the S3 gateway needs `jwt.signing.read.key` in addition to the filer keys, or every GET fails.
 * To obtain a JWT for read, the JWT can be read from the response header `Authorization` of  `http://<master>:<port>/dir/lookup?fileId=xxxxx&read=yes`.
 
+### Keyless FUSE mounts (From 4.56)
+
+The statement that direct readers need `jwt.signing.read.key` does not require the key to be installed on a FUSE mount. A mount using `-volumeReadAuth`
+receives short-lived, exact-file `read_auth` tokens from `LookupDirectoryEntries` and presents the token for the chunk it reads. Keep `jwt.signing.read.key` on the filer that mints those tokens and on the volume server that validates them; the mount itself does not need the key.
+
+For a direct volume read, a missing or unrefreshable token leaves the request without a volume-read bearer and an enforcing volume server rejects it. The
+mount does not fall back to a local signing key. A mount using filer-proxy access continues to use the filer-proxy authorization path. Leave `-volumeReadAuth` off to retain the existing mount behavior.
+
 # Securing Filer HTTP with JWT
 
 To enable JWT-based access control for the Filer,
