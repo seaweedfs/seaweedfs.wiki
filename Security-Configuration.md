@@ -180,6 +180,58 @@ white_list = ""  # comma separated; bare IPs or CIDRs, e.g. "10.10.10.0/24"
 white_list = ""
 ```
 
+## Filesystem gRPC JWT claims and keys (From 4.56)
+
+The `[jwt.filer_signing]` settings govern bearer tokens for filesystem gRPC calls. A TOML setting can also be supplied as an environment variable by uppercasing its full setting name, replacing `.` with `_`, and prefixing it with `WEED_`.
+
+### Scope claims and keep-only rules (From 4.56)
+
+Scoped filesystem gRPC tokens can carry these claims:
+
+* `allowed_prefixes` grants read and write access below the listed clean, absolute filer paths.
+* `read_prefixes` grants read access below the listed paths; it does not grant writes.
+* `allowed_methods` restricts the filesystem gRPC method names the token may call. Path grants and the methods available to scoped callers still apply   when this claim is absent.
+
+For example, a token can combine path and method restrictions:
+
+```json
+{
+  "jti": "mount-session-123",
+  "exp": 1893456000,
+  "allowed_prefixes": ["/tenant-a"],
+  "read_prefixes": ["/shared/docs"],
+  "allowed_methods": ["LookupDirectoryEntry", "ListEntries"]
+}
+```
+
+`jti` and `exp` are required for a scoped filesystem gRPC token. A token missing either claim is refused. Scoped writes use keep-only rules: stored chunks retained by the request must remain the stored data, and a new chunk ID requires an assignment proof bound to the token holder, chunk-ID range, and resolved collection. The proof does not grant a path or permit attaching a chunk belonging to another path. Dropping stored chunks remains allowed, and new inline content is allowed within the token's writable path grant. Requests outside a path or method grant, or without a required assignment proof, are refused. An existing chunk must keep its exact stored file-ID spelling; a second spelling of the same needle is refused for a scoped update.
+
+When `grpc_require_token=false`, calls without a bearer token retain their existing behavior. Scope enforcement does not turn authentication on for every filer call; network access to the filer must still be restricted as appropriate for the deployment.
+
+### Filesystem gRPC key separation and rotation (From 4.56)
+
+* `grpc_key` (`WEED_JWT_FILER_SIGNING_GRPC_KEY`) defaults to `""` and is an optional signing key for filesystem gRPC scope tokens and assignment proofs.   When it is set, filer peer calls use it. When it is empty, the current shared `jwt.filer_signing.key` (`WEED_JWT_FILER_SIGNING_KEY`) is used; its shared   HTTP current/previous pair is used for verification.
+* `grpc_previous_key` (`WEED_JWT_FILER_SIGNING_GRPC_PREVIOUS_KEY`) defaults to `""` and is accepted only for verifying filesystem gRPC scope tokens and assignment proofs when `grpc_key` is set; it does not sign new tokens. The HTTP `previous_key` belongs to a separate trust domain. After rotating `grpc_key`, keep `grpc_previous_key` configured for at least the assignment lifetime plus the scoped-token lifetime, allowing for the configured clock leeway.
+* Metadata subscriptions prefer the shared `jwt.filer_signing.key` when it is configured, because older filers verify subscription admin tokens with that   key. If the shared key is empty, subscription peer calls fall back to the current filesystem gRPC key; `grpc_previous_key` is accepted only to verify   older tokens and is never used to sign new ones.
+* Without filer gRPC TLS, the bearer token travels in plaintext gRPC metadata. The token authorizes a call but does not encrypt or authenticate the transport. Configure filer and client gRPC mTLS when the token must be protected in transit.
+
+### Bounded metadata subscriptions (From 4.56)
+
+A general scoped filesystem gRPC token may subscribe only within its `allowed_prefixes` and `read_prefixes`. The request must name at least one authorized prefix or directory. The filer checks every requested subscription prefix and watched directory and filters every event, including events in the first and  ail batches. A rename crossing the boundary exposes only the side inside the grant. Shared metadata-log references are withheld; scoped subscribers receive only filtered inline events and progress markers. The subscription ends at the token's exact `exp` and does not refresh its grants while it remains open. If hidden events advance the resume position past the bounded threshold, the filer sends an empty progress marker so the subscriber can continue without seeing those events. With require mode disabled, tokenless, unscoped, and dedicated-subscription-only callers retain their existing behavior. General scoped RPC and non-subscription stream checks use the configured clock leeway; that leeway does not extend subscription delivery. Dedicated subscription verification also ends at exact `exp`.
+
+### Assignment and clock settings (From 4.56)
+
+* `assign_expires_after_seconds` (`WEED_JWT_FILER_SIGNING_ASSIGN_EXPIRES_AFTER_SECONDS`) controls assignment proof lifetime. Its default is `86400` seconds. A zero or negative value   uses the default rather than creating a proof without an expiry.
+* `clock_leeway_seconds` (`WEED_JWT_FILER_SIGNING_CLOCK_LEEWAY_SECONDS`) permits clock skew while decoding scoped JWTs and validating assignment proofs. Its default is `30` seconds; a negative value is treated as zero. This is clock tolerance, not an extension to the token lifetime.
+
+### Requiring a token for filesystem gRPC (From 4.56)
+
+`grpc_require_token` (`WEED_JWT_FILER_SIGNING_GRPC_REQUIRE_TOKEN`) defaults to `false` for compatibility with existing tokenless callers. When set to `true`, every filesystem gRPC call must carry a valid bearer token. A caller is refused even when it is an mTLS-verified peer if it presents no bearer token.
+
+This is an opt-in boundary. The in-tree clients do not install one universal gRPC authorization interceptor: ordinary filer RPCs from the S3 gateway, `weed shell`, SFTP, WebDAV, message queue and admin-dashboard clients, as well as ordinary mount, query, replication/sync, and worker filer clients, remain tokenless. Enable require mode only after every client making filesystem gRPC calls can send a valid token. mTLS alone does not satisfy require mode.
+
+The setting does not change tokenless callers while it is disabled. HTTP append and offset requests forwarded between filers carry the caller's HTTP bearer unchanged. With require mode enabled, that token must remain valid, allowing for configured clock leeway, when the forwarded gRPC call is admitted.
+
 ## Using Environment Variables for Secrets
 
 All `security.toml` values can be overridden via environment variables, which avoids storing secrets in plaintext config files. This is especially useful for:
