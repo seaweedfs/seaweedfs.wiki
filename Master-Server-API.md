@@ -113,12 +113,16 @@ curl "http://localhost:9333/vol/grow?ttl=5d&count=4"
 
 ```bash
 # delete a collection
-curl "http://localhost:9333/col/delete?collection=benchmark&pretty=y"
+curl -X DELETE "http://localhost:9333/col/delete?collection=benchmark"
 ```
 
 | Parameter | Description | Default |
 | ---- | -- | -- |
 | collection | collection name | required |
+
+Deletes all volumes of the collection, including erasure-coded shards, and returns `204 No Content` on success. Only the `DELETE` method is accepted; any other method gets `405 Method Not Allowed` (versions after 4.55; older versions also accepted `GET`).
+
+A request without `collection`, or with an empty value, gets `400 Bad Request`. To delete the default (empty-named) collection, name it explicitly with `collection=_default` or `collection=_default_`, the keywords `weed shell` `collection.delete` accepts. If a collection is literally named one of these keywords, that name deletes it, and when it exists next to the default collection the request gets `400 Bad Request`; use the other keyword for the default collection. If both keyword names are literal collections next to the default collection, delete the default collection with `weed shell` `collection.delete -collection _default -apply`.
 
 
 ### Check System Status

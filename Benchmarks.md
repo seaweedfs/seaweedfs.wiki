@@ -104,7 +104,7 @@ Create benchmark volumes directly
 ```bash
 curl "http://localhost:9333/vol/grow?collection=benchmark&count=3&replication=001&pretty=y"
 # Later, after finishing the test, remove the benchmark collection
-curl "http://localhost:9333/col/delete?collection=benchmark&pretty=y"
+curl -X DELETE "http://localhost:9333/col/delete?collection=benchmark"
 ```
 
 ```
