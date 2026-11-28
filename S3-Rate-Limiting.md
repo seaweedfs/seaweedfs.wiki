@@ -11,7 +11,7 @@ These command-line flags control the total concurrent upload capacity when start
 
 | Flag | Default | Description |
 |------|---------|-------------|
-| `-concurrentUploadLimitMB` | 128 | Limit total concurrent upload data size in MB |
+| `-concurrentUploadLimitMB` | 0 | Limit total concurrent upload data size in MB. 0 means unlimited. |
 | `-concurrentFileUploadLimit` | 0 | Limit number of concurrent file uploads (0 = unlimited) |
 
 ### Example
@@ -23,10 +23,23 @@ weed s3 -filer=localhost:8888 -concurrentUploadLimitMB=256 -concurrentFileUpload
 
 ### Behavior
 
-- These limits apply to **write operations** (PUT/POST)
-- When limits are exceeded, new requests **wait** until capacity is available (backpressure)
-- Requests are not rejected; they queue until the in-flight data/count drops below the limit
-- Metrics are exposed via Prometheus: `seaweedfs_s3_inflight_upload_count` and `seaweedfs_s3_inflight_upload_bytes`
+- The limits cover write operations (PUT and POST).
+- Admission compares the bytes already in flight plus this upload's own charge against the limit. An upload is always admitted when nothing else is in flight, even if it alone exceeds the limit.
+- When the limit is reached, a new request waits for room for up to `-inflightUploadDataTimeout` (default 60s). On the volume server, primary-to-replica forwards are reserved but never refused.
+- If no room frees up in time, the request is rejected. The S3 gateway returns `503 SlowDown` with `Retry-After: 1` and closes an HTTP/1 connection. The volume server returns `503` with `Retry-After: 1` and closes the connection when the body is over 256 KiB or its length is unknown, so the client stops sending.
+- Setting `-concurrentUploadLimitMB` or `-concurrentFileUploadLimit` to `0` turns that limit off. With no limit set, the S3 gateway skips the accounting, so its in-flight gauges read 0.
+- Prometheus exposes `seaweedfs_s3_inflight_upload_count` and `seaweedfs_s3_inflight_upload_bytes`.
+
+## Volume Server Upload Limits
+
+`weed volume` has its own pair of flags for the writes it accepts:
+
+| Flag | Default | Description |
+|------|---------|-------------|
+| `-concurrentUploadLimitMB` | 0 | Total concurrent upload data size in MB. 0 means unlimited. |
+| `-inflightUploadDataTimeout` | 60s | How long a client upload waits for room. Client writes wait at most 5s however this is set, and 0 also means 5s; only values under 5s change the wait. A request still waiting then gets a 503 and `Retry-After`. Primary-to-replica forwards are never refused. |
+
+Under `weed server` the flags are `-volume.concurrentUploadLimitMB` and `-volume.inflightUploadDataTimeout`; the S3 side takes `-s3.*`. The filer takes the same three flags (`-concurrentUploadLimitMB`, `-concurrentFileUploadLimit`, `-inflightUploadDataTimeout`) and answers a rejected upload with `503` and `Retry-After: 1`.
 
 ## Circuit Breaker
 
@@ -145,8 +158,8 @@ Keys are `<Action>:<Type>`, with the type spelled as in `-type` (`Count` or `MB`
 | Per-bucket limits | Circuit breaker with `-buckets` |
 | Different limits per action type | Circuit breaker with `-actions` |
 | Dynamic configuration changes | Circuit breaker (no restart needed) |
-| Reject requests when overloaded | Circuit breaker (returns 429) |
-| Queue requests when overloaded | Concurrent upload flags (backpressure) |
+| Reject requests when overloaded | Circuit breaker (returns 429), or the upload limits once `-inflightUploadDataTimeout` expires (503 SlowDown) |
+| Queue requests when overloaded | Concurrent upload flags (queues until the timeout expires) |
 
 ## Monitoring
 

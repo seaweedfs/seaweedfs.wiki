@@ -394,21 +394,27 @@ For the full list of environment variable conventions, see [[Environment Variabl
 
 ## Certificate Rotation Without Restarts (k8s cert-manager)
 
-SeaweedFS re-reads certificate and key files from disk periodically, so rotating certs (e.g. when cert-manager renews a `Certificate` resource and updates the mounted `Secret`) does **not** require a process restart.
+SeaweedFS re-reads certificate and key files from disk on a refresh tick and on `SIGHUP`, so rotating certs (for example when cert-manager renews a `Certificate` resource and updates the mounted `Secret`) does not require a process restart.
 
 **Scope:**
 
 | Surface | Cert/key rotates without restart | CA rotates without restart | Refresh window |
 |---|---|---|---|
-| gRPC mTLS (`[grpc.*]`) — server and client, all roles (master, volume, filer, s3, mq.broker, mq.agent, admin, worker, mount, backup, upload, …) | Yes | No (loaded once) | ~5h |
-| HTTPS server (`[https.master]`, `[https.volume]`, `[https.filer]`, `[https.s3]`, `[https.admin]`, WebDav) | Yes | No (ClientCAs loaded once) | ~5h |
-| HTTPS client (`[https.client]`) — used by FUSE mount, backup, upload, filer.copy, filer→volume, s3→filer/volume | Yes | No (RootCAs loaded once) | ~5h |
+| gRPC mTLS (`[grpc.*]`), server and client, all roles (master, volume, filer, s3, mq.broker, mq.agent, admin, worker, mount, backup, upload, …) | Yes | Yes | ~5h, SIGHUP immediate |
+| HTTPS server (`[https.master]`, `[https.volume]`, `[https.filer]`, `[https.s3]`, `[https.admin]`, WebDav) | Yes | No (ClientCAs loaded once) | ~5h, SIGHUP immediate |
+| HTTPS client (`[https.client]`), used by FUSE mount, backup, upload, filer.copy, filer→volume, s3→filer/volume | Yes | No (RootCAs loaded once) | ~5h, SIGHUP immediate |
 
 New TLS handshakes pick up the rotated cert. In-flight connections keep the cert they were established with, which is normal TLS behavior. HTTPS clients hold pooled TCP connections via `http.Transport`, so rotation takes effect as pooled connections recycle (idle timeout + churn), not instantly on the first renewal.
 
-**CA rotation caveat.** Only leaf cert/key pairs hot-reload. CA bundles (`[grpc.ca]`, `[https.*.ca]`, `[https.client.ca]`) are loaded once at startup. In k8s, cert-manager typically rotates leaf certs far more often than CAs — if your CA rolls, you still need a rolling restart.
+**CA rotation caveat.** CA bundles hot-reload on gRPC only. The gRPC root CA is loaded through a `certreload` provider of its own, so a rolled CA reaches gRPC peers on the next tick or on SIGHUP. HTTPS builds its client CA pool (`[https.*] ca`, `ClientCAs`) and root pool (`[https.client] ca`, `RootCAs`) once at startup, so a rolled CA still needs a rolling restart for HTTPS. In k8s, cert-manager rotates leaf certs far more often than CAs.
 
-**How it works.** A `GetCertificate` callback is wired into every server-side `tls.Config`. Under the hood it's backed by gRPC's `pemfile.NewProvider`, which stats the cert/key files on its refresh tick and re-parses them only when `mtime` or contents change. The default refresh interval is 5 hours.
+**How it works.** Every server `tls.Config` gets a `GetCertificate` callback, and every client gets `GetClientCertificate`. Both are backed by `weed/security/certreload`, which re-reads and re-parses the files on every refresh tick and keeps the last good material if a read fails. On gRPC a second provider of the same kind serves the root CA. The default refresh interval is 5 hours. A failed re-read keeps the previous material, so a broken rotation does not take the listener down.
+
+**Immediate reload on SIGHUP.** Each `weed` process registers its providers with the reload handler, so `kill -HUP <pid>` re-reads all of them at once instead of waiting for the next tick. On master, volume, filer and s3 the same SIGHUP also reloads `security.toml` and the JWT signing keys:
+
+```bash
+kubectl exec deploy/seaweedfs-filer -- kill -HUP 1
+```
 
 **Tuning the refresh window.** Set the environment variable `WEED_TLS_CERT_REFRESH_INTERVAL` (accepts any `time.ParseDuration` value, e.g. `30m`, `5m`, `500ms`) on every `weed` process that should pick up rotations faster. Useful with short-lived certs (Vault, cert-manager with `duration: 24h`, etc.). Example:
 
@@ -423,8 +429,8 @@ The same env var tunes both gRPC mTLS and HTTPS reload.
 **Requirements for hot reload to work:**
 
 1. **The file paths must stay stable.** cert-manager → k8s Secret → volume mount does this by default: the file paths (e.g. `/etc/seaweedfs/tls/tls.crt`) are unchanged; only the symlinked target under `..data` flips. Point `cert` / `key` in `security.toml` at those stable paths.
-2. **Both cert and key must update atomically.** cert-manager's Secret update is atomic from the pod's perspective (kubelet swaps the `..data` symlink), so the pemfile poll never sees a half-rotated pair. If you manage certs manually, write to a temp file and `mv` into place — do not edit in-place.
-3. **The refresh window is up to ~5 hours.** If you need tighter bounds (short-lived certs from Vault, etc.), you currently need a rolling restart or a custom build.
+2. **Both cert and key must update atomically.** cert-manager's Secret update is atomic from the pod's perspective (kubelet swaps the `..data` symlink), so the refresh never sees a half-rotated pair. If you manage certs manually, write to a temp file and `mv` into place. Do not edit in place.
+3. **The refresh window is up to ~5 hours, or immediate on SIGHUP.** For tighter bounds (short-lived certs from Vault, etc.), set `WEED_TLS_CERT_REFRESH_INTERVAL` or send SIGHUP after the files change.
 
 **cert-manager example (HTTPS filer).** Mount the issued Secret at a known path and reference those files in `security.toml`:
 
@@ -467,9 +473,9 @@ key  = "/etc/seaweedfs/tls/tls.key"
 ca   = "/etc/seaweedfs/tls/ca.crt"
 ```
 
-When cert-manager renews the Secret, the next pemfile refresh tick (within ~5h) picks up the new material. You do **not** need a reloader sidecar, a `kubectl rollout restart`, or a SIGHUP handler.
+When cert-manager renews the Secret, the next refresh tick (within ~5h) picks up the new material, or you can send SIGHUP to pick it up at once. You do not need a reloader sidecar or a `kubectl rollout restart`.
 
-**Logs to watch for.** A successful rotation is silent on the happy path. If the new cert/key pair fails to parse (e.g. mismatched files), you'll see `pemfile.NewProvider` / `KeyMaterial` errors in the server's logs — existing connections continue with the old cert, so there's no outage, but new handshakes will fail until the files are fixed.
+**Logs to watch for.** A successful rotation is silent. If a re-read fails, for example because the new pair does not parse or the files are missing, the log gets `certreload: periodic refresh <files>: <err>` on a tick, or `certreload: SIGHUP refresh <files>: <err>` for a forced reload. Existing connections continue with the old cert, so there is no outage, but new handshakes fail until the files are fixed.
 
 **What about `weed mount`, `weed mq.broker`, and other components?**
 

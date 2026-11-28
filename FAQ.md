@@ -204,6 +204,10 @@ Usually the logs are collected during a long period of time span. Let's say each
     /logs/2015-01-03.log
     /logs/2015-01-04.log
 
+### What if a volume's .dat file is damaged?
+
+`weed fix` rebuilds the `.idx` from a healthy `.dat`. If the `.dat` itself has a damaged region, stop the volume server and run `weed fix.recover` on the affected files or folders. It skips past the damage and rebuilds the index from the needles that still verify, keeping the previous index as `.idx.bak`. Restore the damaged needles from a replica. See [[Fixing Damaged Volumes]].
+
 ## gRPC Ports
 gRPC can be derived from the `-port` number and adding 10000 on top of it, i.g., `-port=8080` means gRPC port is `18080`.
 

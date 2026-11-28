@@ -10,6 +10,7 @@ remote.configure -name=cloud1 -type=s3 -s3.access_key=xxx -s3.secret_key=yyy -s3
 | AWS S3 | s3 | Can use access keys, or the AWS workload's identity (EC2 instance role, EKS IRSA, ECS task role). See [below](#aws-s3-without-access-keys) |  |
 | Google Cloud Storage | gcs | Can use service account credentials json or application default credentials (ADC) | https://cloud.google.com/docs/authentication/getting-started |
 | Azure Blob Storage | azure | Can use an account key, or Entra ID with a workload identity or managed identity. See [[Azure Blob Storage Authentication]] | https://docs.microsoft.com/en-us/azure/storage/common/storage-account-keys-manage |
+| Yandex Disk | yandex | A top-level folder under `-yandex.root` acts as the bucket. See [docs/remote-storage-yandex.md](https://github.com/seaweedfs/seaweedfs/blob/master/docs/remote-storage-yandex.md) | https://yandex.com/dev/disk-api/doc/en/ |
 | BackBlaze | b2 | Endpoint format: `s3.[region]. backblazeb2.com` | https://help.backblaze.com/hc/en-us/articles/360047425453-Getting-Started-with-the-S3-Compatible-API |
 | Wasabi | wasabi | Endpoint format: `s3.[region].wasabisys.com` | https://wasabi-support.zendesk.com/hc/en-us/articles/360015106031-What-are-the-service-URLs-for-Wasabi-s-different-storage-regions- |
 | Storj | storj |  |  |

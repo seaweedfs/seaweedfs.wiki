@@ -220,6 +220,7 @@
 * [[Optimization]]
 * [[Optimization for Many Small Buckets]]
 * [[Volume Management]]
+* [[Fixing Damaged Volumes]]
 * [[Tiered Storage]]
 * [[Cloud Tier]]
 * [[Cloud Monitoring]]

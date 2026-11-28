@@ -77,6 +77,20 @@ Another aspect is the total file size that are read at the same time. If serving
 
 For large files uploaded through filer, auto-chunking would be applied, the default value is `weed filer -maxMB=32`. So if your system is going to support 1000 concurrent reads, `1000 x 32MB` memory is needed.
 
+### Transparent huge pages
+
+On Linux, Go maps the heap without huge-page advice. In go1.27.4 only GC metadata is advised with `MADV_HUGEPAGE`. The heap gets huge pages only when the host policy covers unadvised anonymous memory: `enabled=always`, or a per-size `hugepages-<size>kB/enabled=always` on Linux 6.8 and later. Under `enabled=madvise` the heap stays on base pages.
+
+Every long-running `weed` command logs the host policy once at startup:
+
+```
+transparent huge pages: enabled=madvise defrag=madvise khugepaged.max_ptes_none=511 go_heap_thp=false; see https://go.dev/doc/gc-guide#Linux_transparent_huge_pages
+```
+
+`go_heap_thp=true` means the heap can use huge pages: the host allows them for unadvised memory, `GODEBUG=disablethp=1` is not set, and the process has no `PR_SET_THP_DISABLE`. `unknown` means the kernel did not answer the `PR_GET_THP_DISABLE` query.
+
+SeaweedFS does not change the host policy. Set it per host, or set `GODEBUG=disablethp=1` for one process. The Go GC guide measures up to about 10% more throughput on heaps of 1 GiB and larger, at 1 to 2% extra memory; a small heap can use up to 50% more memory. `defrag=always`, the default on some distributions, can stall allocations and show up as latency spikes.
+
 ## Insert with your own keys
 
 The file id generation is actually pretty trivial and you could use your own way to generate the file keys.
