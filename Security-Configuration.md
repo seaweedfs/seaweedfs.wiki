@@ -81,6 +81,16 @@ expires_after_seconds = 10           # seconds
 ca = ""
 # Set wildcard domain for enable TLS authentication by common names
 allowed_wildcard_domain = "" # .mycompany.com
+# Client certificate common names that every mTLS gRPC server accepts for the
+# standard grpc.health.v1.Health service only. Give a monitoring probe a
+# CA-signed client certificate with one of these names, e.g. blackbox_exporter's
+# grpc prober, or grpc_health_probe with -tls-client-cert run as a Kubernetes
+# exec probe (the built-in Kubernetes grpc probe cannot present a client
+# certificate). The probe can check that the port serves and that the server
+# certificate is valid, but any other RPC is refused with PermissionDenied. The
+# names need no place in allowed_commonNames, and a name listed here stays
+# confined even if it is.
+health_check_commonNames = ""   # comma-separated, e.g. "blackbox-exporter"
 
 # Volume server gRPC options (server-side)
 # Enables mTLS for incoming gRPC connections to volume server
@@ -178,6 +188,64 @@ white_list = ""  # comma separated; bare IPs or CIDRs, e.g. "10.10.10.0/24"
 # white list. It's checking request ip address.
 [guard]
 white_list = ""
+```
+
+## gRPC health checks (From 4.56)
+
+Every gRPC port (master, volume server in Go and Rust, filer, S3, message queue broker and agent, admin worker server, mount) answers the standard `grpc.health.v1.Health` service, so generic probes can check it without a SeaweedFS client:
+
+* `Check` with an empty service name answers `SERVING` once the server accepts RPCs.
+* `Check` with a service name, e.g. `master_pb.Seaweed`, `volume_server_pb.VolumeServer` or `filer_pb.SeaweedFiler`, answers `SERVING` if that service is registered on the port, and `NOT_FOUND` otherwise.
+* `Watch` sends the current status and keeps the stream open until the client leaves or the server shuts down.
+
+Without gRPC mTLS any client can call it, including the built-in Kubernetes `grpc` probe:
+
+```yaml
+livenessProbe:
+  grpc:
+    port: 19333
+```
+
+### Health-check-only client certificates
+
+With gRPC mTLS on, a probe has to finish the handshake with a CA-signed client certificate. Putting its name on `allowed_commonNames` would open every RPC on the port to it. Instead, list the probe's certificate common name in `[grpc] health_check_commonNames` (env `WEED_GRPC_HEALTH_CHECK_COMMONNAMES`):
+
+```toml
+[grpc]
+ca = "/etc/seaweedfs/certs/ca.crt"
+health_check_commonNames = "blackbox-exporter"
+```
+
+Every component then accepts that certificate in the handshake, even when `allowed_commonNames` or `allowed_wildcard_domain` is set, but refuses any RPC outside `grpc.health.v1.Health` with `PermissionDenied`. The probe still checks the server certificate chain and expiry. A name listed both here and in `allowed_commonNames` stays confined to the health service. Leaving the key empty changes nothing.
+
+blackbox_exporter's `grpc` prober:
+
+```yaml
+modules:
+  seaweedfs_grpc:
+    prober: grpc
+    grpc:
+      tls: true
+      tls_config:
+        ca_file: /etc/seaweedfs/certs/ca.crt
+        cert_file: /etc/seaweedfs/certs/blackbox-exporter.crt
+        key_file: /etc/seaweedfs/certs/blackbox-exporter.key
+        server_name: master   # a name on the server certificate
+```
+
+The built-in Kubernetes `grpc` probe cannot present a client certificate, so with mTLS run [grpc_health_probe](https://github.com/grpc-ecosystem/grpc-health-probe) as an exec probe. The binary is not in the SeaweedFS image; add it to your image or mount it:
+
+```yaml
+livenessProbe:
+  exec:
+    command:
+      - /bin/grpc_health_probe
+      - -addr=localhost:19333
+      - -tls
+      - -tls-ca-cert=/etc/seaweedfs/certs/ca.crt
+      - -tls-client-cert=/etc/seaweedfs/certs/blackbox-exporter.crt
+      - -tls-client-key=/etc/seaweedfs/certs/blackbox-exporter.key
+      - -tls-server-name=master
 ```
 
 ## Filesystem gRPC JWT claims and keys (From 4.56)
