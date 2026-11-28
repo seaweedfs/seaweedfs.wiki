@@ -87,7 +87,7 @@ Every long-running `weed` command logs the host policy once at startup:
 transparent huge pages: enabled=madvise defrag=madvise khugepaged.max_ptes_none=511 go_heap_thp=false; see https://go.dev/doc/gc-guide#Linux_transparent_huge_pages
 ```
 
-`go_heap_thp=true` means the heap can use huge pages: the host allows them for unadvised memory, `GODEBUG=disablethp=1` is not set, and the process has no `PR_SET_THP_DISABLE`. `unknown` means the kernel did not answer the `PR_GET_THP_DISABLE` query.
+`go_heap_thp=true` means the heap can use huge pages: the host allows them for unadvised memory, `GODEBUG=disablethp=1` is not set, and the process has no `PR_SET_THP_DISABLE`. `unknown` means the kernel did not answer the `PR_GET_THP_DISABLE` query, or a per-size `hugepages-<size>kB/enabled` policy could not be read. When the host turns huge pages off (`enabled=never` and no per-size policy allows them), the line reads `transparent huge pages: disabled by the host; the Go heap will not use them` instead.
 
 SeaweedFS does not change the host policy. Set it per host, or set `GODEBUG=disablethp=1` for one process. The Go GC guide measures up to about 10% more throughput on heaps of 1 GiB and larger, at 1 to 2% extra memory; a small heap can use up to 50% more memory. `defrag=always`, the default on some distributions, can stall allocations and show up as latency spikes.
 
