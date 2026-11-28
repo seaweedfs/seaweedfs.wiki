@@ -296,9 +296,15 @@ A general scoped filesystem gRPC token may subscribe only within its `allowed_pr
 
 `grpc_require_token` (`WEED_JWT_FILER_SIGNING_GRPC_REQUIRE_TOKEN`) defaults to `false` for compatibility with existing tokenless callers. When set to `true`, every filesystem gRPC call must carry a valid bearer token. A caller is refused even when it is an mTLS-verified peer if it presents no bearer token.
 
-This is an opt-in boundary. The in-tree clients do not install one universal gRPC authorization interceptor: ordinary filer RPCs from the S3 gateway, `weed shell`, SFTP, WebDAV, message queue and admin-dashboard clients, as well as ordinary mount, query, replication/sync, and worker filer clients, remain tokenless. Enable require mode only after every client making filesystem gRPC calls can send a valid token. mTLS alone does not satisfy require mode.
+Clients that hold a filer signing key send a token on every filesystem gRPC call. Each call gets a fresh 10-second admin token signed with `jwt.filer_signing.grpc_key` when it is set, otherwise with `jwt.filer_signing.key`. Metadata subscriptions prefer `jwt.filer_signing.key` when it is set, because older filers verify subscription admin tokens only with that key. This covers the S3 gateway, IAM API, `weed shell` (including the master's maintenance scripts), SFTP, WebDAV, the admin dashboard, plugin and task workers, the message queue broker and Kafka gateway, the query engine, replication, `filer.sync`, `filer.sync.verify`, `filer.backup`, `filer.meta.backup`, `filer.meta.tail`, `filer.remote.sync`, `filer.remote.gateway`, `filer.copy` and `filer.cat`. A client with neither key stays tokenless.
 
-The setting does not change tokenless callers while it is disabled. HTTP append and offset requests forwarded between filers carry the caller's HTTP bearer unchanged. With require mode enabled, that token must remain valid, allowing for configured clock leeway, when the forwarded gRPC call is admitted.
+Clients re-read `security.toml` at most once a second, so a rotated key takes effect without a restart. If the file exists but cannot be read, for example a root-only file in a non-root process, the client keeps the keys it last read. `filer.sync` signs each side's calls with the keys from that side's `-a.security` / `-b.security` file; if that file cannot be read, calls to that side fail instead of falling back, so one cluster's key is never sent to the other. An open stream keeps the token it was opened with; a reconnect signs a new one.
+
+`weed mount` does not send a token yet, and a `Ping` that the master relays to a filer carries none, so both are refused by a require-mode filer. Enable require mode only after every filer is upgraded and every client making filesystem gRPC calls sends a valid token. mTLS alone does not satisfy require mode.
+
+With require mode disabled, tokenless callers keep their existing behavior. A client that holds a signing key always sends a token, though, and a token signed with a key the filer does not accept is refused even in optional mode. Before upgrading clients, make sure each client's `jwt.filer_signing` keys match the filer's. A client that has only `key` is accepted by a filer with the same `key`, even when the filer also sets `grpc_key`.
+
+HTTP append and offset requests forwarded between filers carry the caller's HTTP bearer unchanged. With require mode enabled, that token must remain valid, allowing for configured clock leeway, when the forwarded gRPC call is admitted.
 
 ## Using Environment Variables for Secrets
 
