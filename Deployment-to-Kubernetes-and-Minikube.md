@@ -11,6 +11,15 @@ helm repo add seaweedfs-operator https://seaweedfs.github.io/seaweedfs-operator/
 helm install seaweedfs-operator seaweedfs-operator/seaweedfs-operator
 ```
 
+Since chart 0.2.0 the operator watches only the namespace it is installed in. Its RBAC is a namespaced Role there, and the admission webhooks see only that namespace, so `Seaweed` and other CRs created in any other namespace are not reconciled. To manage CRs elsewhere, list the namespaces in `watchNamespaces` (the chart adds a Role in each one):
+
+```bash
+helm install seaweedfs-operator seaweedfs-operator/seaweedfs-operator \
+  --set 'watchNamespaces={seaweedfs,team-a}'
+```
+
+Or set `rbac.clusterWide=true` to watch every namespace with one ClusterRole. This was the default before 0.2.0, and it gives the operator read and write on every Secret in the cluster. The two options cannot be combined.
+
 ## IAM Configuration Example
 
 When using the Operator to enable S3 and IAM, you may want to ensure that IAM changes (like creating users or policies via the API) are persistent. This requires enabling filer persistence and ensuring write access is allowed.
