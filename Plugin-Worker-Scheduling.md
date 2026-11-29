@@ -110,6 +110,7 @@ Each job type has its own `detection_interval_seconds` that controls how often t
 | `volume_balance` | 30 minutes |
 | `erasure_coding` | 5 minutes |
 | `admin_script` | configurable |
+| `meta_log_purge` | 24 hours |
 | `iceberg_maintenance` | 1 hour |
 | `lance_compact` | from the worker's descriptor |
 | `lance_optimize_indices` | from the worker's descriptor |

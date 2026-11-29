@@ -19,11 +19,12 @@ The admin script plugin has a built-in default script:
 
 ```
 ec.balance -apply
-fs.log.purge -daysAgo=7
 volume.deleteEmpty -quietFor=24h -apply
 volume.fix.replication -apply
 s3.clean.uploads -timeAgo=24h
 ```
+
+Versions 4.55 and earlier also ran `fs.log.purge -daysAgo=7` in the default script. Later versions leave it to the **`meta_log_purge`** plugin worker; see [Purge the filer metadata log](#purge-the-filer-metadata-log) below.
 
 The script and run interval (default: 17 minutes) are configurable from the admin UI at `/plugin`.
 
@@ -31,10 +32,35 @@ Several commands that were previously part of the maintenance script now have de
 
 - **`ec.encode`** is replaced by the **`erasure_coding`** plugin worker. See [[Erasure Coding for warm storage]] for details.
 - **`volume.balance`** is replaced by the **`volume_balance`** plugin worker, which detects imbalanced servers and moves volumes automatically.
+- **`fs.log.purge`** is replaced by the **`meta_log_purge`** plugin worker (versions after 4.55).
 
 See the [[Worker]] page for more details on `weed worker` options and capabilities.
 
 > **Legacy note:** Previously, maintenance scripts were configured in `master.toml` under `[master.maintenance]`. That mechanism still exists as a fallback but is automatically skipped when an admin server is connected. When migrating, the admin server automatically imports your `master.toml` maintenance scripts as the default admin script configuration. See [[Migrate Maintenance Scripts to Admin Script Plugin]] for details.
+
+## Purge the filer metadata log
+
+Each filer store keeps its metadata change log under `/topics/.system/log`, one directory per day. Filer TTL expiry and S3 lifecycle rules replay it, so deleting too much of it can leave expired objects behind.
+
+In versions after 4.55, the **`meta_log_purge`** plugin worker deletes old log days once a day, once per filer store. It keeps every day from the oldest of:
+
+- `min_retention_days` (default 7, set on the job's page in the admin UI)
+- the longest `filer.conf` TTL, plus one day
+- the longest enabled S3 lifecycle rule, plus one day
+- the oldest position a running `filer_ttl` or `s3_lifecycle` replay still has to read from
+
+If any of these cannot be read (for example, a bucket with an unparsable lifecycle configuration), the job deletes nothing and reports the error.
+
+Positions of `filer.sync` or other metadata subscribers are not part of this floor: if one can fall behind by more than a week, raise `min_retention_days` above its worst lag.
+
+`fs.log.purge` in `weed shell` checks the same floor:
+
+```
+fs.log.purge -daysAgo=3
+filer 192.168.1.5:8888: keeping logs from 2026-10-30 on for S3 lifecycle rules (use -force to purge them)
+```
+
+When `-daysAgo` would delete days that are still needed, it keeps them and prints why. When the floor cannot be read, that filer is not purged. Add `-force` to purge to `-daysAgo` anyway; it prints a warning for what it deletes inside the floor.
 
 ## Fix missing volumes
 When running large clusters, it is common that some volume servers are down. If a volume is replicated and one replica is missing, the volume will be marked as readonly.

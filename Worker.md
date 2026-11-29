@@ -13,6 +13,7 @@ Built-in job types:
 | `vacuum` | default | Reclaim disk space by removing deleted files from volumes |
 | `volume_balance` | default | Redistribute volumes across servers to reduce skew |
 | `admin_script` | default | Execute custom admin shell scripts |
+| `meta_log_purge` | default | Delete filer metadata log days that no TTL, S3 lifecycle rule or replay job still needs (versions after 4.55) |
 | `erasure_coding` | heavy | Convert volumes to erasure-coded format for storage efficiency |
 | `iceberg_maintenance` | heavy | Compact, expire snapshots, remove orphans for Iceberg tables |
 
@@ -57,7 +58,7 @@ The `-jobType` flag accepts a mix of **categories** and **explicit job type name
 | Token | Resolves to |
 |-------|-------------|
 | `all` | Every registered job type |
-| `default` | Lightweight jobs: vacuum, volume_balance, admin_script |
+| `default` | Lightweight jobs: vacuum, volume_balance, admin_script, meta_log_purge |
 | `heavy` | Resource-intensive jobs: erasure_coding, iceberg_maintenance |
 | *(explicit name)* | A single job type by canonical name or alias |
 
@@ -90,6 +91,7 @@ Each job type accepts several aliases on the CLI:
 | `volume_balance` | `balance`, `volume.balance`, `volume-balance` |
 | `erasure_coding` | `ec`, `erasure-coding`, `erasure.coding` |
 | `admin_script` | `admin`, `script`, `admin-script`, `admin.script` |
+| `meta_log_purge` | `meta-log-purge`, `meta.log.purge` |
 | `iceberg_maintenance` | `iceberg`, `iceberg-maintenance`, `iceberg.maintenance` |
 
 ## Examples

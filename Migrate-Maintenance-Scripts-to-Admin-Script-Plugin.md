@@ -57,7 +57,7 @@ Compare the imported script with the table below and customize as needed:
 | `volume.balance -apply` | **Remove.** This is now handled by the dedicated `volume_balance` plugin worker, which detects imbalanced servers and moves volumes automatically. Configure its settings separately in the UI. |
 | `volume.fix.replication -apply` | Already in the default script. |
 | `volume.deleteEmpty -quietFor=24h -apply` | Already in the default script. |
-| `fs.log.purge -daysAgo=7` | Already in the default script. |
+| `fs.log.purge -daysAgo=7` | **Remove** in versions after 4.55. The `meta_log_purge` plugin worker purges the filer metadata log and keeps what TTLs, S3 lifecycle rules and replay jobs still need. If you keep the command, it also keeps those days unless you add `-force`. See [[Volume Management]]. In 4.55 and earlier it is in the default script. |
 | `s3.clean.uploads -timeAgo=24h` | Already in the default script. |
 | `volume.tier.upload -dest s3 ...` | Add to the admin script if you had tiered storage upload. |
 | Any custom commands | Add them to the script in the UI. |
