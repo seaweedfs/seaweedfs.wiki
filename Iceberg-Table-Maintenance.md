@@ -139,6 +139,26 @@ After compaction, delete manifests whose referenced data files were all compacte
 
 Set `apply_deletes=false` to revert to the previous behavior of skipping tables with delete manifests.
 
+A data file whose deletion vector deletes at least `delete_ratio_threshold_percent` of its rows is rewritten with its deletes applied, even alone; a file with every row deleted is dropped without being read.
+
+#### Spatial Clustering
+
+With `spatial_clustering=true`, compaction writes a geometry table in the Hilbert order of each row's bounding-box centre, so every output file and row group covers a compact area and readers skip the rest using the geometry bounds and row-group statistics. The order only affects layout: pruning uses the geometry bounds, so a poor order costs speed, never results.
+
+A table qualifies when it:
+
+- is Iceberg format-version 3,
+- declares no sort order (a declared sort order is honoured as before), and
+- has exactly one top-level `geometry` column, or names one in the table property `seaweedfs.compaction.spatial-column`.
+
+Setting `seaweedfs.compaction.spatial-column` to `none` (or `false`/`off`) opts a table out. A qualifying table is ordered spatially whatever `rewrite_strategy` says. For a lon/lat CRS the Hilbert grid spans the whole globe; otherwise it spans the bounds of the files being rewritten.
+
+Spatially ordered files use small row groups (`spatial_row_group_size_mb`, default 2 MB, capped by the table property `write.parquet.row-group-size-bytes`), because small row groups are what a spatial filter skips.
+
+With `spatial_hold_open_partitions=true` (the default), a day or hour partition keeps its write order until it has closed plus `spatial_open_partition_grace_minutes` (default 120), and is then ordered in space. An open partition mostly answers "newest rows" queries, a closed one area queries. Bins with no geometry bounds, and bins that only drop fully deleted files, are not held.
+
+The snapshot summary of a spatial rewrite records the column in `spatial-column`.
+
 #### Skip Conditions
 
 A table whose recorded format is not `ICEBERG` is skipped by every job here,
@@ -354,10 +374,13 @@ These Iceberg table properties override the worker config:
 |:---|:---|:---|
 | `write.target-file-size-bytes` | `target_file_size_mb` | 512 MiB |
 | `write.delete.target-file-size-bytes` | `delete_target_file_size_mb` | 64 MiB |
+| `write.parquet.row-group-size-bytes` | caps `spatial_row_group_size_mb` | 128 MiB |
 | `history.expire.max-snapshot-age-ms` | `snapshot_retention_hours` | 5 days |
 | `history.expire.min-snapshots-to-keep` | `max_snapshots_to_keep` | 1 |
 
 Properties win because the compactor has to agree with whoever writes the files: a writer honouring `write.target-file-size-bytes` and a compactor rewriting to a different size would rewrite each other's output forever. Set `table_properties_override` to `false` to invert this and make the maintenance configuration authoritative.
+
+The SeaweedFS table property `seaweedfs.compaction.spatial-column` picks the geometry column for [spatial clustering](#spatial-clustering), or opts the table out with `none`.
 
 A malformed, zero or negative property is logged and ignored, so a misconfigured table falls back to the worker config rather than stopping its own maintenance.
 
@@ -379,6 +402,19 @@ These control **how** maintenance operations behave, wherever a table does not s
 | `max_commit_retries` | `5` | Max optimistic concurrency retries on version conflict |
 | `operations` | `all` | Comma-separated list of operations, or `all` |
 | `rewrite_strategy` | `binpack` | `binpack` keeps the existing row order; `sort` rewrites each bin using the table sort order; `auto` sorts tables that declare one and bin-packs the rest |
+| `sort_max_input_mb` | `0` | Optional hard cap on the total bytes of a sorted or spatial compaction bin. `0` = no cap beyond binning |
+| `sort_buffer_rows` | `262144` | Rows a sorted rewrite holds in memory before spilling a sorted run to disk |
+| `sort_spill_dir` | *(system temp)* | Directory for a sorted rewrite's temporary runs |
+| `spatial_clustering` | `false` | Write qualifying geometry tables in Hilbert order. See [Spatial Clustering](#spatial-clustering) |
+| `spatial_row_group_size_mb` | `2` (MB) | Approximate compressed row-group size of a spatially ordered file |
+| `spatial_hold_open_partitions` | `true` | Leave a day or hour partition in write order until it closes, then order it in space |
+| `spatial_open_partition_grace_minutes` | `120` | How long after a day or hour partition ends to wait for late rows before ordering it in space |
+| `delete_ratio_threshold_percent` | `0` | Rewrite a data file whose deletion vector deletes at least this share of its rows; `0` turns this off |
+| `delete_target_file_size_mb` | `64` (MB) | Target size for rewritten position-delete files |
+| `delete_min_input_files` | `2` | Minimum position-delete files in a group before they are rewritten |
+| `delete_max_file_group_size_mb` | `256` (MB) | Skip rewriting delete groups larger than this |
+| `delete_max_output_files` | `8` | Maximum rewritten delete files a single group may produce |
+| `where` | *(blank = all)* | Partition filter for `compact`, `rewrite_position_delete_files` and `rewrite_manifests`. Supports `field = literal`, `field IN (...)` and `AND` |
 | `table_properties_override` | `true` | Let a table's own Iceberg properties override this config and its maintenance configuration |
 
 ### Operations Selection
@@ -386,7 +422,7 @@ These control **how** maintenance operations behave, wherever a table does not s
 The `operations` parameter controls which operations run and in what order. Operations always execute in canonical order regardless of the order specified:
 
 ```
-compact -> expire_snapshots -> remove_orphans -> rewrite_manifests
+compact -> rewrite_position_delete_files -> expire_snapshots -> remove_orphans -> rewrite_manifests
 ```
 
 **Examples:**
@@ -486,7 +522,7 @@ Every job type is reported as `Not_Yet_Run`, `Successful`, `Failed` or `Disabled
 Operations execute in a fixed order that follows Iceberg best practices:
 
 ```
-compact -> expire_snapshots -> remove_orphans -> rewrite_manifests
+compact -> rewrite_position_delete_files -> expire_snapshots -> remove_orphans -> rewrite_manifests
 ```
 
 This order matters because:
