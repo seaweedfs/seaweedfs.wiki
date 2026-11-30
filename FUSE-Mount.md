@@ -382,6 +382,27 @@ Notes:
 * `-cacheDirWrite` (if unset, falls back to `-cacheDir`, which defaults to `os.TempDir()`) is where the swap file lives. When upload stalls are possible it is strongly recommended to point this at a dedicated disk — not `/tmp` — and to set `-writeBufferSizeMB` below the available space on that disk.
 * The cap is a mount-global limit, not per-file. With many concurrently open writers it will serialize them rather than corrupt any of them.
 
+### Keeping free space on the cache disk (`-cacheMinFreeSpace`) (From 4.57)
+
+The on-disk chunk cache is sized by `-cacheCapacityMB`, and each cache file is preallocated when it is created. The same disk also holds the metadata cache (under `-cacheDir`) and, unless `-cacheDirWrite` points elsewhere, the swap files of dirty pages. If the cache filled that disk, metadata updates and writes that spill to swap would fail with ENOSPC / EIO. This happens easily when several mounts on one node share a cache disk.
+
+`-cacheMinFreeSpace` is the free space the chunk cache leaves on the disk holding `-cacheDir`. It is written like the volume server's `-minFreeSpace`: a percentage such as `1`, or a size such as `10GiB`. The default is `1` (1%).
+
+* When the mount starts, the disk cache shrinks to the space above this floor. Cache files left in `-cacheDir` by an earlier run count as the cache's own room.
+* New cache files preallocate only what the disk holds above the floor.
+* While the disk is under the floor, the cache takes no new disk space. Writes into blocks a cache file already holds still go ahead. A chunk that cannot be placed is simply not cached.
+
+```bash
+# Leave at least 20 GiB free on the cache disk, whatever -cacheCapacityMB says.
+weed mount \
+  -filer=localhost:8888 -dir=/mnt/seaweedfs \
+  -cacheDir=/var/cache/seaweedfs \
+  -cacheCapacityMB=100000 \
+  -cacheMinFreeSpace=20GiB
+```
+
+With `weed fuse` (e.g. in `/etc/fstab`), pass it as `-o cacheMinFreeSpace=20GiB`.
+
 ### Tuning kernel FUSE concurrency (`-fuse.maxBackground`, `-fuse.congestionThreshold`)
 
 The Linux kernel FUSE driver caps the number of asynchronous in-flight requests it will hand to a userspace filesystem at once. Two knobs control this, both exposed under `/sys/fs/fuse/connections/<id>/`:
