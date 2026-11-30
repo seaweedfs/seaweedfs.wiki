@@ -153,7 +153,7 @@ A table qualifies when it:
 
 Setting `seaweedfs.compaction.spatial-column` to `none` (or `false`/`off`) opts a table out. A qualifying table is ordered spatially whatever `rewrite_strategy` says. For a lon/lat CRS the Hilbert grid spans the whole globe; otherwise it spans the bounds of the files being rewritten.
 
-Spatially ordered files use small row groups (`spatial_row_group_size_mb`, default 2 MB, capped by the table property `write.parquet.row-group-size-bytes`), because small row groups are what a spatial filter skips.
+Spatially ordered files use small row groups (`spatial_row_group_size_mb`, default 2 MB, capped by `row_group_size_mb` or the table property `write.parquet.row-group-size-bytes`), because small row groups are what a spatial filter skips.
 
 With `spatial_hold_open_partitions=true` (the default), a day or hour partition keeps its write order until it has closed plus `spatial_open_partition_grace_minutes` (default 120), and is then ordered in space. An open partition mostly answers "newest rows" queries, a closed one area queries. Bins with no geometry bounds, and bins that only drop fully deleted files, are not held.
 
@@ -374,7 +374,7 @@ These Iceberg table properties override the worker config:
 |:---|:---|:---|
 | `write.target-file-size-bytes` | `target_file_size_mb` | 512 MiB |
 | `write.delete.target-file-size-bytes` | `delete_target_file_size_mb` | 64 MiB |
-| `write.parquet.row-group-size-bytes` | caps `spatial_row_group_size_mb` | 128 MiB |
+| `write.parquet.row-group-size-bytes` | `row_group_size_mb`; caps `spatial_row_group_size_mb` | 128 MiB |
 | `history.expire.max-snapshot-age-ms` | `snapshot_retention_hours` | 5 days |
 | `history.expire.min-snapshots-to-keep` | `max_snapshots_to_keep` | 1 |
 
@@ -405,6 +405,7 @@ These control **how** maintenance operations behave, wherever a table does not s
 | `sort_max_input_mb` | `0` | Optional hard cap on the total bytes of a sorted or spatial compaction bin. `0` = no cap beyond binning |
 | `sort_buffer_rows` | `262144` | Rows a sorted rewrite holds in memory before spilling a sorted run to disk |
 | `sort_spill_dir` | *(system temp)* | Directory for a sorted rewrite's temporary runs |
+| `row_group_size_mb` | `0` | Approximate row-group size of a compacted file for tables without `write.parquet.row-group-size-bytes`. `0` = Iceberg's 128 MiB. For a spatially ordered rewrite it only caps `spatial_row_group_size_mb` |
 | `spatial_clustering` | `false` | Write qualifying geometry tables in Hilbert order. See [Spatial Clustering](#spatial-clustering) |
 | `spatial_row_group_size_mb` | `2` (MB) | Approximate compressed row-group size of a spatially ordered file |
 | `spatial_hold_open_partitions` | `true` | Leave a day or hour partition in write order until it closes, then order it in space |
