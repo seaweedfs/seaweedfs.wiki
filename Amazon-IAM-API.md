@@ -103,7 +103,20 @@ Users can manage their own access keys without admin privileges:
 - Create, delete, and list their own access keys
 - View their own user information
 
-Operations on other users require `Admin` action permission.
+Operations on other users require `Admin` action permission, or an `iam:<Action>` grant whose `Resource` covers that user. As on AWS, a grant with `"Resource": "*"` reaches every user, the admin included.
+
+With `-s3.iam.selfServiceRequiresGrant` (`-iam.selfServiceRequiresGrant` on `weed s3`), these actions need the `iam:<Action>` grant even on the caller's own identity, checked against `arn:aws:iam:::user/<UserName>` (the caller when `UserName` is omitted). To let users manage only their own keys, scope the grant with the `${aws:username}` [policy variable](S3-Policy-Variables):
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Effect": "Allow",
+    "Action": ["iam:CreateAccessKey", "iam:DeleteAccessKey", "iam:UpdateAccessKey", "iam:ListAccessKeys", "iam:GetUser"],
+    "Resource": "arn:aws:iam:::user/${aws:username}"
+  }]
+}
+```
 
 ---
 
