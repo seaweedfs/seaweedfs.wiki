@@ -7,20 +7,23 @@ Type:	"help <command>" for help on <command>. Most commands support "<command> -
   cluster.check                 	# check current cluster network connectivity 
   cluster.ps                    	# check current cluster process status 
   cluster.raft.add              	# add a server to the raft cluster 
+  cluster.raft.transferLeader   	# transfer raft leadership to another master server 
   cluster.raft.ps               	# check current raft cluster status 
   cluster.raft.remove           	# remove a server from the raft cluster 
-  cluster.raft.transferLeader   	# transfer raft leadership to another master server 
   cluster.status                	# outputs a quick overview of the cluster status 
   collection.delete             	# delete specified collection 
   collection.list               	# list all collections 
   ec.balance                    	# balance all ec shards among all racks and volume servers 
+  ec.check.replication          	# check EC volumes for under- or over-replicated shards 
   ec.decode                     	# decode a erasure coded volume into a normal volume 
   ec.encode                     	# apply erasure coding to a volume 
   ec.rebuild                    	# find and rebuild missing ec shards among volume servers 
   ec.scrub                      	# scrubs EC volume contents on volume servers. 
+  ec.shard.unmount              	# Unmounts, and optionally deletes, EC volume shards. 
   fs.cat                        	# stream the file content on to the screen 
   fs.cd                         	# change directory to a directory /path/to/dir 
   fs.configure                  	# configure and apply storage options for each location 
+  fs.distributeChunks           	# redistribute file chunks evenly across volume server nodes 
   fs.du                         	# show disk usage 
   fs.log.purge                  	# purge filer logs 
   fs.ls                         	# list all files under a directory 
@@ -30,12 +33,14 @@ Type:	"help <command>" for help on <command>. Most commands support "<command> -
   fs.meta.load                  	# load saved filer meta data to restore the directory and file structure 
   fs.meta.notify                	# recursively send directory and file meta data to notification message queue 
   fs.meta.save                  	# save all directory and file meta data to a local file for metadata backup. 
+  fs.meta.token                 	# mint a read-only token for metadata subscriptions under path prefixes 
   fs.mkdir                      	# create a directory 
   fs.mv                         	# move or rename a file or a folder 
   fs.pwd                        	# print out current directory 
   fs.rm                         	# remove file and directory entries 
   fs.tree                       	# recursively list all files under a directory 
   fs.verify                     	# recursively verify all files under a directory 
+  unlock                        	# unlock the cluster-wide lock 
   lock                          	# lock in order to exclusively manage the cluster 
   mount.configure               	# configure the mount on current server 
   mq.balance                    	# balance topic partitions 
@@ -48,7 +53,7 @@ Type:	"help <command>" for help on <command>. Most commands support "<command> -
   remote.configure              	# remote storage configuration 
   remote.copy.local             	# copy local files to remote storage 
   remote.meta.sync              	# synchronize the local file meta data with the remote file metadata 
-  remote.mount                  	# mount remote storage and pull its metadata 
+  remote.mount                  	# mount remote storage and optionally pull its metadata 
   remote.mount.buckets          	# mount all buckets in remote storage and pull its metadata 
   remote.uncache                	# keep the metadata but remote cache the file content for mounted directories or files 
   remote.unmount                	# unmount remote storage 
@@ -59,18 +64,28 @@ Type:	"help <command>" for help on <command>. Most commands support "<command> -
   s3.anonymous.get              	# show anonymous access for a bucket 
   s3.anonymous.list             	# list all buckets with anonymous access 
   s3.anonymous.set              	# set anonymous (public) access on a bucket 
-  s3.bucket.create              	# create a bucket with a given name
-  s3.bucket.delete              	# delete a bucket by a given name
+  s3.bucket.allowEmptyFolders   	# view or toggle whether a bucket keeps empty folders 
+  s3.bucket.create              	# create a bucket with a given name 
+  s3.bucket.delete              	# delete a bucket by a given name 
+  s3.bucket.lifecycle.fastpath  	# view or toggle the per-bucket lifecycle TTL fast path 
   s3.bucket.list                	# list all buckets 
   s3.bucket.lock                	# view or enable Object Lock for an S3 bucket 
   s3.bucket.owner               	# view or change the owner of an S3 bucket 
   s3.bucket.quota               	# set/remove/enable/disable quota for a bucket 
   s3.bucket.quota.enforce       	# check quota for all buckets, make the bucket read only if over the limit 
+  s3.bucket.versioning          	# view or update S3 bucket versioning configuration 
   s3.circuitBreaker             	# configure and apply s3 circuit breaker options for each bucket 
   s3.clean.uploads              	# clean up stale multipart uploads 
   s3.config.show                	# show a summary of the current S3 IAM configuration 
+  s3.group.add-user             	# add a user to an S3 IAM group 
+  s3.group.create               	# create an S3 IAM group 
+  s3.group.delete               	# delete an S3 IAM group 
+  s3.group.list                 	# list S3 IAM groups 
+  s3.group.remove-user          	# remove a user from an S3 IAM group 
+  s3.group.show                 	# show details of an S3 IAM group 
   s3.iam.export                 	# export the full S3 IAM configuration as JSON 
   s3.iam.import                 	# import S3 IAM configuration from a JSON file 
+  s3.lifecycle.run-shard        	# manually run one daily-replay pass for the given shards 
   s3.policy                     	# manage s3 policies 
   s3.policy.attach              	# attach a policy to an S3 IAM user 
   s3.policy.detach              	# detach a policy from an S3 IAM user 
@@ -85,13 +100,15 @@ Type:	"help <command>" for help on <command>. Most commands support "<command> -
   s3.user.list                  	# list S3 IAM users 
   s3.user.provision             	# create a user with a bucket policy in one step 
   s3.user.show                  	# show details of an S3 IAM user 
+  s3.versions.audit             	# audit .versions/ directories under a prefix for stranded pointer/missing-file state 
   s3tables.bucket               	# manage s3tables table buckets 
   s3tables.namespace            	# manage s3tables namespaces 
   s3tables.table                	# manage s3tables tables 
   s3tables.tag                  	# manage s3tables tags 
-  unlock                        	# unlock the cluster-wide lock 
+  sleep                         	# sleep for N seconds (useful to simulate long running jobs) 
   volume.balance                	# balance all volumes among volume servers 
   volume.check.disk             	# check all replicated volumes to find and fix inconsistencies. It is optional and resource intensive. 
+  volume.check.duplicate_ids    	# find volume ids registered under more than one layout 
   volume.configure.replication  	# change volume replication value 
   volume.copy                   	# copy a volume from one volume server to another volume server 
   volume.delete                 	# delete a live volume from one volume server 
@@ -99,20 +116,24 @@ Type:	"help <command>" for help on <command>. Most commands support "<command> -
   volume.fix.replication        	# add or remove replicas to volumes that are missing replicas or over-replicated 
   volume.fsck                   	# check all volumes to find entries not used by the filer. It is optional and resource intensive. 
   volume.grow                   	# grow volumes 
+  volume.growth.resume          	# resume volume growth frozen after detected master state loss 
   volume.list                   	# list all volumes 
-  volume.mark                   	# Mark volume writable or readonly from one volume server 
+  volume.mark                   	# Mark volume writable or readonly from one volume server, or all volume replicas in one collection 
+  volume.merge                  	# merge replicas for a volume id in timestamp order into a fresh copy 
   volume.mount                  	# mount a volume from one volume server 
   volume.move                   	# move a live volume from one volume server to another volume server 
   volume.scrub                  	# scrubs volume contents on volume servers. 
+  volumeServer.evacuate         	# move out all data on a volume server 
+  volumeServer.leave            	# stop a volume server from sending heartbeats to the master 
+  volumeServer.state            	# query/update volume server state settings 
+  volume.tier.compact           	# compact remote volumes to reclaim space on cloud storage 
   volume.tier.download          	# download the dat file of a volume from a remote tier 
-  volume.tier.move              	# change a volume from one disk type to another 
+  volume.tier.move              	# change a volume from one disk type or data center to another 
   volume.tier.upload            	# upload the dat file of a volume to a remote tier 
   volume.unmount                	# unmount a volume from one volume server 
   volume.vacuum                 	# compact volumes if deleted entries are more than the limit 
   volume.vacuum.disable         	# disable vacuuming request from Master, however volume.vacuum still works. 
   volume.vacuum.enable          	# enable vacuuming request from Master 
-  volumeServer.evacuate         	# move out all data on a volume server 
-  volumeServer.leave            	# stop a volume server from sending heartbeats to the master 
 ```
 
 For example:
@@ -135,7 +156,7 @@ Flags go before the path; `fs.du /buckets -depth=1` is refused. `fs.du` lists up
 For most volume operations, you would need to prevent other possible concurrent operations. To do so, lock this way:
 ```
 > lock
-> volume.fix.replication
+> volume.fix.replication -apply
 > volume.mount ...
 > ...
 > unlock
@@ -145,16 +166,18 @@ Another example: sometimes one of your volume server may go down, and a new volu
 
 ```
 # check any volume that are under replicated, and there are servers that meet the replica placement requirement
-$ echo "lock; volume.fix.replication -n ; unlock" | weed shell
+# without -apply, the command only reports what it would do
+$ echo "lock; volume.fix.replication ; unlock" | weed shell
+Running in simulation mode. Use "-apply" option to apply the changes.
 replicating volume 241 001 from localhost:8080 to dataNode 127.0.0.1:7823 ...
 
 # found one, let's really do it
-$ echo "lock; volume.fix.replication ; unlock" | weed shell
+$ echo "lock; volume.fix.replication -apply ; unlock" | weed shell
 replicating volume 241 001 from localhost:8080 to dataNode 127.0.0.1:7823 ...
 
-# all volumes are replicated now
-$ echo "lock; volume.fix.replication -n ; unlock" | weed shell
-no under replicated volumes
+# all volumes are replicated now, so the dry run reports nothing to fix
+$ echo "lock; volume.fix.replication ; unlock" | weed shell
+Running in simulation mode. Use "-apply" option to apply the changes.
 
 ```
 
@@ -239,7 +262,7 @@ Check the status of all chunks uploaded in the last hour:
 fs.verify -v -modifyTimeAgo 1h
 ...
 total 807944 directories, 121461080 files
-verified 53218 files, error 0 files 
+verified 53218 files, error 0 files, pruned 0 entries
 ```
 
 In this case, you need a local incremental backup via [asynchronous replication](https://github.com/seaweedfs/seaweedfs/wiki/Async-Backup).
@@ -296,7 +319,7 @@ If the user already exists, the command skips user creation and attaches the new
 ```
 
 Actions are validated and case-insensitive (`read` and `Read` both work).
-Supported actions: Read, Write, List, Tagging, Admin.
+Supported actions: Read, ReadAcp, Write, WriteAcp, List, Tagging, Admin. Use `-access none` to remove anonymous access.
 
 ### Manage service accounts
 ```
@@ -311,7 +334,7 @@ Service account IDs use the form `sa:<parent-user>:<uuid>` (e.g.
 `sa:alice:123e4567e89b12d3a456426614174000`). Copy the ID printed by
 `s3.serviceaccount.create` or `s3.serviceaccount.list`.
 
-Actions are validated (Read, Write, List, Tagging, Admin).
+Actions are validated (Read, ReadAcp, Write, WriteAcp, List, Tagging, Admin).
 Use `-expiry` for time-limited credentials (must be positive; 0 = no expiration).
 
 ### User lifecycle
@@ -382,13 +405,14 @@ block: 515	logical size:10039099653	/
 ```
 docker run \
   --rm \
+  --network host \
   -e SHELL_FILER=localhost:8888 \
   -e SHELL_MASTER=localhost:9333 \
-  chrislusf/seaweedfs:local \
+  chrislusf/seaweedfs \
   "shell" \
   "fs.configure -locationPrefix=/buckets/foo -volumeGrowthCount=3 -replication=002 -apply"
 ```
 
-Here `shell` selects the [Docker image entrypoint](https://github.com/seaweedfs/seaweedfs/blob/master/docker/entrypoint.sh#L60-L64).
+Here `shell` selects the [Docker image entrypoint](https://github.com/seaweedfs/seaweedfs/blob/master/docker/entrypoint.sh), which pipes the arguments into `weed shell`. `SHELL_CLUSTER`, `SHELL_FILER_GROUP` and `SHELL_OPTIONS` are also passed through when set.
 
 The arguments are `fs.configure -locationPrefix=/buckets/foo -volumeGrowthCount=3 -replication=002 -apply`
