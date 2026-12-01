@@ -119,8 +119,18 @@ For example:
 ```
 $ weed shell
 > fs.du /objects
-block:2715	byte:  31895432	/objects
+block:2715	logical size:  31895432	/objects
 ```
+
+`fs.du -depth=N /dir` also prints the total of every directory down to N levels below `/dir`, like `du -d N`, in one walk. Each directory comes after the directories below it, siblings by name, and the total of `/dir` comes last:
+```
+> fs.du -depth=1 /buckets
+block: 812	logical size:  10485760	/buckets/logs
+block:1903	logical size:  21409672	/buckets/media
+block:2715	logical size:  31895432	/buckets
+```
+
+Flags go before the path; `fs.du /buckets -depth=1` is refused. `fs.du` lists up to 10 directories at a time. If a directory cannot be listed in full, the totals are still printed, counting what was listed, and `fs.du` then fails with `the totals are incomplete`, naming the first such directory.
 
 For most volume operations, you would need to prevent other possible concurrent operations. To do so, lock this way:
 ```
@@ -361,9 +371,9 @@ drwxr-xr-x   0 chrislu staff      0 /topics/.system
 total 1
 
 > fs.du
-block: 515	byte:10039099653	/
+block: 515	logical size:10039099653	/
 > du
-block: 515	byte:10039099653	/
+block: 515	logical size:10039099653	/
 ```
 
 # Run from Docker Image
