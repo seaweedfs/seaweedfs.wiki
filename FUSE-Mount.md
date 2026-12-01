@@ -222,6 +222,31 @@ Example:
 weed mount -filer=localhost:8888 -dir=/mnt/seaweedfs -filer.path=/ -volumeReadAuth
 ```
 
+#### Filer token file (`-filer.tokenFile`) (From 4.57)
+
+`-filer.tokenFile` (also `-o filer.tokenFile=`) lets a mount present a pre-issued filesystem gRPC token on its filer calls without holding the filer signing key. It defaults to empty, which keeps the existing tokenless behavior. Use it with a filer that sets `grpc_require_token`, or to confine a mount to part of the namespace with a scoped token (see [[Security Configuration]]).
+
+The file holds one token and nothing else; surrounding whitespace is ignored. The mount reads it on every filer call and every stream it opens, so replacing the file takes effect on the next call without a restart. Replace it atomically: write a temporary file, then rename it over the old one. A missing, unreadable, empty or malformed file fails the call; the mount never falls back to no token or to a signing key.
+
+SeaweedFS does not issue the token. Whatever process holds the filer's signing key signs it and writes the file: an HS256 JWT signed with `jwt.filer_signing.grpc_key`, or with `jwt.filer_signing.key` when no `grpc_key` is set. A scoped token must carry `jti` and `exp`; the claims are described under [[Security Configuration]]. To renew a token, write the new one before the old one expires and keep the same `jti`: POSIX locks and pending chunk proofs are tied to it.
+
+When the token in the file changes, the mount reopens its metadata subscription and its mutation stream with the new token. If the new token may grant less than the old one, or either cannot be decoded, the mount reads its cached directory listings again and drops the listings the kernel keeps for it.
+
+With a scoped token, the filer stores a new chunk only with the assignment proof it returned when the chunk was assigned. The mount keeps each proof until the filer has stored an entry that names the chunk, and sends it with every create, update and append. It keeps at most 65536 proofs; when that many chunks still wait for their entries, the next upload waits up to one minute for room and then fails.
+
+A mount with a scoped token keeps chunk lists flat instead of folding them into manifest chunks, because a filer serving a scoped token refuses new chunks in an entry that holds manifests. A mount with an unscoped token folds as before. On a FoundationDB filer, whose entry values stop at 100,000 bytes, a file written through a scoped mount therefore fits only about 1000 chunks, about 2 GB at the default 2 MB chunk size.
+
+Restrictions:
+
+* The mount refuses to start when `-peer.enable` or `-dlm` is also set: the filer refuses peer registration and distributed locks to scoped tokens.
+* `copy_file_range` does not use the token. Its server-side copy signs a filer HTTP request with `jwt.filer_signing.key`, so with a token file it falls back to copying the data through the mount.
+
+Example:
+
+```text
+weed mount -filer=localhost:8888 -dir=/mnt/seaweedfs -filer.path=/buckets/team-a -filer.tokenFile=/run/seaweedfs/filer.token
+```
+
 #### Disk name (`-volumeName`)
 
 Where the platform labels the mount — Finder on macOS, Explorer on Windows, and `mount`/`df` on Linux and FreeBSD — the name is derived from the mounted path: `-filer.path` first, then the `-dir` mount point, then the filer address. `-volumeName` overrides that derivation without changing what is mounted:
