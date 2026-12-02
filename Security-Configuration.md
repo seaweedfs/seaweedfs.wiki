@@ -274,6 +274,8 @@ For example, a token can combine path and method restrictions:
 
 `jti` and `exp` are required for a scoped filesystem gRPC token. A token missing either claim is refused. Scoped writes use keep-only rules: stored chunks retained by the request must remain the stored data, and a new chunk ID requires an assignment proof bound to the token holder, chunk-ID range, and resolved collection. The proof does not grant a path or permit attaching a chunk belonging to another path. Dropping stored chunks remains allowed, and new inline content is allowed within the token's writable path grant. Requests outside a path or method grant, or without a required assignment proof, are refused. An existing chunk must keep its exact stored file-ID spelling; a second spelling of the same needle is refused for a scoped update.
 
+From 4.57 the filer folds the chunk lists of scoped writes into manifest chunks, as it does for unscoped ones. A scoped request may keep a manifest chunk only exactly as it is stored at the target; any other manifest is refused, with or without an assignment proof. The chunks a dropped manifest holds count as stored, so a request may list them flat, for example after a truncate through the manifest. An append carries data chunks only.
+
 When `grpc_require_token=false`, calls without a bearer token retain their existing behavior. Scope enforcement does not turn authentication on for every filer call; network access to the filer must still be restricted as appropriate for the deployment.
 
 ### Filesystem gRPC key separation and rotation (From 4.56)
