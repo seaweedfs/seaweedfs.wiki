@@ -276,6 +276,8 @@ For example, a token can combine path and method restrictions:
 
 From 4.57 the filer folds the chunk lists of scoped writes into manifest chunks, as it does for unscoped ones. A scoped request may keep a manifest chunk only exactly as it is stored at the target; any other manifest is refused, with or without an assignment proof. The chunks a dropped manifest holds count as stored, so a request may list them flat, for example after a truncate through the manifest. An append carries data chunks only.
 
+Hard links under a scoped token (From 4.56): a scoped token cannot give a file a second name. A create that attaches a hard-link ID stored at another path is refused, so `ln` in a mount with a scoped token fails with a permission error. A scoped write also cannot change a hard link's count or detach its chunks. Through a hard link that has more than one name, a scoped token may only remove its own name; data writes, chmod and truncate are refused, because another name may lie outside the token's grants. Unscoped clients keep the existing hard-link behavior.
+
 When `grpc_require_token=false`, calls without a bearer token retain their existing behavior. Scope enforcement does not turn authentication on for every filer call; network access to the filer must still be restricted as appropriate for the deployment.
 
 ### Filesystem gRPC key separation and rotation (From 4.56)
