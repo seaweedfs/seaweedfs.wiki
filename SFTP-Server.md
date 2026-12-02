@@ -11,6 +11,7 @@ The SFTP server provides:
 - **File operations** including upload, download, rename, delete, and directory management
 - **Home directory enforcement** with chroot-like behavior for security
 - **Keep-alive support** for long-running connections
+- **OpenSSH integration**: run as sshd's `sftp` Subsystem to reuse its logins
 
 ## Quick Start
 
@@ -67,7 +68,7 @@ Create a JSON file containing user credentials. Example: `users.json`
 | `-filer` | `localhost:8888` | Filer server address (ip:port) |
 | `-port` | `2022` | SFTP server listen port |
 | `-ip.bind` | `0.0.0.0` | IP address to bind to |
-| `-userStoreFile` | (required) | Path to JSON file with user credentials |
+| `-userStoreFile` | (required) | Path to JSON file with user credentials (optional when [run by OpenSSH](#running-under-openssh-sftp-subsystem)) |
 
 #### SSH Configuration
 
@@ -163,6 +164,41 @@ When `certificate` is enabled, the server validates each presented certificate:
 **Certificate auth takes over the public-key channel.** Once `certificate` is in `-authMethods`, plain (non-certificate) public keys are rejected even if `publickey` is also listed — matching OpenSSH behavior. Password authentication is independent and unaffected, so `-authMethods=password,certificate` keeps both. The defaults stay `password,publickey`, so existing deployments are untouched until you opt in.
 
 > The CA can sign a certificate for any principal, which makes the CA private key as powerful as every user's key combined. Keep it offline, issue short-lived certificates with `-V`, and treat it like a root credential.
+
+## Running under OpenSSH (sftp Subsystem)
+
+If you already run OpenSSH and want its logins (PAM, SSSD/LDAP, 2FA, `AllowUsers`, `Match` blocks), let sshd start `weed sftp` as its SFTP subsystem, the way it starts `sftp-server` (releases after 4.56). In `/etc/ssh/sshd_config`:
+
+```
+Subsystem sftp /usr/local/bin/weed sftp -filer=filer.example.com:8888
+```
+
+No extra flag is needed. When sshd starts it (`SSH_CONNECTION` is set and stdin and stdout are both pipes or sockets), `weed sftp` serves that one session on stdin/stdout instead of listening on a port. Started any other way (systemd, a container, `nohup`, a terminal), it runs the built-in SSH server as before.
+
+In this mode:
+
+- sshd does the authentication. The session belongs to the OS user sshd logged in, and the process runs as that user.
+- With `-userStoreFile`, the user must be in the store. Its `HomeDir` and `Permissions` apply as they do over the built-in SSH server, and users missing from the store are refused. The logged-in user must be able to read the store. sshd checks the credentials, so leave passwords and keys out of this store and let the SSH users' group read it (for example `chmod 0640`).
+- Without `-userStoreFile`, the session can reach the whole filer.
+- If the filer uses [JWT](#jwt-authentication-with-filer), the logged-in user must be able to read `security.toml`.
+- The SSH listener options (`-port`, `-ip.bind`, host keys, `-authMethods`, keep-alive settings) are ignored, no metrics server is started, and logs go to stderr.
+
+sshd starts subsystem programs through the user's login shell, so accounts with `/usr/sbin/nologin` cannot use it. A user who can also run commands over SSH can reach the filer without `weed sftp` and is not held to the store's `HomeDir`. To keep a group to SFTP only:
+
+```
+Match Group sftponly
+    ForceCommand /usr/local/bin/weed sftp -filer=filer.example.com:8888 -userStoreFile=/etc/seaweedfs/sftp-users.json
+    PermitTTY no
+    DisableForwarding yes
+```
+
+`PermitTTY no` matters here: with a terminal on stdin, `weed sftp` would start the built-in SSH server instead of serving the session.
+
+To test without sshd, run it under OpenSSH's `sftp -D` with `SSH_CONNECTION` set:
+
+```bash
+SSH_CONNECTION="127.0.0.1 0 127.0.0.1 22" sftp -D "/usr/local/bin/weed sftp -filer=localhost:8888"
+```
 
 ## JWT Authentication with Filer
 
