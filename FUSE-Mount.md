@@ -234,7 +234,7 @@ When the token in the file changes, the mount reopens its metadata subscription 
 
 With a scoped token, the filer stores a new chunk only with the assignment proof it returned when the chunk was assigned. The mount keeps each proof until the filer has stored an entry that names the chunk, and sends it with every create, update and append. It keeps at most 65536 proofs; when that many chunks still wait for their entries, the next upload waits up to one minute for room and then fails.
 
-A mount with a scoped token keeps chunk lists flat instead of folding them into manifest chunks, because a filer serving a scoped token refuses new chunks in an entry that holds manifests. A mount with an unscoped token folds as before. On a FoundationDB filer, whose entry values stop at 100,000 bytes, a file written through a scoped mount therefore fits only about 1000 chunks, about 2 GB at the default 2 MB chunk size.
+A mount with a scoped token sends flat chunk lists and leaves folding them into manifest chunks to the filer: a filer serving a scoped token keeps only the manifests it stored itself and refuses any other manifest a client sends. After each write the mount takes the entry the filer stored, so later writes send the filer's manifests back unchanged. A mount with an unscoped token folds as before.
 
 Restrictions:
 
