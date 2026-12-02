@@ -1,6 +1,6 @@
 # SSE-KMS: Server-Side Encryption with Key Management Service
 
-SeaweedFS works with your existing Key Management Service (KMS) so you can keep keys where they belong. This guide walks you through AWS KMS, Google Cloud KMS, and OpenBao/Vault. Azure Key Vault is also available as experimental (build tag `azurekms`).
+SeaweedFS works with your existing Key Management Service (KMS) so you can keep keys where they belong. This guide walks you through AWS KMS, Google Cloud KMS, OpenBao/Vault, and the built-in local provider. Azure Key Vault is also available as experimental (build tag `azurekms`).
 
 ## Supported KMS Providers
 
@@ -10,6 +10,7 @@ SeaweedFS works with your existing Key Management Service (KMS) so you can keep 
 | **Google Cloud KMS** | Full support | GCP-centric deployments |
 | **OpenBao/Vault** | Full support | Hybrid/on-premises environments |
 | **Azure Key Vault** | Experimental (build tag `azurekms`) | Azure-centric deployments |
+| **Local** | Full support | Tests and self-managed key material (see [Local Provider](#local-provider)) |
 
 ## Quick Start Guide
 
@@ -236,6 +237,46 @@ go build -tags azurekms ./weed
   }
 }
 ```
+
+---
+
+## Local Provider
+
+The `local` provider keeps master keys inside the S3 gateway, with no external KMS. Use it for tests and single-site setups where you manage the key material yourself.
+
+List the master keys in its `keys` list. Each entry has a `key_id`, 32 bytes of `key_material` as 64 hex characters or standard base64, and optional `aliases` and `description`. The keys are read again on every restart and config reload, so objects encrypted under a listed key stay readable.
+
+```json
+{
+  "kms": {
+    "default_provider": "local",
+    "providers": {
+      "local": {
+        "type": "local",
+        "keys": [
+          {
+            "key_id": "default-key",
+            "key_material": "<64 hex characters, e.g. from: openssl rand -hex 32>",
+            "aliases": ["aws/s3"],
+            "description": "bucket default"
+          },
+          {
+            "key_id": "customer-a",
+            "key_material": "<base64 of 32 random bytes, e.g. from: openssl rand -base64 32>",
+            "aliases": ["customer-a"]
+          }
+        ]
+      }
+    }
+  }
+}
+```
+
+- A request that names no key ID, including a write to a bucket whose default encryption names no key, uses the key with the alias `aws/s3`, as AWS does. If no listed key has that alias, those requests fail and the gateway logs a warning at startup.
+- Request keys by key ID (`customer-a`) or alias (`alias/customer-a`). Key IDs and aliases keep their case.
+- The provider fails to load if a key ID or alias is used twice, if key material is not 32 bytes, or if `enableOnDemandCreate` is set together with `keys`.
+- Without `keys`, the provider generates its keys in memory. They are lost on a restart or config reload, and so is every object they encrypted. Only use that mode for throwaway tests.
+- Keep the key material secret and backed up: losing it makes every object encrypted under it unreadable.
 
 ---
 
