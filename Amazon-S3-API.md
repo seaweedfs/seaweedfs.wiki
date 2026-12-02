@@ -62,6 +62,8 @@ For IAM action names used in bucket policies (e.g., `s3:ListBucketMultipartUploa
 | GetBucketCors | Yes | See [[S3 CORS]] |
 | PutBucketCors | Yes | |
 | DeleteBucketCors | Yes | |
+| GetBucketDefaultStorageClass | Yes | Returns `STANDARD` when no default is set |
+| PutBucketDefaultStorageClass | Yes | `STANDARD` or `INTELLIGENT_TIERING`; applied to new objects written without `x-amz-storage-class`. The class is recorded, not used for placement |
 | GetBucketEncryption | Yes | See [[Server-Side Encryption]] |
 | PutBucketEncryption | Yes | |
 | DeleteBucketEncryption | Yes | |
