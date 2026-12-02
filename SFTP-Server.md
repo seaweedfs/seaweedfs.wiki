@@ -286,6 +286,9 @@ sshfs -P 2022 alice@localhost:/ ~/seaweedfs-mount
 
 - Files are created with ownership based on user Uid/Gid from the user store
 - The filer maintains file permissions and ownership through gRPC calls
+- New uploaded files get mode `0644`, as with OpenSSH's sftp-server (`0666` minus a `022` umask)
+- Uploading over an existing file keeps that file's mode
+- `put -p` preserves the local file's mode and modification time
 - Directory creation respects the user's home directory boundaries (chroot-like)
 
 ### Home Directory
