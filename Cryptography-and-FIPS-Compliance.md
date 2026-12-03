@@ -65,7 +65,7 @@ The algorithms SeaweedFS uses for security functions are **FIPS-approved**; MD5 
 
 ### FIPS 140-3 Mode
 
-**FIPS 140-3 mode is enabled by default** in Docker containers. SeaweedFS requires Go 1.24+, which has native FIPS 140-3 support.
+**FIPS 140-3 mode is on by default in the Docker image**: for the Go processes, and in releases after 4.56 for the Rust binaries too (see [In the Docker image](#in-the-docker-image)). SeaweedFS requires Go 1.24+, which has native FIPS 140-3 support.
 
 `GODEBUG=fips140=on` and `fips140=only` switch on whichever FIPS module the binary was built with. The CMVP-validated Go Cryptographic Module is the frozen v1.0.0 snapshot, which a build selects with `GOFIPS140=v1.0.0`; without it, a build uses the module as it is in the Go toolchain, not the validated v1.0.0 snapshot. `go version -m weed` shows `GOFIPS140=v1.0.0-...` for a build that uses the validated module. The published Docker images are built without `GOFIPS140`, so to run the validated module, build `weed` yourself:
 
@@ -75,17 +75,20 @@ go version -m weed | grep GOFIPS140
 ```
 
 ```bash
-# FIPS is enabled by default in Docker
+# FIPS is on by default in Docker
 docker run chrislusf/seaweedfs server ...
 
 # To disable FIPS mode
-docker run -e GODEBUG=fips140=off chrislusf/seaweedfs server ...
-
-# For non-Docker: enable FIPS mode
-GODEBUG=fips140=on ./weed server ...
+docker run -e WEED_FIPS_MODE=off chrislusf/seaweedfs server ...
 
 # Strict FIPS mode (non-approved functions will error/panic)
-GODEBUG=fips140=only ./weed server ...
+docker run -e WEED_FIPS_MODE=strict chrislusf/seaweedfs server ...
+
+# For non-Docker: enable FIPS mode
+GODEBUG=fips140=on WEED_FIPS_MODE=on ./weed server ...
+
+# For non-Docker: strict FIPS mode
+GODEBUG=fips140=only WEED_FIPS_MODE=strict ./weed server ...
 ```
 
 #### `fips140=only`
@@ -108,7 +111,7 @@ From 4.56, `security.toml` can state the mode once for every process, Go and Rus
 mode = "on"   # "off", "on" or "strict"
 ```
 
-`WEED_FIPS_MODE` overrides the file, and an empty value counts as unset. When neither sets it, nothing changes; an unknown value stops a process at startup.
+`WEED_FIPS_MODE` overrides the file, and an empty value counts as unset. When neither sets it, each process keeps its own default, except in the Docker image (below); an unknown value stops a process at startup.
 
 - **Go processes** still take their mode from `GODEBUG` and only check it: `off` needs `GODEBUG=fips140=off`, `on` needs `fips140=on` and `strict` needs `fips140=only`. On a mismatch the process exits at startup, naming the file (or `WEED_FIPS_MODE`) and the mode it runs with, so one deployment cannot run half of its processes in FIPS mode.
 - **Rust binaries** (`weed-volume`, `weed-worker`, `weed-vector`) do not run on the Go runtime and take their mode from this setting. Under `on` and `strict` their TLS offers and accepts only the versions, cipher suites, key exchange groups and signature schemes Go allows in FIPS mode, and a `tls.cipher_suites` entry outside that list stops the volume server at startup. They use aws-lc-rs without its FIPS feature, so their cryptographic module is not validated.
@@ -118,6 +121,16 @@ Set `strict` together with `fips140=only`:
 ```bash
 GODEBUG=fips140=only WEED_FIPS_MODE=strict ./weed server ...
 ```
+
+#### In the Docker image
+
+In releases after 4.56, the image's entrypoint runs every process, Go and Rust, in one mode, `on` unless you choose another.
+
+- Choose it with `WEED_FIPS_MODE=off`, `on` or `strict`. The entrypoint gives the Go processes the matching `fips140` GODEBUG; the Rust binaries read `WEED_FIPS_MODE` themselves.
+- `fips.mode` in `security.toml` alone cannot change the image's mode. The entrypoint does not read the file, so the Go processes get `fips140=on` and refuse to start when the file names another mode. Set `WEED_FIPS_MODE` to match it.
+- `WEED_FIPS_MODE_DEFAULT` holds the image's mode, `on`. Set it empty to leave every process at its own default (Go `fips140=off`, Rust off), as outside the image.
+- **Deprecated:** a `fips140` in `GODEBUG` with `WEED_FIPS_MODE` unset, such as `-e GODEBUG=fips140=off`, still picks the mode for every process, with a warning. A later release stops reading it; use `WEED_FIPS_MODE`.
+- The Helm chart, and anything else that starts `/usr/bin/weed` or the Rust binaries directly, bypasses the entrypoint: set `WEED_FIPS_MODE` and the matching `GODEBUG` in every container.
 
 #### JWT signing keys
 
