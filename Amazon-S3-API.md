@@ -134,7 +134,7 @@ For IAM action names used in bucket policies (e.g., `s3:ListBucketMultipartUploa
 | GetObjectTagging | Yes | |
 | HeadObject | Yes | Returns user metadata, encryption info |
 | ListObjects | Yes | V1 (legacy) |
-| ListObjectsV2 | Yes | |
+| ListObjectsV2 | Yes | Also takes MinIO's `metadata=true`; see [ListObjectsV2 with metadata=true](#listobjectsv2-with-metadatatrue) |
 | ListObjectVersions | Yes | See [[S3 Object Versioning]] |
 | PostObject | Yes | Browser-based form uploads via POST policy |
 | PutObject | Yes | Supports SSE, user metadata (`x-amz-meta-*`), conditional headers, zip auto-extract (`?extract=zip`, `X-Seaweedfs-Extract: zip`, or `x-amz-meta-snowball-auto-extract` writes each member as its own object under the key's directory) |
@@ -184,6 +184,24 @@ These are SeaweedFS-specific S3 subresources, not part of the AWS S3 API. They u
 | Subresource | Operations | IAM Permission | Documentation |
 |---|---|---|---|
 | `?seaweedfs-quota` | `PUT /{bucket}?seaweedfs-quota`, `GET /{bucket}?seaweedfs-quota` | `s3:PutBucketQuota`, `s3:GetBucketQuota` | [[S3 Bucket Quota]] |
+
+### ListObjectsV2 with metadata=true
+
+Like MinIO, `ListObjectsV2` accepts `metadata=true`. Each `<Contents>` then carries a `<UserMetadata>` element with the fields GET and HEAD send for that key: `content-type`, every `X-Amz-Meta-*` field, and, for a symlink made through `weed mount`, `content-type` `inode/symlink` with `X-Amz-Meta-Seaweedfs-Symlink-Target`. This lets a client read object types and metadata without a HEAD per key.
+
+```xml
+<Contents>
+  <Key>a/env/bin/python</Key>
+  ...
+  <UserMetadata><content-type>inode/symlink</content-type><X-Amz-Meta-Seaweedfs-Symlink-Target>python3.10</X-Amz-Meta-Seaweedfs-Symlink-Target></UserMetadata>
+</Contents>
+```
+
+- MinIO clients ask for it with minio-go `ListObjectsOptions.WithMetadata`, minio-java `ListObjectsArgs.includeUserMetadata`, minio-py `list_objects(include_user_meta=True)`, and `mc find --metadata`.
+- A key's metadata is listed only when the caller may `s3:GetObject` that key, with the same bucket-policy checks as GET. Other keys are listed without `<UserMetadata>`, and anonymous callers get none.
+- In versioned buckets the fields come from the current version.
+- A field whose name is not a valid XML element name is left out. Object tags (MinIO's `<UserTags>`) are not listed.
+- `ListObjects` (V1) and `ListObjectVersions` ignore the parameter. Without it, the response is unchanged.
 
 # Feature Differences
 
