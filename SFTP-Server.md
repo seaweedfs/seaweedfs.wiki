@@ -444,6 +444,10 @@ Increase keep-alive timeout:
 weed sftp ... -clientAliveInterval=30s -clientAliveCountMax=10
 ```
 
+### Appending to Files
+
+APPEND opens accept writes only at or past the file's size when opened. OpenSSH `reput` and paramiko's `"a"` mode work. Clients that append from offset 0, like `curl --append`, are refused; upload the whole file again instead.
+
 ## See Also
 
 - [Filer-JWT-Use.md](Filer-JWT-Use.md) - Detailed JWT authentication guide
