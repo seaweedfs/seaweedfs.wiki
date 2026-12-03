@@ -13,6 +13,8 @@ This guide shows how to integrate OpenID Connect (OIDC) identity providers with 
 - Direct OIDC authentication to S3 with Bearer tokens (RSA and ECDSA)
 - OIDC to STS role assumption using trust policies and role mapping
 
+For the STS actions themselves (AssumeRole, LDAP, GetFederationToken, session lengths, managing roles at runtime), see [[STS]].
+
 ## Supported Identity Providers
 
 SeaweedFS works with any OIDC-compliant identity provider, including:

@@ -104,7 +104,7 @@ For detailed configuration examples, see the **[[S3 Nginx Proxy]]** page.
 
 **Use this for**: Enterprise features like OIDC/Keycloak integration, STS (Security Token Service), IAM policies, and role-based access control.
 
-**Documentation**: [[OIDC Integration]]
+**Documentation**: [[OIDC Integration]], [[STS]]
 
 ```bash
 weed s3 -filer=localhost:8888 -iam.config=/path/to/iam.json

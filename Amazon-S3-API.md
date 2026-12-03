@@ -173,7 +173,7 @@ SeaweedFS also implements these related AWS service APIs on the same S3 endpoint
 
 | Service | Operations | Documentation |
 |---|---|---|
-| Security Token Service (STS) | AssumeRole, AssumeRoleWithWebIdentity, AssumeRoleWithLDAPIdentity, GetFederationToken, GetCallerIdentity | [[OIDC Integration]] |
+| Security Token Service (STS) | AssumeRole, AssumeRoleWithWebIdentity, AssumeRoleWithLDAPIdentity, GetFederationToken, GetCallerIdentity | [[STS]] |
 | IAM API | User, policy, access key, and group management | [[Amazon IAM API]], [[AWS IAM CLI]] |
 | S3 Tables | Table bucket, namespace, and table management (Apache Iceberg) | [[S3 Table Bucket]] |
 
@@ -215,6 +215,7 @@ To be consistent with AWS S3, SeaweedFS automatically cleans up empty folders as
 - [[S3 Configuration]] — Overview of all configuration options
 - [[S3 Credentials]] — Access key and identity management
 - [[OIDC Integration]] — OIDC, STS, and role-based access
+- [[STS]] — Temporary credentials, roles, and trust policies
 - [[Amazon IAM API]] / [[AWS IAM CLI]] — IAM API operations
 - [[Security Configuration]] — mTLS and JWT between S3 gateway and filer
 

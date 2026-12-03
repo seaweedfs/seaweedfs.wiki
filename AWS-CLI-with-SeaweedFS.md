@@ -137,4 +137,4 @@ aws --endpoint-url $S3_ENDPOINT sts get-federation-token \
   --policy '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":"s3:GetObject","Resource":"arn:aws:s3:::my-bucket/*"}]}'
 ```
 
-For `AssumeRole` and `AssumeRoleWithWebIdentity`, see [[OIDC Integration]].
+For `AssumeRole`, `AssumeRoleWithWebIdentity` and `AssumeRoleWithLDAPIdentity`, see [[STS]].
