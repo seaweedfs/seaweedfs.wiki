@@ -49,6 +49,7 @@
 * [[Admin UI OIDC]]
 * [[Worker]]
 * [[Plugin Worker Scheduling]]
+* [[Directory Usage]]
 
 ### Advanced Filer Configurations
 * [[Migrate to Filer Store]]

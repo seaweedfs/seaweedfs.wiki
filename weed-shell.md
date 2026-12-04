@@ -151,6 +151,8 @@ block:1903	logical size:  21409672	/buckets/media
 block:2715	logical size:  31895432	/buckets
 ```
 
+`fs.du -report [-depth=N] /dir` walks nothing: it prints what the `dir_usage` worker job keeps (see [[Directory Usage]]) of `/dir` and of the directories below it with totals of their own, down to N levels, and how old the totals are. A directory holding less than 1% of its bucket has no total of its own and counts toward the directory above it. For `/` and the buckets folder, the buckets add up, and the buckets with no totals yet are named.
+
 Flags go before the path; `fs.du /buckets -depth=1` is refused. `fs.du` lists up to 10 directories at a time. If a directory cannot be listed in full, the totals are still printed, counting what was listed, and `fs.du` then fails with `the totals are incomplete`, naming the first such directory.
 
 For most volume operations, you would need to prevent other possible concurrent operations. To do so, lock this way:

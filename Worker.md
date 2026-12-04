@@ -14,6 +14,7 @@ Built-in job types:
 | `volume_balance` | default | Redistribute volumes across servers to reduce skew |
 | `admin_script` | default | Execute custom admin shell scripts |
 | `meta_log_purge` | default | Delete filer metadata log days that no TTL, S3 lifecycle rule or replay job still needs (versions after 4.55) |
+| `dir_usage` | default | Keep the size of each bucket and of its largest directories from the metadata log, for `fs.du -report`; off by default, see [[Directory Usage]] |
 | `erasure_coding` | heavy | Convert volumes to erasure-coded format for storage efficiency |
 | `iceberg_maintenance` | heavy | Compact, expire snapshots, remove orphans for Iceberg tables |
 
@@ -58,7 +59,7 @@ The `-jobType` flag accepts a mix of **categories** and **explicit job type name
 | Token | Resolves to |
 |-------|-------------|
 | `all` | Every registered job type |
-| `default` | Lightweight jobs: vacuum, volume_balance, admin_script, meta_log_purge |
+| `default` | Lightweight jobs: vacuum, volume_balance, admin_script, meta_log_purge, dir_usage |
 | `heavy` | Resource-intensive jobs: erasure_coding, iceberg_maintenance |
 | *(explicit name)* | A single job type by canonical name or alias |
 
@@ -92,6 +93,7 @@ Each job type accepts several aliases on the CLI:
 | `erasure_coding` | `ec`, `erasure-coding`, `erasure.coding` |
 | `admin_script` | `admin`, `script`, `admin-script`, `admin.script` |
 | `meta_log_purge` | `meta-log-purge`, `meta.log.purge` |
+| `dir_usage` | `dir-usage`, `dir.usage` |
 | `iceberg_maintenance` | `iceberg`, `iceberg-maintenance`, `iceberg.maintenance` |
 
 ## Examples
