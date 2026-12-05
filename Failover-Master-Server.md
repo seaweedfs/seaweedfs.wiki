@@ -60,3 +60,7 @@ It is a best practice for volume servers to include as many master servers as po
 * Q: Is it possible to add an additional master server to an already running SeaweedFS cluster?
 
     A: Treat the masters as zookeeper nodes, and do not need to change often. To add a master server, you need to stop all existing masters, and start the new set of masters with the new master list. For volume servers, it is OK to just keep using with existing masters when adding new volume servers.
+
+* Q: A master stops at startup with `Split-brain detected! Current TopologyId is A, but received B`. What should I do?
+
+    A: The master's `-mdir` still holds the topology id of an earlier cluster (mirrored in its `max_volume_id` file), while the other masters agree on a different id, so it stops instead of mixing two clusters. Older versions could get there after going from one master to several. First make sure the master really belongs to this cluster: same `-peers` list, and the other masters hold the cluster's state. Then stop it, move its `-mdir` aside, and start it with an empty `-mdir`. The current leader admits it and it takes the topology id and the rest of the state from its peers. If the cluster minted a new topology id, volume servers that still report the old one freeze volume growth; once `volume.list` shows every volume server and volume, run `volume.growth.resume` in `weed shell`.
