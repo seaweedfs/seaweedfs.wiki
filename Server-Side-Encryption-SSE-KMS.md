@@ -274,6 +274,7 @@ List the master keys in its `keys` list. Each entry has a `key_id`, 32 bytes of 
 
 - A request that names no key ID, including a write to a bucket whose default encryption names no key, uses the key with the alias `aws/s3`, as AWS does. If no listed key has that alias, those requests fail and the gateway logs a warning at startup.
 - Request keys by key ID (`customer-a`) or alias (`alias/customer-a`). Key IDs and aliases keep their case.
+- `key_material` can name an environment variable as `${NAME}` (for example `"key_material": "${S3_KMS_DEFAULT_KEY}"`), so the key can come from a Kubernetes Secret instead of the config file. A trailing newline in the value is ignored. If the variable is unset or empty, or the reference is malformed, the provider fails to load and the gateway does not start.
 - The provider fails to load if a key ID or alias is used twice, if key material is not 32 bytes, or if `enableOnDemandCreate` is set together with `keys`.
 - Without `keys`, the provider generates its keys in memory. They are lost on a restart or config reload, and so is every object they encrypted. Only use that mode for throwaway tests.
 - Keep the key material secret and backed up: losing it makes every object encrypted under it unreadable.
