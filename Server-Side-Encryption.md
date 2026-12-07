@@ -109,6 +109,7 @@ weed s3 -config=s3_kms_config.json
 - All standard S3 operations (PUT, GET, HEAD, COPY, DELETE)
 - Multipart uploads with consistent encryption
 - Cross-encryption copy operations
+- In-place re-encryption: a CopyObject onto the same key that sends SSE or SSE-C headers re-encrypts the object, e.g. `aws s3 cp s3://b/k s3://b/k --sse aws:kms --sse-kms-key-id new-key` moves it to a new KMS key, as on AWS
 - Object metadata preservation
 - Range requests for SSE-C, SSE-KMS, and SSE-S3
 
