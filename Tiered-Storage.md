@@ -37,6 +37,31 @@ fs.configure -locationPrefix=/buckets/ssd_ -disk=ssd -apply
 
 https://github.com/seaweedfs/seaweedfs/wiki/Path-Specific-Configuration
 
+## Default disk type for writes
+
+A write that does not ask for a disk type goes to the default disk layout: disks started with `-disk=hdd` or with no `-disk` at all. `hdd` and an empty `-disk` are the same layout.
+
+If every volume server disk carries another label (for example all servers run `-disk=ssd` or `-disk=nvme`), writes without a disk type fail with:
+```
+No writable volumes and no volume server carries the default (unlabeled) disk layout
+```
+
+Either keep at least one disk on the default layout (`-disk=hdd` or no `-disk`), or give writes a disk type that your volume servers carry:
+
+* filer-wide default, used when neither the request nor a path rule names a disk type:
+  ```
+  weed filer -disk=ssd
+  weed server -filer.disk=ssd    # defaults to -volume.disk when unset
+  ```
+* per path, including the root (in `weed shell`):
+  ```
+  fs.configure -locationPrefix=/ -disk=ssd -apply
+  fs.configure -locationPrefix=/buckets/ -disk=ssd -apply
+  ```
+* per client: `weed mount -disk=ssd`, or `disk=ssd` on the filer upload URL or `/dir/assign` request.
+
+S3 writes go through the filer, so the filer `-disk` default and the `/buckets/` path rules apply to them.
+
 # Custom Tags
 
 Custom Tags are supported for the disk types. Besides the default `hdd` and `ssd`, you can use any lower-cased tags, such as `ssd1`, `hdd2`, `nvme`, `raid6`, etc.
