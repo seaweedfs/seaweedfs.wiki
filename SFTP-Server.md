@@ -388,6 +388,10 @@ systemctl status seaweedfs-sftp
 - Path traversal attempts are blocked
 - Files outside user's home dir are inaccessible
 
+### S3 Server-Side Encrypted Objects
+
+Objects that S3 stored with server-side encryption (SSE-S3, SSE-KMS or SSE-C) hold ciphertext in the filer, and only the S3 gateway has the keys. Over SFTP you can list, rename and remove them, and replace them with an upload that truncates the file. Anything that needs their content fails with "operation unsupported": downloads, appends and in-place writes, size changes, and the `md5sum`/`sha1sum` exec commands. Read these objects through S3 instead.
+
 ### JWT Security
 
 - Store JWT secrets securely in `security.toml`
@@ -447,6 +451,15 @@ weed sftp ... -clientAliveInterval=30s -clientAliveCountMax=10
 ### Appending to Files
 
 APPEND opens accept writes only at or past the file's size when opened. OpenSSH `reput` and paramiko's `"a"` mode work. Clients that append from offset 0, like `curl --append`, are refused; upload the whole file again instead.
+
+### Interrupted Uploads
+
+If a session ends while an upload is still open, the server keeps the old file unless the upload only added to it:
+
+- Bytes added past the old end (or written from the start of a new file) are kept up to their first gap, so `reput`, rclone or lftp can resume the upload. Times set on the handle are not applied.
+- If the upload changed any byte the file already had, for example by overwriting in place or truncating, nothing is kept and the old file stays as it was.
+- If the path changed during the upload, for example because another client replaced or removed the file, nothing is kept.
+- A client that disconnects without closing its handles counts as an interrupted upload.
 
 ## See Also
 
