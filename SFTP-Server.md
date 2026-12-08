@@ -298,6 +298,11 @@ Each user's home directory is configured in the user store:
 - Attempting to escape the home directory (e.g., `../..`) is blocked
 - The home directory is automatically created if it doesn't exist
 
+### S3 Server-Side Encrypted Objects
+
+Objects that S3 stored with server-side encryption (SSE-S3, SSE-KMS or SSE-C) hold ciphertext in the filer, and only the S3 gateway has the keys. Over SFTP you can list, rename and remove them, and replace them with an upload that truncates the file. Anything that needs their content fails with "operation unsupported": downloads, appends and in-place writes, size changes, and the `md5sum`/`sha1sum` exec commands. Read these objects through S3 instead.
+
+
 ### File Upload with JWT
 
 When a file is uploaded:
@@ -387,10 +392,6 @@ systemctl status seaweedfs-sftp
 - Each user sees only their home directory
 - Path traversal attempts are blocked
 - Files outside user's home dir are inaccessible
-
-### S3 Server-Side Encrypted Objects
-
-Objects that S3 stored with server-side encryption (SSE-S3, SSE-KMS or SSE-C) hold ciphertext in the filer, and only the S3 gateway has the keys. Over SFTP you can list, rename and remove them, and replace them with an upload that truncates the file. Anything that needs their content fails with "operation unsupported": downloads, appends and in-place writes, size changes, and the `md5sum`/`sha1sum` exec commands. Read these objects through S3 instead.
 
 ### JWT Security
 
