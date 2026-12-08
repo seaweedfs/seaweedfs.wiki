@@ -72,7 +72,7 @@ s3v.put_vector_bucket_policy(vectorBucketName="team-a", policy=json.dumps(policy
 With this policy, identity `reader` can list the bucket, its indexes and their vectors, and query them; `PutVectors` and `DeleteIndex` still get `AccessDeniedException`.
 
 * **Principal**: the caller's account, as `{"AWS": "reader"}` or a list, or `"*"` for every authenticated identity. An identity's account is its name when it has no `account` in the S3 configuration, and its `account.id` otherwise. A statement that names an identity with an `account` by its name does not match it, not even a `Deny`.
-* **Action**: `s3vectors:` followed by the operation name, e.g. `s3vectors:QueryVectors`, or `s3vectors:*`. Each operation of the [[S3 Vectors API]] checks the action of the same name. A `CreateVectorBucket` or `CreateIndex` with `tags` also needs `s3vectors:TagResource`.
+* **Action**: `s3vectors:` followed by the operation name, e.g. `s3vectors:QueryVectors`, or `s3vectors:*`. Each operation of the [[S3 Vectors API]] checks the action of the same name. A `CreateVectorBucket` or `CreateIndex` with `tags` also needs `s3vectors:TagResource`. From 4.58, a `QueryVectors` with a `filter` or `returnMetadata` also needs `s3vectors:GetVectors`.
 * **Resource**: the bucket ARN, an index ARN, or a wildcard such as `arn:aws:s3vectors:us-east-1:000000000000:bucket/team-a/index/*`. ARNs always use region `us-east-1` and account `000000000000`.
 * **Deny wins**: a matching `Deny` overrides any `Allow`, the owner's access and the identity's own actions. Only an identity with the `Admin` action in the `admin` account is exempt.
 
@@ -89,7 +89,7 @@ Example: let every identity query one index, but shut out `writer` entirely:
 }
 ```
 
-An identity with no vector grants of its own can then call `QueryVectors` on `idx`, but not `GetVectors`; `writer` gets `AccessDeniedException` even for `QueryVectors`.
+An identity with no vector grants of its own can then call `QueryVectors` on `idx`, but not `GetVectors`; `writer` gets `AccessDeniedException` even for `QueryVectors`. From 4.58, a `QueryVectors` with a `filter` or `returnMetadata` also needs `s3vectors:GetVectors`, as on AWS, so this policy lets such an identity query `idx` only without them.
 
 `GetVectorBucketPolicy` returns the document as it was stored; with no policy it returns `NotFoundException`. `DeleteVectorBucketPolicy` removes it, and with it every access the policy granted.
 

@@ -142,6 +142,9 @@ s3v.query_vectors(
 ```
 
 * **`topK`**: 1 to 10000. `topK` larger than the index returns every vector, as long as no vector index is built (see the last point).
+* **Pages of 100 hits**: from 4.58, as on AWS, a response holds at most 100 hits. With `topK` above 100 it also returns a `nextToken`; repeat the request with that `nextToken` for the next 100 hits, until a response has none. All pages answer from the index as the first page read it, so writes made in between are not seen. A token is valid for 5 minutes, for the same caller, `topK`, query vector, `filter` and `queryMode`; otherwise the page is refused with `ValidationException: nextToken has expired or does not match this request`. Paging needs boto3 1.44.4 or later. A `weed-vector` engine older than 4.58 returns all `topK` hits at once, without a `nextToken`.
+* **`queryMode`**: from 4.58, `ENHANCED` or no mode. `CLASSIC` is refused with `ValidationException: queryMode CLASSIC is not supported for an ENHANCED index`, as AWS does for an `ENHANCED` index.
+* **Permissions**: `QueryVectors` checks `s3vectors:QueryVectors`. From 4.58, a query with a `filter` or with `returnMetadata` also needs `s3vectors:GetVectors` on the index, as on AWS.
 * The query vector must have the index's dimension.
 * `distance` is in the result only with `returnDistance`, and `metadata` only with `returnMetadata`.
 * **`queryTexts`** is not supported yet: a query with it is refused with `ValidationException: full-text search is not available yet`.
