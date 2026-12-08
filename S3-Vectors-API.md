@@ -12,6 +12,7 @@ Requests go to the S3 port, signed with SigV4 for the service `s3vectors`. Use a
 | `PutVectorBucketPolicy`, `GetVectorBucketPolicy`, `DeleteVectorBucketPolicy` | yes |
 | `CreateIndex`, `GetIndex`, `ListIndexes`, `DeleteIndex` | yes |
 | `UpdateIndexMode`, `PutVectorBucketDefaultIndexMode` | from 4.58, `ENHANCED` only, see [Index mode](#index-mode) |
+| `UpdateMetadataConfiguration` | from 4.58, see [Text-search fields](#text-search-fields) |
 | `PutVectors`, `GetVectors`, `ListVectors`, `DeleteVectors`, `QueryVectors` | yes |
 | `TagResource`, `UntagResource`, `ListTagsForResource` | yes, see [Tags](#tags) |
 
@@ -38,6 +39,7 @@ s3v.create_index(
 * **`dataType`**: `float32` only (`only float32 vectors are supported`).
 * **`dimension`**: 1 to 4096 (`dimension must be 1..=4096`).
 * **`nonFilterableMetadataKeys`**: up to 10 keys of 1 to 63 characters. Those keys are stored and returned, but a filter that names one is rejected with `metadata key "description" is not filterable`.
+* **`textSearchConfigurations`**: from 4.58, see [Text-search fields](#text-search-fields).
 * Deleting an index removes its vectors. An index created again under the same name starts empty and may have a different dimension or metric.
 
 ### Index mode
@@ -47,6 +49,35 @@ Every index runs as an AWS `ENHANCED` index: it prefilters by metadata and has t
 * **`UpdateIndexMode`** with `indexMode` `ENHANCED`, and **`PutVectorBucketDefaultIndexMode`** with `defaultIndexMode` `ENHANCED`, succeed with an empty 200 response and change nothing, so tools that switch older AWS indexes to `ENHANCED` work unchanged.
 * `CLASSIC`, a missing mode or any other value is rejected with `ValidationException`, e.g. `indexMode "CLASSIC" is not supported: every index uses ENHANCED`. A missing index or bucket returns `NotFoundException`.
 * They check the actions `s3vectors:UpdateIndexMode` on the index and `s3vectors:PutVectorBucketDefaultIndexMode` on the bucket.
+
+### Text-search fields
+
+From 4.58, an index can name up to 10 metadata keys whose text is kept searchable, in `metadataConfiguration.textSearchConfigurations` on `CreateIndex`, or later with `UpdateMetadataConfiguration` (boto3 1.44.4 or later). Searching them is not available yet: `QueryVectors` refuses `queryTexts` (see [Querying](#querying)).
+
+```python
+s3v.create_index(
+    vectorBucketName="media", indexName="movies",
+    dataType="float32", dimension=384, distanceMetric="cosine",
+    metadataConfiguration={"textSearchConfigurations": [
+        {"metadataKey": "title", "language": "en"}, {"metadataKey": "plot"}]},
+)
+s3v.update_metadata_configuration(
+    vectorBucketName="media", indexName="movies",
+    add={"textSearchConfigurations": [{"metadataKey": "review", "language": "de"}]},
+)
+s3v.get_index(vectorBucketName="media", indexName="movies")["index"]["metadataConfiguration"]["textSearchConfigurations"]
+# [{"metadataKey": "review", "language": "de", "status": "BUILDING"},
+#  {"metadataKey": "title", "language": "en", "status": "ACTIVE"},
+#  {"metadataKey": "plot", "status": "ACTIVE"}]
+```
+
+* **`metadataKey`**: 1 to 63 characters, each key once. The key may also be in `nonFilterableMetadataKeys`.
+* **`language`**: `en`, `fr`, `es`, `pt`, `it`, `de` or `nl` analyzes the text with that language's stemming and stop words; without `language` the text is only split into lowercase words. `zh`, `ja` and `ko`, which AWS accepts, are refused with `language zh is not supported yet`; any other code with `unknown language "xx"`.
+* **`status`** in `GetIndex`: fields created with the index are `ACTIVE` at once. A field added later is `BUILDING` until its text index has been built.
+* **`UpdateMetadataConfiguration`** takes exactly one of `add` (entries with `metadataKey` and `language`) or `delete` (entries with `metadataKey`), and returns the `indexArn`. Adding a key that is already a field with another language, deleting a key that is not a field, or going over 10 fields is refused with `ValidationException`, e.g. `title is already a text-search field`. An add the index already holds exactly succeeds, so a retried add is safe. A deleted field leaves `GetIndex` at once.
+* While a field is `BUILDING` or being removed, or while `CreateIndex` has not finished the index, `UpdateMetadataConfiguration` is refused with `ConflictException`, e.g. `text-search field review is still building`.
+* Text-search fields need every registered `weed-vector` engine to be 4.58 or later: otherwise `CreateIndex` with fields and an `add` are refused with `ServiceUnavailableException`. `GetIndex` of an index with text-search fields asks the engine for them, so it fails with `ServiceUnavailableException` while the engine cannot be reached.
+* `UpdateMetadataConfiguration` checks the action `s3vectors:UpdateMetadataConfiguration` on the index.
 
 ## Tags
 
@@ -113,6 +144,7 @@ s3v.query_vectors(
 * **`topK`**: 1 to 10000. `topK` larger than the index returns every vector, as long as no vector index is built (see the last point).
 * The query vector must have the index's dimension.
 * `distance` is in the result only with `returnDistance`, and `metadata` only with `returnMetadata`.
+* **`queryTexts`** is not supported yet: a query with it is refused with `ValidationException: full-text search is not available yet`.
 * **Default searches are exact until a vector index is built**: without one, the query scores candidates without an approximate index. Once the [[Lance Maintenance Worker]] has built an approximate index (from 50,000 vectors by default), a query searches part of it (see [[S3 Vector Bucket#how-it-works]]) and returns only what it finds there, so a `topK` near the size of the index can return fewer results than exist: with 4,000 vectors in 63 partitions, `topK` 4000 returned 1,924 to 2,071 vectors. A filtered query that comes back short is run again as an exact scan, so a filter that 400 of those vectors matched returned all 400 for `topK` 500 (see [[S3 Vector Bucket Metadata Filtering#how-a-filtered-query-runs]]).
 
 ### Search indexed data only
@@ -166,6 +198,6 @@ A missing usable vector index or an unsupported metadata filter returns `Validat
 | `AccessDeniedException` (403) | not allowed; see [[S3 Vector Bucket Security]] |
 | `AccessDenied` (403) | the credential is unknown or the signature is wrong |
 | `NotFoundException` (404) | bucket, index or policy does not exist |
-| `ConflictException` (409) | bucket or index already exists; bucket still has indexes |
-| `ServiceUnavailableException` (503) | no `weed-vector` engine is registered; an [indexed-only](#search-indexed-data-only) query reached an engine older than 4.56 |
+| `ConflictException` (409) | bucket or index already exists; bucket still has indexes; `UpdateMetadataConfiguration` while a [text-search field](#text-search-fields) is building or being removed, or while the index is still being created |
+| `ServiceUnavailableException` (503) | no `weed-vector` engine is registered; an [indexed-only](#search-indexed-data-only) query reached an engine older than 4.56; [text-search fields](#text-search-fields) with an engine older than 4.58, or `GetIndex` of an index with text-search fields while the engine cannot be reached |
 | `InternalFailure` (500) | an engine error, with the message `internal error, see the S3 gateway log`; the gateway logs the cause (see [[S3 Vector Bucket#troubleshooting]]) |
