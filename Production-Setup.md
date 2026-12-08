@@ -150,6 +150,7 @@ weed filer -ip=xxx.xxx.xxx.xxx -master=ip1:9333,ip2:9333,ip3:9333 -dataCenter=dc
 Additional notes:
 * Both `weed filer` and `weed master` has option `-defaultReplicaPlacement`. `weed master` uses it for the object store, while `weed filer` uses it for files. The `weed filer` setting will default to the value for `weed master`.
 * `-encryptVolumeData` option is when you need to encrypt the data on volume servers. See [[Filer Data Encryption]]
+* `-assignBatch` (default `true`; `-filer.assignBatch` on `weed server` and `weed mini`): the filer draws file ids from the master in batches and hands them out one upload at a time, so uploads through the filer, S3, `weed mount` and `filer.copy` keep going while a new master leader warms up. `-assignBatch=false` makes the filer ask the master for every file id, as before. If the masters use `sequencer.type = snowflake`, upgrade every master that can become leader before the filers: an older master answers a batch request with ids it does not reserve.
 
 ## Setup multiple filers
 

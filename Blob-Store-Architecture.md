@@ -166,6 +166,8 @@ All volumes are managed by a master server. The master server contains the volum
 
 On each write request, the master server also generates a file key, which is a growing 64-bit unsigned integer. Since write requests are not generally as frequent as read requests, one master server should be able to handle the concurrency well.
 
+A filer draws file keys from the master in batches and hands them out one upload at a time (`weed filer -assignBatch`, on by default). File keys stay unique but are not ordered by write time: a file written later, through another filer or from another batch, can get a smaller key.
+
 ### Write and Read files
 
 When a client sends a write request, the master server returns (volume id, file key, file cookie, volume node URL) for the blob. The client then contacts the volume node and POSTs the blob content.
