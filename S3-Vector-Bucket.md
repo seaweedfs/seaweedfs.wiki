@@ -355,7 +355,7 @@ An empty list means no vector index has been built. `unindexed_rows` counts the 
 | Keys per `GetVectors` | 1 to 100 |
 | Keys per `DeleteVectors` | 1 to 500 |
 | Vector key | 1 to 1024 characters |
-| Metadata per vector | 100 KB, at most 2 KB of it in filterable keys; up to 50 keys |
+| Metadata per vector | 100 KB, at most 40 KB of it in filterable keys (2 KB up to 4.57), each filterable string at most 2 KB; up to 50 keys |
 | `nonFilterableMetadataKeys` per index | up to 10, each 1 to 63 characters |
 | Filter constraints per `QueryVectors` | up to 100 |
 | [Indexed metadata keys](S3-Vector-Bucket-Metadata-Filtering#indexed-metadata-keys) per index | up to 8, string values |

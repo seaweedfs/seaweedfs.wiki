@@ -11,6 +11,7 @@ Requests go to the S3 port, signed with SigV4 for the service `s3vectors`. Use a
 | `CreateVectorBucket`, `GetVectorBucket`, `ListVectorBuckets`, `DeleteVectorBucket` | yes |
 | `PutVectorBucketPolicy`, `GetVectorBucketPolicy`, `DeleteVectorBucketPolicy` | yes |
 | `CreateIndex`, `GetIndex`, `ListIndexes`, `DeleteIndex` | yes |
+| `UpdateIndexMode`, `PutVectorBucketDefaultIndexMode` | from 4.58, `ENHANCED` only, see [Index mode](#index-mode) |
 | `PutVectors`, `GetVectors`, `ListVectors`, `DeleteVectors`, `QueryVectors` | yes |
 | `TagResource`, `UntagResource`, `ListTagsForResource` | yes, see [Tags](#tags) |
 
@@ -38,6 +39,14 @@ s3v.create_index(
 * **`dimension`**: 1 to 4096 (`dimension must be 1..=4096`).
 * **`nonFilterableMetadataKeys`**: up to 10 keys of 1 to 63 characters. Those keys are stored and returned, but a filter that names one is rejected with `metadata key "description" is not filterable`.
 * Deleting an index removes its vectors. An index created again under the same name starts empty and may have a different dimension or metric.
+
+### Index mode
+
+Every index runs as an AWS `ENHANCED` index: it prefilters by metadata and has the `ENHANCED` [metadata limits](#writing-vectors). `GetIndex` returns `indexMode: ENHANCED` and `GetVectorBucket` returns `defaultIndexMode: ENHANCED`; `ListVectorBuckets` summaries leave it out, as on AWS.
+
+* **`UpdateIndexMode`** with `indexMode` `ENHANCED`, and **`PutVectorBucketDefaultIndexMode`** with `defaultIndexMode` `ENHANCED`, succeed with an empty 200 response and change nothing, so tools that switch older AWS indexes to `ENHANCED` work unchanged.
+* `CLASSIC`, a missing mode or any other value is rejected with `ValidationException`, e.g. `indexMode "CLASSIC" is not supported: every index uses ENHANCED`. A missing index or bucket returns `NotFoundException`.
+* They check the actions `s3vectors:UpdateIndexMode` on the index and `s3vectors:PutVectorBucketDefaultIndexMode` on the bucket.
 
 ## Tags
 
@@ -80,7 +89,7 @@ s3v.put_vectors(vectorBucketName="media", indexName="movies", vectors=[
 * **A batch is all or nothing**: 1 to 500 vectors, and if any vector has the wrong dimension, or a key appears twice in the batch, the whole request fails with `ValidationException` and nothing is written.
 * **Vector keys** are 1 to 1024 characters.
 * **Metadata** is any JSON object: strings, numbers, booleans, arrays and nested objects come back unchanged. Keys may contain characters such as `'`.
-* **Metadata limits**, as on AWS ENHANCED indexes: up to 50 keys and 100 KB per vector, of which at most 2 KB may be in filterable keys (those not in `nonFilterableMetadataKeys`). Sizes are measured on the JSON encoding. A vector over a limit fails the batch with `ValidationException`.
+* **Metadata limits**, as on AWS ENHANCED indexes: up to 50 keys and 100 KB per vector, of which at most 40 KB (2 KB up to 4.57) may be in filterable keys (those not in `nonFilterableMetadataKeys`). From 4.58, each string in a filterable key, including strings inside lists and nested objects, is at most 2 KB. Sizes are measured on the JSON encoding as the client sends it. A vector over a limit fails the batch with `ValidationException`; put large values in `nonFilterableMetadataKeys`.
 * **`DeleteVectors`** takes 1 to 500 keys.
 * The request body is limited to 32 MiB. A larger request is refused with `ValidationException: request body exceeds 32 MiB`, with or without `Content-Length`. In our test 500 vectors of 4096 dimensions made bodies of 9.8, 19.6 and 25.4 MiB depending on the digits per value, all accepted; with 13 digits per value the body was 33.2 MiB and was refused.
 
