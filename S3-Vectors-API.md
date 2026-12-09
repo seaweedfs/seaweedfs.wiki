@@ -52,7 +52,7 @@ Every index runs as an AWS `ENHANCED` index: it prefilters by metadata and has t
 
 ### Text-search fields
 
-From 4.58, an index can name up to 10 metadata keys whose text is kept searchable, in `metadataConfiguration.textSearchConfigurations` on `CreateIndex`, or later with `UpdateMetadataConfiguration` (boto3 1.44.4 or later). Searching them is not available yet: `QueryVectors` refuses `queryTexts` (see [Querying](#querying)).
+From 4.58, an index can name up to 10 metadata keys whose text is kept searchable, in `metadataConfiguration.textSearchConfigurations` on `CreateIndex`, or later with `UpdateMetadataConfiguration` (boto3 1.44.4 or later). `QueryVectors` searches them with `queryTexts` once they are `ACTIVE` (see [Text and hybrid queries](#text-and-hybrid-queries)).
 
 ```python
 s3v.create_index(
@@ -144,11 +144,36 @@ s3v.query_vectors(
 * **`topK`**: 1 to 10000. `topK` larger than the index returns every vector, as long as no vector index is built (see the last point).
 * **Pages of 100 hits**: from 4.58, as on AWS, a response holds at most 100 hits. With `topK` above 100 it also returns a `nextToken`; repeat the request with that `nextToken` for the next 100 hits, until a response has none. All pages answer from the index as the first page read it, so writes made in between are not seen. A token is valid for 5 minutes, for the same caller, `topK`, query vector, `filter` and `queryMode`; otherwise the page is refused with `ValidationException: nextToken has expired or does not match this request`. Paging needs boto3 1.44.4 or later. A `weed-vector` engine older than 4.58 returns all `topK` hits at once, without a `nextToken`.
 * **`queryMode`**: from 4.58, `ENHANCED` or no mode. `CLASSIC` is refused with `ValidationException: queryMode CLASSIC is not supported for an ENHANCED index`, as AWS does for an `ENHANCED` index.
-* **Permissions**: `QueryVectors` checks `s3vectors:QueryVectors`. From 4.58, a query with a `filter` or with `returnMetadata` also needs `s3vectors:GetVectors` on the index, as on AWS.
+* **Permissions**: `QueryVectors` checks `s3vectors:QueryVectors`. From 4.58, a query with a `filter`, `returnMetadata` or `queryTexts` also needs `s3vectors:GetVectors` on the index, as on AWS.
 * The query vector must have the index's dimension.
 * `distance` is in the result only with `returnDistance`, and `metadata` only with `returnMetadata`.
-* **`queryTexts`** is not supported yet: a query with it is refused with `ValidationException: full-text search is not available yet`.
+* **`queryTexts`**: from 4.58, a full-text or hybrid search, see [Text and hybrid queries](#text-and-hybrid-queries).
 * **Default searches are exact until a vector index is built**: without one, the query scores candidates without an approximate index. Once the [[Lance Maintenance Worker]] has built an approximate index (from 50,000 vectors by default), a query searches part of it (see [[S3 Vector Bucket#how-it-works]]) and returns only what it finds there, so a `topK` near the size of the index can return fewer results than exist: with 4,000 vectors in 63 partitions, `topK` 4000 returned 1,924 to 2,071 vectors. A filtered query that comes back short is run again as an exact scan, so a filter that 400 of those vectors matched returned all 400 for `topK` 500 (see [[S3 Vector Bucket Metadata Filtering#how-a-filtered-query-runs]]).
+
+### Text and hybrid queries
+
+From 4.58, `queryTexts` searches the index's [text-search fields](#text-search-fields). Without `queryVector` the query ranks by text alone; with one it is a hybrid query that fuses the text ranking with the vector ranking. `returnScores` adds each hit's scores (boto3 1.44.4 or later).
+
+```python
+s3v.query_vectors(
+    vectorBucketName="media", indexName="movies", topK=10,
+    queryTexts=[{"metadataKey": "title", "text": "space station"},
+                {"metadataKey": "plot", "text": "crew rescue"}],
+    queryVector={"float32": [0.15, 0.85, 0.15]},  # omit for a text-only query
+    filter={"genre": "scifi"},
+    returnScores=True, returnDistance=True,
+)
+```
+
+* **`queryTexts`**: 1 to 10 entries, each naming a different `metadataKey` of 1 to 63 characters, with a `text` of 1 to 1,024 characters. Each key must be a text-search field of the index in the `ACTIVE` state; a missing key, or one still `BUILDING`, is refused with `ValidationException`.
+* **Text ranking**: each field is scored with BM25 (Lucene's, `k1` 1.2 and `b` 0.75), analyzed with the field's `language`, and a row's text score is the sum over the fields it matches. Only rows that match at least one query word are text hits. Rows written since the [[Lance Maintenance Worker]]'s `lance_text_index` job last ran are searched too, and ranked together with the indexed rows. A deleted or overwritten row still counts in the word statistics until the table is compacted, as in Lucene.
+* **Hybrid ranking**: the text and the vector ranking each contribute their best `4 × topK` candidates (at least 100, at most 10,000), and a row scores `1/(60 + rank)` in each ranking it appears in (reciprocal rank fusion). A row can be a hit through either ranking alone.
+* **`filter`** applies before ranking, to both rankings, as in a vector query.
+* **Ties** go by key: equal scores, or equal fused scores, are returned in key order.
+* **`returnScores`**: each hit gets `scores` with `bm25Scores`, a list of `{"metadataKey", "score"}` for the fields it matched; in a hybrid query also `fused`, and `vectorDistance` when the row is in the vector ranking. Without `queryTexts`, `returnScores` adds nothing. `distance` (with `returnDistance`) is only set for hybrid hits in the vector ranking.
+* **Pages**: as for a vector query, at most 100 hits per response with a `nextToken` for the rest (see [Querying](#querying)); the token is also bound to the `queryTexts`.
+* **Permissions**: needs `s3vectors:GetVectors` as well as `s3vectors:QueryVectors` on the index.
+* The `x-seaweedfs-vector-search-mode: indexed-only` header is refused with `queryTexts`.
 
 ### Search indexed data only
 
