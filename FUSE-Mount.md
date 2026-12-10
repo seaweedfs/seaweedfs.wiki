@@ -507,7 +507,29 @@ Notes:
 * A handle whose file was deleted or replaced by another file at the same path returns `ESTALE`, as it should.
 * Handles older than the last 65536 forgotten inodes return `ESTALE`.
 * Some renames break handles to evicted inodes: a file renamed by another client, any file below a renamed directory, or a hard-linked file whose remembered name was removed returns `ESTALE`. Opening the file again by path gives the client a new handle.
-* Handles do not survive a remount.
+* In 4.57 and later, handles of files that are open, or were closed less than a minute ago, also survive a restart of `weed mount`, or another mount of the same filer path taking over. The mount keeps a small record per open file in the filer KV (`mount.nfsExport.inode.<inode>`). Handles of directories, and of files closed earlier, return `ESTALE` after a restart; opening them again by path works. With `-filer.tokenFile` the mount keeps no records, so its handles do not survive a restart.
+* Pin the export's file system id (`fsid=` for `nfsd`, `Filesystem_id` for NFS-Ganesha): a remounted FUSE file system can get a different device number.
+* Mounts that export the same files at the same time should run with `-dlm`.
+* Writes the NFS server could not pass on while the mount was down are not retried: the client reports them at `fsync()` or `close()`. To upgrade or restart `weed mount` without such a window, let the new process take the mount over (see below).
+
+### Replacing a running mount without unmounting
+
+On Linux, in 4.57 and later, a `weed mount` started on a directory that a running `weed mount` serves takes the live mount over instead of unmounting it. The running process hands over the FUSE connection and its state, then exits with status 0 without unmounting. Open files, locks, mmaps and working directories inside the mount carry on: requests pause for a few milliseconds (a few hundred with hundreds of thousands of cached inodes) instead of failing. Use it to upgrade or restart `weed mount` under running applications, or under an NFS server that re-exports the mount.
+
+```bash
+# running
+weed mount -filer=localhost:8888 -dir=/mnt/seaweedfs
+# later, possibly a newer weed: takes the mount over, the first process exits
+weed mount -filer=localhost:8888 -dir=/mnt/seaweedfs
+```
+
+Notes:
+* There is no flag. Every Linux mount listens on a socket next to its local gRPC socket: `<-localSocket without .sock>.handover.sock`, `/tmp/seaweedfs-mount-<hash>.handover.sock` by default. A new mount takes over when its directory is in the mount table and a process answers on that socket, so it must run where it sees both, with the same `-localSocket`. The socket has mode 0600, and only the same user or root can take over.
+* If nothing answers on the socket (no mount runs there, it crashed, or it is an older weed), the new process mounts as before.
+* The new process must use the same options that the kernel mount or the mount's state depend on (`-writebackCache`, `-nfsExport`, `-readOnly`, `-allowOthers`, `-o` flags, ...) and share a filer with the running mount. Otherwise, or if the handover fails before it completes, the new process exits non-zero and the running mount keeps serving.
+* Mounts with `-peer.enable` or `-filer.tokenFile` do not hand over: a new mount on their directory replaces them as before.
+* The new process starts with an empty chunk cache, in a cache directory of its own.
+* In containers, the new process has to run while the old one still does, see the same mount point and socket directory, and keep running when the old process exits. A pod restart does not do that. The [SeaweedFS CSI driver](https://github.com/seaweedfs/seaweedfs-csi-driver) uses the handover to move live mounts to a new weed.
 
 ### Weed Mount Performance
 
