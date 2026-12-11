@@ -117,9 +117,9 @@ weed shell
 
 ### Behavior
 
-- When limits are exceeded, the server returns **HTTP 429 (Too Many Requests)** with error code `SlowDown`
-- When byte limits are exceeded, returns error code `RequestBytesExceed`
+- When a count or byte limit is exceeded, the server returns **HTTP 503 (Service Unavailable)** with error code `SlowDown`, as AWS S3 does when it throttles
 - Both global and bucket-specific limits are checked; the request must pass both
+- Bucket limits are checked only while the global config is enabled, so `s3.circuitBreaker -global -disable -apply` turns them off too
 - Configuration changes are applied dynamically without restarting the S3 server
 
 ### Configuration File Format
@@ -158,7 +158,7 @@ Keys are `<Action>:<Type>`, with the type spelled as in `-type` (`Count` or `MB`
 | Per-bucket limits | Circuit breaker with `-buckets` |
 | Different limits per action type | Circuit breaker with `-actions` |
 | Dynamic configuration changes | Circuit breaker (no restart needed) |
-| Reject requests when overloaded | Circuit breaker (returns 429), or the upload limits once `-inflightUploadDataTimeout` expires (503 SlowDown) |
+| Reject requests when overloaded | Circuit breaker (503 SlowDown at once), or the upload limits once `-inflightUploadDataTimeout` expires (503 SlowDown) |
 | Queue requests when overloaded | Concurrent upload flags (queues until the timeout expires) |
 
 ## Monitoring
@@ -172,7 +172,7 @@ weed s3 -filer=localhost:8888 -metricsPort=9327
 Relevant metrics:
 - `seaweedfs_s3_inflight_upload_count` - Current number of in-flight uploads
 - `seaweedfs_s3_inflight_upload_bytes` - Current bytes of in-flight upload data
-- `seaweedfs_s3_request_total` - Total requests by action and status (look for 429 status)
+- `seaweedfs_s3_request_total` - Total requests by action and status (look for 503 status)
 
 
 
