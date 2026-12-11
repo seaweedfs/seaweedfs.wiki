@@ -110,8 +110,8 @@ For IAM action names used in bucket policies (e.g., `s3:ListBucketMultipartUploa
 | PutBucketLogging | No | |
 | PutBucketMetricsConfiguration | No | |
 | DeleteBucketMetricsConfiguration | No | |
-| GetBucketNotificationConfiguration | No | |
-| PutBucketNotificationConfiguration | No | |
+| GetBucketNotificationConfiguration | Yes | Since 4.57. Events go to the MQ topic of each target in `/etc/s3/notification/targets.json`; webhook targets also get them forwarded |
+| PutBucketNotificationConfiguration | Yes | Since 4.57. Events go to the MQ topic of each target in `/etc/s3/notification/targets.json`; webhook targets also get them forwarded |
 | GetBucketReplication | No | |
 | PutBucketReplication | No | |
 | DeleteBucketReplication | No | |

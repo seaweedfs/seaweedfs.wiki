@@ -18,7 +18,7 @@ This page compares the S3 API implementation in SeaweedFS with MinIO.
 | **Lifecycle** | ✅ Full | ✅ Full | |
 | **Versioning** | ✅ Full | ✅ Full | |
 | **ACLs** | ✅ Full | ⚠️ Dummy | MinIO accepts but does not enforce bucket and object ACL requests |
-| **Bucket Notifications** | ❌ No | ✅ Full | `GetBucketNotification`, `PutBucketNotification`, `ListenBucketNotification` |
+| **Bucket Notifications** | ⚠️ Partial | ✅ Full | SeaweedFS (4.57+): `GetBucketNotification`, `PutBucketNotification`, delivered to MQ topic and webhook targets; no `ListenBucketNotification` |
 | **Bucket Replication** | ❌ No | ✅ Full | `Get/Put/DeleteBucketReplication` plus metrics and reset extensions |
 | **Bucket Policy Status** | ✅ Full | ✅ Full | `GetBucketPolicyStatus` |
 | **Analytics / Inventory / IntelligentTiering / Metrics configs** | ⚠️ Stub | ❌ Rejected (OSS) | SeaweedFS returns an empty list / `NoSuchConfiguration` so SDK probes succeed; MinIO OSS returns 501 NotImplemented (the equivalents live in `mc admin` / AIStor workflows, not the standard S3 endpoint) |
@@ -50,7 +50,7 @@ This page compares the S3 API implementation in SeaweedFS with MinIO.
 
 - **Advanced Object Querying**: `SelectObjectContent`.
 - **Extensions**: `GetObjectLambda`, `PostRestoreObject`, `PutObjectExtract` (Snowball auto-extract).
-- **Bucket Notifications**: `GetBucketNotification`, `PutBucketNotification`, plus MinIO's `ListenBucketNotification` SSE-style event stream.
+- **Bucket Notifications**: MinIO's `ListenBucketNotification` SSE-style event stream.
 - **Bucket Replication**: `GetBucketReplication`, `PutBucketReplication`, `DeleteBucketReplication`, replication metrics (v1/v2), `ResetBucketReplicationStart`, `ResetBucketReplicationStatus`, `ValidateBucketReplicationCreds`.
 - **Persisted bucket configurations**: AWS Analytics, Inventory, IntelligentTiering, and Metrics configurations are not implemented on either side at the standard S3 endpoint. MinIO OSS rejects all methods with 501 NotImplemented; SeaweedFS exposes well-formed empty / `NoSuchConfiguration` stubs so AWS-SDK probes succeed. The equivalents live in MinIO's `mc admin` / AIStor workflows.
 
@@ -95,8 +95,8 @@ This page compares the S3 API implementation in SeaweedFS with MinIO.
 | `s3:GetBucketTagging` | ✅ | ✅ |
 | `s3:PutBucketOwnershipControls` | ✅ | ❌ (Rejected) |
 | `s3:GetPublicAccessBlock` | ✅ | ❌ (Rejected) |
-| `s3:GetBucketNotification` | ❌ | ✅ |
-| `s3:PutBucketNotification` | ❌ | ✅ |
+| `s3:GetBucketNotification` | ✅ | ✅ |
+| `s3:PutBucketNotification` | ✅ | ✅ |
 | `s3:GetBucketReplication` | ❌ | ✅ |
 | `s3:PutBucketReplication` | ❌ | ✅ |
 | `s3:DeleteBucketReplication` | ❌ | ✅ |
