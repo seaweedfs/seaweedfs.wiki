@@ -84,7 +84,12 @@ weed shell
 
 #### Per-Bucket Limits
 
+Bucket limits apply only while the global config is enabled. If you have no global limit, turn on the global switch by itself (4.58 and later; earlier versions also need at least one global limit):
+
 ```bash
+# Enable the global config without a global limit of its own
+> s3.circuitBreaker -global -apply
+
 # Limit specific buckets: max 200 concurrent Reads, 100 concurrent Writes
 > s3.circuitBreaker -buckets mybucket,otherbucket -type Count -actions Read,Write -values 200,100 -apply
 
