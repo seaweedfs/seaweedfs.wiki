@@ -11,3 +11,13 @@ Or if you just want to take a look:
 ```
 
 See more at [[Directories-and-Files]]
+
+## When filer.toml is missing or broken
+
+The filer uses the first `filer.toml` it finds in `-config_dir`, the current directory, `$HOME/.seaweedfs/`, `/usr/local/etc/seaweedfs/` or `/etc/seaweedfs/`.
+
+* No `filer.toml` anywhere: the filer starts on an embedded `leveldb2` store in `filerldb2` under `-defaultStoreDir` (`weed server` and `weed mini` use the master's metadata folder). Store settings from `WEED_*` environment variables still apply, see [[Environment Variables]].
+* A `filer.toml` that exists but cannot be read or is not valid TOML, for example a file torn by a power cut: from 4.58 the filer refuses to start with `<path> exists but cannot be read or parsed`. Earlier versions logged `Skipping optional configuration` and started on the embedded `leveldb2` store.
+* A `filer.toml` that enables no store: the filer lists the supported stores and exits.
+
+When several filers share one external store, a filer that starts on the embedded store keeps its metadata to itself. Files written only there are not in the shared store, and are gone once the filer runs with the right configuration again. So deploy `filer.toml` before the filer starts and replace it atomically (write a temporary file, fsync it, rename it over the old one). To make a missing `filer.toml` fatal as well, point `-defaultStoreDir` at a path that cannot be a directory, e.g. `-defaultStoreDir=/dev/null/nostore`: the embedded store then fails to initialize and the filer exits.
