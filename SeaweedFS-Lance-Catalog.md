@@ -116,6 +116,8 @@ dataset = lance.dataset(described.location, storage_options=described.storage_op
 
 The response's `storage_options` carry object_store's own key names — `aws_access_key_id`, `aws_secret_access_key`, `aws_session_token`, `aws_region`, `aws_endpoint`, `allow_http` — plus `expires_at_millis`. It reuses the same STS path as the Iceberg catalog; configure it with `-s3.iceberg.credentialRole`.
 
+The vended region is the gateway's `-s3.region` ([[S3 Configuration#region]]), or `us-east-1` when it is unset.
+
 Without STS configured, the namespace vends an endpoint and a region but **no credentials**, and the client must bring its own. See [[LanceDB Integration]] for what that looks like in practice.
 
 ## The catalog is optional

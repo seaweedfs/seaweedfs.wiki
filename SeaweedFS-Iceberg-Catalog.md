@@ -114,6 +114,9 @@ Without a role configured, the catalog vends nothing and returns no S3 endpoint
 to a client that asked for delegation, so it keeps using the credentials it was
 configured with rather than falling back to unsigned requests.
 
+The `s3.region` the catalog returns beside `s3.endpoint` is the gateway's
+`-s3.region` ([[S3 Configuration#region]]), or `us-east-1` when it is unset.
+
 ### Authorization (IAM)
 Permissions are managed via **S3 Bucket Policies** applied to the Table Bucket.
 - You can define granular permissions for `CreateNamespace`, `CreateTable`, `WriteTable`, etc.

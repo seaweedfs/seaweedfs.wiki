@@ -341,6 +341,34 @@ The value is an octal file mode string (e.g. `0644`, `0666`, `0660`).
 
 ---
 
+## Region
+
+The gateway has no region of its own by default: it verifies a signature with whatever region the client signed for, so `us-east-1`, `eu-west-1` or `anything` all work. That also hides a client that forgot its region setting until it meets AWS or another server that checks.
+
+Set a region to make the gateway check it the way AWS does:
+
+```bash
+# Standalone S3 server
+weed s3 -region=eu-west-1
+
+# Embedded in weed server / filer / mini
+weed server -s3 -s3.region=eu-west-1
+
+# Or through the environment
+S3_REGION=eu-west-1 weed mini -dir=./data
+```
+
+With a region set:
+
+- A request signed for another region gets `400 AuthorizationHeaderMalformed` (`AuthorizationQueryParametersError` for presigned URLs), with the expected region in the `<Region>` element and the `x-amz-bucket-region` header. Some SDKs, boto3 among them, read that and re-sign the request, so a misconfigured client may still succeed after one failed attempt per connection. Look for those 400s in the logs.
+- `GetBucketLocation` returns the region (empty for `us-east-1`, as AWS does) and `HeadBucket` sends `x-amz-bucket-region`.
+- The [[SeaweedFS Iceberg Catalog]] and [[SeaweedFS Lance Catalog]] hand the region to their clients.
+- IAM and STS requests are not checked, since SDKs sign those for `us-east-1` regardless.
+
+Every S3 client then needs the same region, for example `AWS_REGION`/`AWS_DEFAULT_REGION`, `region` in the AWS config, `s3.region` for Spark, or `s3Credentials.region` for CloudNativePG's barman-cloud plugin. That includes `weed mount -sseS3Read`, which uses the standard AWS configuration.
+
+---
+
 ## Automatic Bucket Creation
 
 When an upload targets a bucket that does not exist, the S3 server creates it on the fly. Enabled by default:
