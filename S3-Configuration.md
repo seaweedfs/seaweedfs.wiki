@@ -360,9 +360,10 @@ S3_REGION=eu-west-1 weed mini -dir=./data
 
 With a region set:
 
-- A request signed for another region gets `400 AuthorizationHeaderMalformed` (`AuthorizationQueryParametersError` for presigned URLs), with the expected region in the `<Region>` element and the `x-amz-bucket-region` header. Some SDKs, boto3 among them, read that and re-sign the request, so a misconfigured client may still succeed after one failed attempt per connection. Look for those 400s in the logs.
+- A request signed for another region gets `400 AuthorizationHeaderMalformed` (`AuthorizationQueryParametersError` for presigned URLs and POST uploads), with the expected region in the `<Region>` element and the `x-amz-bucket-region` header. Some SDKs, boto3 among them, read that and re-sign the request, so a misconfigured client may still succeed after one failed attempt per connection. Look for those 400s in the logs.
 - `GetBucketLocation` returns the region (empty for `us-east-1`, as AWS does) and `HeadBucket` sends `x-amz-bucket-region`.
 - The [[SeaweedFS Iceberg Catalog]] and [[SeaweedFS Lance Catalog]] hand the region to their clients.
+- The check runs even with no credentials configured, where signatures are otherwise not verified. Unsigned requests still go through.
 - IAM and STS requests are not checked, since SDKs sign those for `us-east-1` regardless.
 
 Every S3 client then needs the same region, for example `AWS_REGION`/`AWS_DEFAULT_REGION`, `region` in the AWS config, `s3.region` for Spark, or `s3Credentials.region` for CloudNativePG's barman-cloud plugin. That includes `weed mount -sseS3Read`, which uses the standard AWS configuration.
