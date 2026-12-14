@@ -60,7 +60,7 @@ $ weed shell
 
 For any path, you can configure
 * Disk type `[hdd|ssd|<tag>]`
-* Fsync
+* Fsync: before a write under the path is acknowledged, the volume servers (every replica) fsync each chunk, and an embedded filer store (leveldb, leveldb2, leveldb3, rocksdb) syncs the metadata write. `weed mount` picks the rule up from the filer, so its `fsync()` then returns only after the data is on disk.
 * Volume Growth Count
 * Collection
 * Replication

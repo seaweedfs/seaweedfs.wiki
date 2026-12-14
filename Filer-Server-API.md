@@ -31,7 +31,7 @@ You can append to any HTTP API with &pretty=y to see a formatted json output.
 | dataNode | data node | empty |
 | collection | collection | empty |
 | replication | replication | empty |
-| fsync | if "true", the file content write will incur an fsync operation (though the file metadata will still be separate) | false |
+| fsync | if "true", the volume servers fsync the file content, and an embedded filer store (leveldb, leveldb2, leveldb3, rocksdb) syncs the metadata write, before the upload is acknowledged | false |
 | saveInside | if "true", the file content will write to metadata| false |
 | ttl | time to live, examples, 3m: 3 minutes, 4h: 4 hours, 5d: 5 days, 6w: 6 weeks, 7M: 7 months, 8y: 8 years | empty |
 | maxMB | max chunk size | empty |
