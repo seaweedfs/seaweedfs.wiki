@@ -59,6 +59,30 @@ Same as above, more volumes will increase read concurrency.
 
 In addition, increasing the replication will also help. Having the same data stored on multiple servers will surely increase read concurrency.
 
+## Volume .dat read mode (experimental)
+
+Since 4.59, `weed volume -dat.readMode` (`-volume.dat.readMode` under `weed server` and `weed mini`, `--dat.readMode` on the [[Rust Volume Server]]) sets how volume `.dat` files are read:
+
+| Mode | Reads |
+|---|---|
+| `buffered` (default) | through the page cache with readahead, as before |
+| `random` | through the page cache without readahead (`FADV_RANDOM`) |
+| `dontcache` | `preadv2(RWF_DONTCACHE)`: pages are dropped after each read; needs Linux 6.14+ |
+| `direct` | a second `O_DIRECT` read-only descriptor, reads aligned to 4 KiB |
+
+Writes stay buffered, and remote, tiered and memory-mapped volumes are not affected. Every mode other than `buffered` is Linux-only; on other systems reads are buffered. When the kernel or filesystem refuses a mode for a file, that file falls back to buffered reads and a warning is logged. An unknown value stops the volume server at startup.
+
+`direct` reads stay consistent with recent writes: a read of a needle the kernel has not yet written back first waits for that writeback, so such reads are slower on writable volumes.
+
+Metrics to compare the modes:
+
+| Metric | Labels | Meaning |
+|---|---|---|
+| `SeaweedFS_volumeServer_dat_read_bytes_total` | `mode` | bytes read from `.dat` files, by the mode that served them |
+| `SeaweedFS_volumeServer_dat_read_seconds` | `mode`, `volume_state` (`writable`, `readonly`) | `.dat` read latency |
+| `SeaweedFS_volumeServer_dat_read_fallback_total` | `mode`, `reason` (`advise`, `open`, `unsupported`) | files that fell back to buffered reads |
+| `SeaweedFS_volumeServer_dat_read_mode` | `mode` | 1 for the configured mode, 0 for the others |
+
 ## Add more hard drives
 
 More hard drives will give you better write/read throughput.
