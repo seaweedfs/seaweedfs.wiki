@@ -80,13 +80,20 @@ When `volume.balance` or `volume.fix.replication`, the volume disk type would no
 ### Change by `volume.tier.move`
 `volume.tier.move` in `weed shell` can be used to change the disk type for one whole collection.
 ```
-volume.tier.move -fromDiskType=hdd -toDiskType=ssd -quietFor=1s -fullPercent=0.001 -collection=benchmark -force
+volume.tier.move -fromDiskType=hdd -toDiskType=ssd -quietFor=1s -fullPercent=0.001 -collectionPattern=benchmark -apply
 ```
+
+#### Skip volumes that are still being read
+`-quietFor` looks at writes only. Add `-readQuietFor` to also keep a volume in place while any of its replicas was read by a client within that period, for example when moving cold volumes from ssd to hdd:
+```
+volume.tier.move -fromDiskType=ssd -toDiskType=hdd -quietFor=24h -readQuietFor=720h -apply
+```
+The command asks every replica's volume server for its read activity and prints why each skipped volume stays. Volume servers count reads in memory from when they opened the volume, so after a restart a volume qualifies again only once its servers have held it for the whole period. A volume server that does not report reads, or cannot be reached, keeps its volumes in place. The default `0` skips this check.
 
 #### Alter replication settings of moved volumes
 the `-toReplication` feature can be used to alter the replication settings for the newly moved volumes via the `volume.tier.move` command.
 ```
-volume.tier.move -fromDiskType=hdd -toDiskType=ssd -quietFor=1s -fullPercent=0.001 -collection=benchmark -toReplication 100 -force
+volume.tier.move -fromDiskType=hdd -toDiskType=ssd -quietFor=1s -fullPercent=0.001 -collectionPattern=benchmark -toReplication 100 -apply
 ```
 
 ### Change by `volume.move`
