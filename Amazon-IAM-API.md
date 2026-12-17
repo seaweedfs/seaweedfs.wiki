@@ -105,6 +105,8 @@ Users can manage their own access keys without admin privileges:
 
 Operations on other users require `Admin` action permission, or an `iam:<Action>` grant whose `Resource` covers that user. As on AWS, a grant with `"Resource": "*"` reaches every user, the admin included.
 
+This grant-free self-service applies only to users signing with their own access keys. An explicit `Deny` on the action for `arn:aws:iam:::user/<UserName>`, in an attached or group policy, still blocks it. Callers using temporary credentials (an OIDC bearer token or an STS session) always need the `iam:<Action>` grant, checked against the target user's ARN, because their identity name is a federated subject or session name, not a local user.
+
 With `-s3.iam.selfServiceRequiresGrant` (`-iam.selfServiceRequiresGrant` on `weed s3`), these actions need the `iam:<Action>` grant even on the caller's own identity, checked against `arn:aws:iam:::user/<UserName>` (the caller when `UserName` is omitted). To let users manage only their own keys, scope the grant with the `${aws:username}` [policy variable](S3-Policy-Variables):
 
 ```json

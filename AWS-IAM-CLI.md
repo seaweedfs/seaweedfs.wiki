@@ -166,7 +166,7 @@ aws --endpoint $AWS_ENDPOINT iam update-access-key \
 
 ### Self-Service: Manage Your Own Keys
 
-Users can manage their own access keys without admin privileges:
+Users signing with their own access keys can manage those keys without admin privileges, unless a policy explicitly denies it. Temporary credentials (OIDC or STS sessions) need an `iam:` grant; see [Self-Service Operations](Amazon-IAM-API#self-service-operations).
 
 ```bash
 # Set credentials for the user
