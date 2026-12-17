@@ -95,7 +95,7 @@ aws kms create-alias \
     "default_provider": "aws-kms",
     "providers": {
       "aws-kms": {
-        "type": "aws-kms",
+        "type": "aws",
         "region": "us-east-1",
         "key_id": "alias/seaweedfs-key"
       }
@@ -145,12 +145,14 @@ gcloud kms keys create seaweedfs-key \
     "default_provider": "gcp-kms",
     "providers": {
       "gcp-kms": {
-        "type": "gcp-kms",
+        "type": "gcp",
         "project_id": "my-project-id",
         "location": "us-east1", 
         "key_ring": "seaweedfs-keyring",
         "key_name": "seaweedfs-key",
-        "credentials_file": "/etc/seaweedfs/gcp-kms-key.json"
+        "credentials_file": "/etc/seaweedfs/gcp-kms-key.json",
+        "cache_enabled": true,
+        "cache_ttl": "1h"
       }
     }
   }
@@ -281,6 +283,20 @@ List the master keys in its `keys` list. Each entry has a `key_id`, 32 bytes of 
 
 ---
 
+## Data Key Caching
+
+`cache_enabled`, `cache_ttl` and `max_cache_size` work with every provider type (`aws`, `gcp`, `openbao`/`vault`, `azure`, `local`), not only OpenBao. Set them inside the provider's block. SeaweedFS keeps decrypted data keys in memory so that repeated reads of the same SSE-KMS object do not call the KMS each time. Writes are not cached: every new object still calls the KMS to create or wrap its data key.
+
+| Setting | Default | Meaning |
+|---------|---------|---------|
+| `cache_enabled` | `true` | Cache decrypted data keys in memory |
+| `cache_ttl` | `"1h"` | How long a decrypted data key stays cached (Go duration, e.g. `"5m"`, `"30m"`, `"2h"`) |
+| `max_cache_size` | `1000` | Maximum number of cached data keys |
+
+A shorter `cache_ttl` makes key disablement or revocation in the KMS take effect sooner, at the cost of more KMS Decrypt calls. Caching applies from version 4.38; earlier versions accept these settings but do not cache.
+
+---
+
 ## Multi-Provider Configuration
 
 ### Provider Selection Strategies
@@ -298,12 +314,12 @@ List the master keys in its `keys` list. Each entry has a `key_id`, 32 bytes of 
         "transit_path": "transit"
       },
       "aws-kms": {
-        "type": "aws-kms",
+        "type": "aws",
         "region": "us-east-1",
         "key_id": "alias/seaweedfs-aws"
       },
       "gcp-kms": {
-        "type": "gcp-kms",
+        "type": "gcp",
         "project_id": "my-gcp-project",
         "location": "global",
         "key_ring": "seaweedfs-keyring",
