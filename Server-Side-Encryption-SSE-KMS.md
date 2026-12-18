@@ -147,9 +147,6 @@ gcloud kms keys create seaweedfs-key \
       "gcp-kms": {
         "type": "gcp",
         "project_id": "my-project-id",
-        "location": "us-east1", 
-        "key_ring": "seaweedfs-keyring",
-        "key_name": "seaweedfs-key",
         "credentials_file": "/etc/seaweedfs/gcp-kms-key.json",
         "cache_enabled": true,
         "cache_ttl": "1h"
@@ -157,6 +154,19 @@ gcloud kms keys create seaweedfs-key \
     }
   }
 }
+```
+
+Besides the [cache settings](#data-key-caching), the provider block takes only connection settings: `project_id`, one of `credentials_file`, `credentials_json` (base64-encoded) or `use_default_credentials: true`, and optionally `request_timeout` (seconds). The key is not set here; each upload names it.
+
+### Step 3: Test Google Cloud KMS
+
+Pass the key's full resource name. The provider has no default key, so an SSE-KMS upload without a key ID fails.
+
+```bash
+# Upload with Google Cloud KMS encryption
+aws --endpoint-url $S3_ENDPOINT s3 cp file.txt s3://mybucket/file.txt \
+  --sse aws:kms \
+  --sse-kms-key-id projects/my-project-id/locations/us-east1/keyRings/seaweedfs-keyring/cryptoKeys/seaweedfs-key
 ```
 
 ---
@@ -321,9 +331,6 @@ A shorter `cache_ttl` makes key disablement or revocation in the KMS take effect
       "gcp-kms": {
         "type": "gcp",
         "project_id": "my-gcp-project",
-        "location": "global",
-        "key_ring": "seaweedfs-keyring",
-        "key_name": "seaweedfs-gcp-key",
         "credentials_file": "/etc/seaweedfs/gcp-key.json"
       }
     },
