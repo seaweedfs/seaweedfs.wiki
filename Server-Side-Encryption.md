@@ -45,8 +45,8 @@ export S3_ENDPOINT=http://localhost:8333
 # Configure KMS in s3 config file (see KMS Providers Integration guide)
 # Then upload with KMS encryption
 aws --endpoint-url $S3_ENDPOINT s3 cp file.txt s3://mybucket/file.txt \
-  --server-side-encryption aws:kms \
-  --ssekms-key-id test-key-123
+  --sse aws:kms \
+  --sse-kms-key-id test-key-123
 ```
 
 ### SSE-C (Customer Keys)
@@ -64,7 +64,7 @@ aws --endpoint-url $S3_ENDPOINT s3 cp file.txt s3://mybucket/file.txt \
 ```bash
 # Explicit SSE-S3 on upload (or configure bucket default encryption)
 aws --endpoint-url $S3_ENDPOINT s3 cp file.txt s3://mybucket/file.txt \
-  --server-side-encryption AES256
+  --sse AES256
 ```
 
 ## Configuration

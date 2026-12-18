@@ -60,8 +60,8 @@ export S3_ENDPOINT=http://localhost:8333
 
 # Upload object with SSE-KMS
 aws --endpoint-url $S3_ENDPOINT s3 cp test-file.txt s3://mybucket/test-file.txt \
-  --server-side-encryption aws:kms \
-  --ssekms-key-id alias/my-key
+  --sse aws:kms \
+  --sse-kms-key-id alias/my-key
 ```
 
 ---
@@ -109,8 +109,8 @@ aws kms create-alias \
 ```bash
 # Upload with AWS KMS encryption
 aws --endpoint-url $S3_ENDPOINT s3 cp file.txt s3://mybucket/file.txt \
-  --server-side-encryption aws:kms \
-  --ssekms-key-id alias/seaweedfs-key
+  --sse aws:kms \
+  --sse-kms-key-id alias/seaweedfs-key
 ```
 
 ---
@@ -218,8 +218,8 @@ openbao write -f transit/keys/seaweedfs-key
 ```bash
 # Upload with Vault encryption
 aws --endpoint-url $S3_ENDPOINT s3 cp file.txt s3://mybucket/file.txt \
-  --server-side-encryption aws:kms \
-  --ssekms-key-id seaweedfs-key
+  --sse aws:kms \
+  --sse-kms-key-id seaweedfs-key
 ```
 
 ---
