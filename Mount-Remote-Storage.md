@@ -70,6 +70,25 @@ These flags can be combined. Here are all four combinations:
 
 `remote.unmount` will drop all local metadata and cached file content.
 
+### When This Filer Is the Only Writer
+
+By default, when a lookup finds nothing under a remote mount, the filer asks the remote for that object and imports it if it exists. This is how objects that others wrote to the remote appear. Each such miss costs one remote request, for example an S3 `GET` or `HEAD` of a missing key, or a `PUT` or `DELETE` of a new key.
+
+If nothing else writes to the remotes of this filer, they hold nothing the filer lacks, and these requests only add latency. In releases after 4.58, you can turn them off:
+```
+	weed filer -remoteLazyFetch=false
+	weed server -filer -filer.remoteLazyFetch=false
+	weed mini -filer.remoteLazyFetch=false
+```
+
+The flag applies to every remote mount of the filer. With several filers, set it on each of them. Keep the default (`true`) in these cases:
+
+- A mount uses `-metadataStrategy=lazy` or `-listingCacheTTL`. Its metadata arrives through these requests, and nothing warns you if they are turned off.
+- Something else writes to the remote. With `false`, its changes only appear after `remote.meta.sync`.
+- The filer metadata was restored from an older backup. Run `remote.meta.sync` first.
+
+Files the filer already knows are still read from the remote when their content is not cached.
+
 ### Repeatedly Update Metadata
 
 For eager mounts without `-listingCacheTTL`, the data on the cloud may change and local metadata becomes stale. To `unmount` first and `mount` again can work but is costly, since all data has to be cached again.
