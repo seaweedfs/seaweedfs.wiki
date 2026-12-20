@@ -34,7 +34,12 @@ Neither helps a `.dat` that is already fragmented. To check one, run `weed fragm
 weed fragmentation -dir=/data -volumeId=234 [-collection=pictures] [-dir.idx=/ssd/idx]
 ```
 
-It maps each live needle onto the `.dat` extents (FIEMAP) and reports how many needles larger than 1 MiB are split across separate places on disk, and the mean and max breaks per needle. On a hard disk each break costs a seek when the needle is read. A vacuum or a move rewrites the volume contiguously.
+It maps each live needle onto the `.dat` extents (FIEMAP) and reports how many needles larger than 1 MiB are split across separate places on disk, and the mean and max breaks per needle. On a hard disk each break costs a seek when the needle is read.
+
+To defragment a volume:
+
+* `volume.vacuum -garbageThreshold=0 -volumeId=234` in `weed shell` (after `lock`) rewrites every replica of the volume, whatever its garbage, on any filesystem, and drops garbage on the way. It needs free space for the live data, and the volume can stay writable.
+* `xfs_fsr /data/234.dat` on XFS or `e4defrag /data/234.dat` on ext4 rewrites only that replica, in place, while the volume server keeps serving it. It does not drop garbage. `xfs_fsr` leaves a file alone while it is being appended to, so on XFS use it for read-only volumes. Run it under `ionice -c3`, since it is not rate limited.
 
 ## Increase concurrent writes
 
