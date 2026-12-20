@@ -22,6 +22,20 @@ To enable disk space preallcation, start the master with these options on a Linu
     	Master stops directing writes to oversized volumes. (default 30000)
 ```
 
+Since 4.59, on Linux:
+
+* A volume copied to another server (`volume.move`, `volume.balance`, `volume.fix.replication`) is preallocated to its source `.dat` size, and a vacuumed volume to its live data size, whether or not `-volumePreallocate` is set. Vacuum then frees whatever it reserved for needles it did not copy.
+* On XFS, each new `.dat` gets a 64 MiB extent size hint, so volumes growing side by side on one disk do not interleave. Each `.dat` then takes at least 64 MiB on disk.
+* Refusals by the filesystem are counted in `SeaweedFS_volumeServer_dat_layout_failures_total{op}` (`prealloc`, `extent_hint`) and logged.
+
+Neither helps a `.dat` that is already fragmented. To check one, run `weed fragmentation` on the volume server (Linux only; it only reads the files, so the server can keep running):
+
+```
+weed fragmentation -dir=/data -volumeId=234 [-collection=pictures] [-dir.idx=/ssd/idx]
+```
+
+It maps each live needle onto the `.dat` extents (FIEMAP) and reports how many needles larger than 1 MiB are split across separate places on disk, and the mean and max breaks per needle. On a hard disk each break costs a seek when the needle is read. A vacuum or a move rewrites the volume contiguously.
+
 ## Increase concurrent writes
 
 By default, SeaweedFS grows the volumes automatically. For example, for no-replication volumes, there will be concurrently 7 writable volumes allocated.
@@ -82,6 +96,17 @@ Metrics to compare the modes:
 | `SeaweedFS_volumeServer_dat_read_seconds` | `mode`, `volume_state` (`writable`, `readonly`) | `.dat` read latency |
 | `SeaweedFS_volumeServer_dat_read_fallback_total` | `mode`, `reason` (`advise`, `open`, `unsupported`) | files that fell back to buffered reads |
 | `SeaweedFS_volumeServer_dat_read_mode` | `mode` | 1 for the configured mode, 0 for the others |
+
+## Background passes and the page cache
+
+Since 4.59, volume copy, vacuum, EC encode and rebuild, and scrub tell the Linux kernel to drop the pages they read or write once they are done with them, in 32 MiB windows. A large background pass then no longer evicts the hot needles that serve reads, nor piles up dirty pages. Pages still dirty are never dropped. Nothing to configure; on other systems it does nothing.
+
+| Metric | Labels | Meaning |
+|---|---|---|
+| `SeaweedFS_volumeServer_background_read_bytes_total` | `op` | bytes read by background passes |
+| `SeaweedFS_volumeServer_background_cache_dropped_bytes_total` | `op` | bytes a background pass advised the kernel to drop |
+
+`op` is one of `copy`, `vacuum`, `ec_encode`, `ec_rebuild`, `scrub`, `ec_scrub`.
 
 ## Add more hard drives
 
