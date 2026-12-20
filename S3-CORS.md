@@ -320,23 +320,19 @@ const downloadFile = async (bucket, key) => {
 
 ## CORS Rule Evaluation
 
-SeaweedFS evaluates CORS rules in the following order:
-
-1. **Rule Matching**: The first rule that matches the request origin is used
-2. **Origin Validation**: Check if the request origin matches any `AllowedOrigin`
-3. **Method Validation**: For preflight requests, validate the requested method
-4. **Header Validation**: For preflight requests, validate all requested headers
-5. **Response Building**: Build appropriate CORS headers based on the matched rule
+SeaweedFS checks the rules in the order they are listed and uses the first rule that allows the whole request. A rule that matches the origin but not the rest of the request is skipped, and the next rule is checked.
 
 ### Preflight Request Handling
 
-For preflight requests (OPTIONS method), SeaweedFS:
+For preflight requests (OPTIONS method), a rule is used when all of these match:
 
-1. Checks if the origin matches an allowed origin
-2. Validates the requested method against allowed methods
-3. Validates all requested headers against allowed headers
-4. Returns appropriate CORS headers if all validations pass
-5. Returns 403 Forbidden if any validation fails
+1. The origin matches an `AllowedOrigin`
+2. The method in `Access-Control-Request-Method` is an `AllowedMethod`
+3. Every header in `Access-Control-Request-Headers` matches an `AllowedHeader`
+
+The response headers come from that one rule; rules are not combined. If no rule matches the origin, the response is `403 Forbidden`. If rules match the origin but none allows the method and headers, the response grants no method or header.
+
+Versions 4.58 and earlier answer a preflight from the first rule that matches the origin, even if a later rule allows the request. With those versions, list the more specific rules first. In [Example 4](#example-4-multiple-rules), `write-rule` has to come before `read-only-rule`, and has to include `GET` and `HEAD` if `https://admin.example.com` also sends preflighted reads.
 
 ### Actual Request Handling
 
