@@ -10,6 +10,12 @@ password = "secret"
 
 Without it, anyone who can reach the WebDAV port can read and change your files.
 
+## S3 Server-Side Encrypted Objects
+
+Objects that S3 stored with server-side encryption hold ciphertext in the filer. When the SSE-S3 key is set in `security.toml` (`[s3.sse]` `kek` or `key`, or `WEED_S3_SSE_KEK` / `WEED_S3_SSE_KEY`; see [[Server-Side-Encryption]]), `weed webdav` decrypts SSE-S3 objects for GET and HEAD. It does not read the legacy filer file `/etc/s3/sse_kek`: copy its value into `[s3.sse] kek` first. An invalid `[s3.sse]` setting is logged and leaves decryption off.
+
+GET and HEAD of SSE-KMS and SSE-C objects, and of SSE-S3 objects without the key, return 403. COPY of an encrypted object, or of a folder holding one, also returns 403, since WebDAV does not encrypt what it writes. PROPFIND, MOVE, DELETE and a PUT that replaces the object work as usual; PROPFIND does not report stored checksums for encrypted objects. The WebDAV server started by `weed mini` only decrypts when `[s3.sse]` is configured, not with the development key `weed mini` creates for itself.
+
 There are many existing WebDAV options. You can always choose to `weed mount` the Filer first, and use your own WebDAV option.
 
 # Access SeaweedFS via WebDAV on Mac

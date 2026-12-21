@@ -174,6 +174,10 @@ If the filer file does not exist either, **SSE-S3 is disabled**.
 
 > **Note:** Use `s3.sse.kek` (not `s3.sse.key`) for migration — it uses the same hex format as the filer file. `s3.sse.key` derives a different key via HKDF and refuses to start while the filer file exists.
 
+### SFTP and WebDAV
+
+`weed sftp` and `weed webdav` read the same `[s3.sse]` setting (or `WEED_S3_SSE_KEK` / `WEED_S3_SSE_KEY`) and decrypt SSE-S3 objects for reads. They never use the legacy `/etc/s3/sse_kek` filer file, so a cluster that keeps its KEK only there must copy it into `[s3.sse] kek` first. SSE-KMS and SSE-C objects stay unreadable there. See [[SFTP-Server]] and [[WebDAV]].
+
 ## Replication and Backup with SSE
 
 SSE-encrypted objects are handled transparently during replication and backup. The behavior depends on the replication command and destination type:

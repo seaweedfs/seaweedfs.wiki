@@ -300,7 +300,11 @@ Each user's home directory is configured in the user store:
 
 ### S3 Server-Side Encrypted Objects
 
-Objects that S3 stored with server-side encryption (SSE-S3, SSE-KMS or SSE-C) hold ciphertext in the filer, and only the S3 gateway has the keys. Over SFTP you can list, rename and remove them, and replace them with an upload that truncates the file. Anything that needs their content fails with "operation unsupported": downloads, appends and in-place writes, size changes, and the `md5sum`/`sha1sum` exec commands. Read these objects through S3 instead.
+Objects that S3 stored with server-side encryption (SSE-S3, SSE-KMS or SSE-C) hold ciphertext in the filer. Over SFTP you can always list, rename and remove them, and replace them with an upload that truncates the file.
+
+**SSE-S3 objects** can also be read when the SSE-S3 key is set in `security.toml` (`[s3.sse]` `kek` or `key`, or the `WEED_S3_SSE_KEK` / `WEED_S3_SSE_KEY` environment variables; see [[Server-Side-Encryption]]). SFTP then decrypts downloads, and the `md5sum`/`sha1sum` exec commands hash the decrypted content. SFTP does not read the legacy filer file `/etc/s3/sse_kek`: copy its value into `[s3.sse] kek` first. When `weed sftp` runs as the sshd `Subsystem`, the logged-in OS user must be able to read that key, so keep `security.toml` unreadable to users who can run their own commands. An invalid `[s3.sse]` setting is logged and leaves decryption off; it does not stop the server.
+
+Everything else that needs the content fails with "operation unsupported": reads of SSE-KMS and SSE-C objects, reads of SSE-S3 objects without the key, and for every encrypted object appends, in-place writes and size changes (SFTP does not write encrypted objects). Use S3 for those.
 
 
 ### File Upload with JWT
