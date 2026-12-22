@@ -39,7 +39,7 @@ The gateway speaks the Kafka protocol to clients and maps topics/partitions, off
 ```bash
 weed mq.broker -port=17777 -master=localhost:9333
 weed mq.agent  -port=16777 -broker=localhost:17777
-weed mq.kafka  -port=19092 -broker=localhost:17777
+weed mq.kafka  -port=19092 -master=localhost:9333
 ```
 
 2) Point your Kafka producer/consumer at `localhost:19092`.
