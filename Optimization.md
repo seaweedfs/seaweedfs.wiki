@@ -72,6 +72,8 @@ copy_other = 1            # create n x 1 = n actual volumes
 threshold = 0.9           # create threshold
 ```
 
+A writable volume filled past `threshold` counts as crowded. Since 4.60, once assigns leave no writable volume below `threshold` (in the layout, or in the data center, rack or data node an assign asks for), the master grows the next batch while writes still fit, so how fast volumes fill decides how often new ones come. The background check every few minutes still grows crowded layouts too.
+
 ## Increase concurrent reads
 
 Same as above, more volumes will increase read concurrency.
