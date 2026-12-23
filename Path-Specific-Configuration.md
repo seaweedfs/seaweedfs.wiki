@@ -109,3 +109,5 @@ Usage of fs.configure:
 The storage options are applied during write time.
 
 So if a file is created and then moved to the configured path, the storage option would not take effect.
+
+A hard link made under the configured path does not take its TTL either. All names of a hard-linked file share one record, so the new name keeps the TTL the file already has.
