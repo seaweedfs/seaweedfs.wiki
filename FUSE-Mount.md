@@ -406,6 +406,7 @@ Notes:
 * The flag is independent of `-cacheCapacityMB`, which sizes the *read* chunk cache on disk.
 * `-cacheDirWrite` (if unset, falls back to `-cacheDir`, which defaults to `os.TempDir()`) is where the swap file lives. When upload stalls are possible it is strongly recommended to point this at a dedicated disk — not `/tmp` — and to set `-writeBufferSizeMB` below the available space on that disk.
 * The cap is a mount-global limit, not per-file. With many concurrently open writers it will serialize them rather than corrupt any of them.
+* `-concurrentWriters` (default `128`) limits how many chunk uploads run at once, and also how many chunks are kept in memory before writes go to the swap file. `-concurrentWriters=0` removes the upload limit, and every chunk is then buffered in the swap file instead of memory.
 
 ### Keeping free space on the cache disk (`-cacheMinFreeSpace`) (From 4.57)
 
