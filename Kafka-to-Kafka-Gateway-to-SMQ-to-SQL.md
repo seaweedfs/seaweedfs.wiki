@@ -44,6 +44,8 @@ weed mq.kafka.gateway -port=19092 -master=localhost:9333
 
 2) Point your Kafka producer/consumer at `localhost:19092`.
 
+   Producers must send record batches (Kafka 0.11 and later, Produce v3 and up), which current client libraries do by default. A Produce v0-v2 request (the older message-set format) gets `UNSUPPORTED_VERSION` for every partition and nothing from it is stored. A record batch whose CRC does not match gets `INVALID_RECORD` for its partition and is not stored.
+
 3) Query the resulting Parquet data with your SQL engine of choice (Trino, Spark, DuckDB, etc.).
 
 ## Next steps
