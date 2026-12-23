@@ -227,6 +227,8 @@ SeaweedFS has directories while AWS S3 only has objects with "fake" directories.
 
 To be consistent with AWS S3, SeaweedFS automatically cleans up empty folders asynchronously after file deletions.
 
+A folder marker (a key ending in `/`, such as `dir/`) is stored on the directory itself and behaves like an object: it keeps the `x-amz-meta-*` user metadata and the standard headers (`Cache-Control`, `Content-Disposition`, `Content-Encoding`, `Content-Language`, `Expires`) sent with its PUT, and GET and HEAD return them. In a bucket that has never had versioning configured, a copy of `dir/` onto itself with `x-amz-metadata-directive: REPLACE` (or a new tagging set or storage class) updates the marker in place and leaves the keys under it alone. File-system clients such as s3fs use this to keep a directory's mode, owner and times.
+
 # Related Pages
 
 **Configuration & Authentication**
