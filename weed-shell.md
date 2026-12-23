@@ -348,6 +348,8 @@ Use `-expiry` for time-limited credentials (must be positive; 0 = no expiration)
 > s3.user.delete -name alice
 ```
 
+`s3.user.delete` refuses while the user still has service accounts, and lists them so you can remove them first with `s3.serviceaccount.delete`. This matches the admin UI and the IAM API. Deleting a user also removes the user's inline policies and group memberships.
+
 ### Backup and restore IAM state
 ```
 > s3.iam.export -file iam-backup.json
