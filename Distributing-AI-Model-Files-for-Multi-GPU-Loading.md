@@ -83,6 +83,10 @@ This mode does not depend on ownership calculation. The `Assign(DataNode=X)` cal
 
 **Note**: As with all modes, replica placement is controlled by the master at volume grow time and cannot be specified externally. The read-path may use any replica, so the exact A->B->C pipeline pattern depends on client behavior.
 
+### Disk types
+
+A moved chunk stays on the disk type (`hdd`, `ssd`, ...) of the volume it is on. The chunks on each disk type are spread over the nodes that have a disk of that type, so a node without such a disk never gets one. Each disk type has its own `round-robin` rotation, so neighboring chunks on different disk types can land on the same node. Chunks on a disk type that only one node has stay where they are, and the command says how many could not move; if no chunk can move it fails with `need at least 2 volume nodes with a disk of the type that the chunks are on`.
+
 ## End-to-end workflow
 
 A model is written once and read by many. Run redistribution right after the write, before the GPU fleet starts pulling it:
@@ -110,7 +114,7 @@ weed mount -filer=filer:8888 -dir=/mnt/seaweedfs
 |------|---------|---------|
 | `-path` | (required) | File path to redistribute chunks for. Must be a regular file, not a directory. |
 | `-mode` | `primary` | One of `primary`, `replica`, `round-robin`. |
-| `-nodes` | `0` (all nodes) | Target a specific number of nodes; useful to keep the fan-out inside a rack or AZ, or to avoid spraying small files across every server. |
+| `-nodes` | `0` (all nodes) | Target a specific number of nodes; useful to keep the fan-out inside a rack or AZ, or to avoid spraying small files across every server. It counts the nodes with a disk of the chunks' type, and fails if fewer nodes have that disk type. |
 | `-apply` | `false` | Without this flag the command is a dry run that prints the plan. With it, the moves execute. |
 
 ### Example commands (from the command's own help text)
@@ -165,6 +169,7 @@ Files large enough to use chunk manifests (manifest-of-chunks indirection) are h
 ## Limitations
 
 - **Replica placement is not externally controllable.** All three modes can only specify the primary node via `Assign(DataNode=X)`. The replica node is determined by the master at volume grow time based on replication policy. Redistribution is best-effort for replica distribution.
+- **A failed move fails the command.** The moves that worked are saved to the filer first, then the command reports `N of M moves failed` and returns an error. Run it again to retry the rest.
 - **`primary` and `replica` modes use approximate ownership.** The `vid % len(volume_nodes)` ownership mapping is a heuristic and may not reflect the actual `Assign` target, causing the post-redistribution view to appear imbalanced. If that happens, prefer `round-robin`, which sidesteps the heuristic entirely.
 
 ## When to use which mode
