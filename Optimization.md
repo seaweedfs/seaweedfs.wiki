@@ -70,9 +70,12 @@ copy_2 = 6                # create 2 x 6 = 12 actual volumes
 copy_3 = 3                # create 3 x 3 = 9 actual volumes
 copy_other = 1            # create n x 1 = n actual volumes
 threshold = 0.9           # create threshold
+disable = false           # if true, only volume.grow and /vol/grow create volumes
 ```
 
 A writable volume filled past `threshold` counts as crowded. Since 4.60, once assigns leave no writable volume below `threshold` (in the layout, or in the data center, rack or data node an assign asks for), the master grows the next batch while writes still fit, so how fast volumes fill decides how often new ones come. The background check every few minutes still grows crowded layouts too.
+
+`disable = true` turns off automatic growth: assigns and the background check create no volumes, so growth is left to `volume.grow` in `weed shell` or `/vol/grow`. Before 4.60, `volume.grow` created nothing while this was set and still reported success; only `/vol/grow` worked.
 
 ## Increase concurrent reads
 
