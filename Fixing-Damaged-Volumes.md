@@ -12,9 +12,9 @@ weed fix [-remoteFile=false] [-volumeId=234] [-collection=bigData] /tmp
 
 - `-ecx` rebuilds a lost EC index (`.ecx`), and the `.vif` when that is missing, from the local `.ec##` shards. Missing shards are reconstructed from parity when enough survive.
 - `-verifyCrc` reads every needle and indexes the ones whose data fails its CRC check as deleted. The exit status is non-zero if it found any.
-- `-ignoreError` continues after a failed volume and writes what it could index. The exit status is still non-zero if any volume failed.
+- `-ignoreError` continues after a failed volume, or an EC shard file whose name holds no volume id, and writes what it could index. The exit status is still non-zero if any volume failed.
 - `-remoteFile` reads the volume from remote storage instead of the local `.dat`. Copy the master's `master.toml` to this node at the path the master uses.
-- `-volumeId` and `-collection` restrict the run. `-includeDeleted` (default true) keeps deleted entries in the index.
+- `-volumeId` and `-collection` restrict the run. `-collection` takes the whole collection name, so `-collection=a` leaves the volumes of a collection `a_b` alone. `-includeDeleted` (default true) keeps deleted entries in the index.
 
 ## weed fix.recover
 
@@ -32,7 +32,7 @@ Damaged needles are reported with their offset, length and kind (zero-fill, garb
 | `-truncateTail` | false | Cut the garbage after the last valid needle, so the load-time integrity check passes. A tail that is not all zeros is saved to `<dat>.tail.<offset>.bak` first. |
 | `-maxNeedleSizeMB` | 64 | Largest needle payload accepted while searching for the next valid needle. A needle whose corrupted header claims more than this cannot be recovered. |
 | `-ignoreError` | false | Report a volume that cannot be recovered and continue with the next one. |
-| `-volumeId`, `-collection` | | Restrict the run to one volume or one collection. |
+| `-volumeId`, `-collection` | | Restrict the run to one volume or one collection. The collection name must match whole: `-collection=a` skips collection `a_b`. |
 | `-includeDeleted` | true | Keep deleted entries in the rebuilt index. |
 
 The exit status is non-zero when damage or a stale version was found, or when a volume could not be read.
