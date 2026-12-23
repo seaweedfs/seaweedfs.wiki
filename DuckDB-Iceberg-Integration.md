@@ -151,6 +151,10 @@ Note that remote catalogs are mounted read-only by default, so if you need to be
 
 Upgrade SeaweedFS. The OAuth2 token endpoint was added to support DuckDB's authentication flow.
 
+### `CREATE VIEW` fails on an attached catalog
+
+Upgrade SeaweedFS. DuckDB calls the view routes only when `GET /v1/config` lists them in its `endpoints` field, which older versions did not send.
+
 ### "access denied" when creating secrets
 
 Ensure your `CLIENT_ID` and `CLIENT_SECRET` match a valid IAM identity configured in SeaweedFS. Check your `-s3.config` file.

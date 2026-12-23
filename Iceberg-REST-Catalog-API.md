@@ -14,7 +14,7 @@ The tables below list the Iceberg REST Catalog operations and their support stat
 
 | API Operation | Method & Path | Supported | Notes |
 |---|---|---|---|
-| GetConfig | `GET /v1/config` | Yes | Echoes `overrides.prefix` for a `?warehouse=` query |
+| GetConfig | `GET /v1/config` | Yes | Echoes `overrides.prefix` for a `?warehouse=` query; `endpoints` lists the supported `/v1/{prefix}` routes |
 | GetToken | `POST /v1/oauth/tokens` | Yes | `client_credentials` grant; S3 access/secret key as client id/secret |
 
 ## Namespace
@@ -35,7 +35,7 @@ The tables below list the Iceberg REST Catalog operations and their support stat
 | ListTables | `GET /v1/{prefix}/namespaces/{ns}/tables` | Yes | |
 | CreateTable | `POST /v1/{prefix}/namespaces/{ns}/tables` | Yes | Includes stage-create |
 | LoadTable | `GET /v1/{prefix}/namespaces/{ns}/tables/{table}` | Yes | Vends S3 FileIO config so clients read data files directly; `?snapshots=refs` returns only the snapshots refs point at |
-| TableExists | `HEAD /v1/{prefix}/namespaces/{ns}/tables/{table}` | Yes | |
+| TableExists | `HEAD /v1/{prefix}/namespaces/{ns}/tables/{table}` | Yes | `404` only when the table or its namespace is missing; other failures return their error status |
 | UpdateTable | `POST /v1/{prefix}/namespaces/{ns}/tables/{table}` | Yes | Commit with assert-* requirements |
 | DropTable | `DELETE /v1/{prefix}/namespaces/{ns}/tables/{table}` | Yes | |
 | RegisterTable | `POST /v1/{prefix}/namespaces/{ns}/register` | Yes | Registers an existing `metadata.json` location |
@@ -51,7 +51,7 @@ The tables below list the Iceberg REST Catalog operations and their support stat
 | ListViews | `GET /v1/{prefix}/namespaces/{ns}/views` | Yes | |
 | CreateView | `POST /v1/{prefix}/namespaces/{ns}/views` | Yes | |
 | LoadView | `GET /v1/{prefix}/namespaces/{ns}/views/{view}` | Yes | |
-| ViewExists | `HEAD /v1/{prefix}/namespaces/{ns}/views/{view}` | Yes | |
+| ViewExists | `HEAD /v1/{prefix}/namespaces/{ns}/views/{view}` | Yes | `404` only when the view or its namespace is missing, like TableExists |
 | ReplaceView | `POST /v1/{prefix}/namespaces/{ns}/views/{view}` | Yes | Commit with assert-view-uuid requirements |
 | DropView | `DELETE /v1/{prefix}/namespaces/{ns}/views/{view}` | Yes | |
 | RenameView | `POST /v1/{prefix}/views/rename` | Yes | Catalog-only, like RenameTable |
