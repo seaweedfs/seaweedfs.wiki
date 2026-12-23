@@ -500,6 +500,8 @@ By default the volume servers and the filer store write without syncing, so the 
 
 The mount needs no option for this. With an external filer store (MySQL, Postgres, Redis, ...) the metadata write is as durable as that database's own commit settings.
 
+If a background chunk upload fails after `write()` has already returned, those bytes are lost: `fsync()` and `close()` report the error, and further writes to the handle fail. Reads of the dropped bytes on that mount also fail with `EIO` until the file is closed, instead of returning zeros or the old content, and `SEEK_DATA` reports data up to the end of the file, so a copy that skips holes still hits the error.
+
 ### Re-exporting the mount over NFS (`-nfsExport`)
 
 NFS servers such as `nfsd` hand out file handles that clients keep using long after the kernel has dropped the inode from its cache. A plain FUSE mount cannot decode such a handle once the inode is evicted, so `open_by_handle_at` and NFS clients get `ESTALE` (`Stale file handle`). Pass `-nfsExport` (default `false`, available after 4.55) to make these handles work:
