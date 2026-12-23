@@ -25,7 +25,7 @@ weed s3 -filer=localhost:8888 -concurrentUploadLimitMB=256 -concurrentFileUpload
 
 - The limits cover write operations (PUT and POST).
 - Admission compares the bytes already in flight plus this upload's own charge against the limit. An upload is always admitted when nothing else is in flight, even if it alone exceeds the limit.
-- When the limit is reached, a new request waits for room for up to `-inflightUploadDataTimeout` (default 60s). On the volume server, primary-to-replica forwards are reserved but never refused.
+- When the limit is reached, a new request waits for room for up to `-inflightUploadDataTimeout` (default 60s). On the volume server, primary-to-replica forwards never wait: a forward is admitted while the uploads in flight are within the limit, and refused at once with 503 and `Retry-After` while they are over it.
 - If no room frees up in time, the request is rejected. The S3 gateway returns `503 SlowDown` with `Retry-After: 1` and closes an HTTP/1 connection. The volume server returns `503` with `Retry-After: 1` and closes the connection when the body is over 256 KiB or its length is unknown, so the client stops sending.
 - Setting `-concurrentUploadLimitMB` or `-concurrentFileUploadLimit` to `0` turns that limit off. With no limit set, the S3 gateway skips the accounting, so its in-flight gauges read 0.
 - Prometheus exposes `seaweedfs_s3_inflight_upload_count` and `seaweedfs_s3_inflight_upload_bytes`.
@@ -37,7 +37,7 @@ weed s3 -filer=localhost:8888 -concurrentUploadLimitMB=256 -concurrentFileUpload
 | Flag | Default | Description |
 |------|---------|-------------|
 | `-concurrentUploadLimitMB` | 0 | Total concurrent upload data size in MB. 0 means unlimited. |
-| `-inflightUploadDataTimeout` | 60s | How long a client upload waits for room. Client writes wait at most 5s however this is set, and 0 also means 5s; only values under 5s change the wait. A request still waiting then gets a 503 and `Retry-After`. Primary-to-replica forwards are never refused. |
+| `-inflightUploadDataTimeout` | 60s | How long a client upload waits for room. Client writes wait at most 5s however this is set, and 0 also means 5s; only values under 5s change the wait. A request still waiting then gets a 503 and `Retry-After`. Primary-to-replica forwards never wait; they are refused at once with 503 only while the uploads in flight are over the limit. |
 
 Under `weed server` the flags are `-volume.concurrentUploadLimitMB` and `-volume.inflightUploadDataTimeout`; the S3 side takes `-s3.*`. The filer takes the same three flags (`-concurrentUploadLimitMB`, `-concurrentFileUploadLimit`, `-inflightUploadDataTimeout`) and answers a rejected upload with `503` and `Retry-After: 1`.
 
