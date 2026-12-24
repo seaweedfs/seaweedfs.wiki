@@ -49,7 +49,7 @@ The tables below list the Iceberg REST Catalog operations and their support stat
 | API Operation | Method & Path | Supported | Notes |
 |---|---|---|---|
 | ListViews | `GET /v1/{prefix}/namespaces/{ns}/views` | Yes | |
-| CreateView | `POST /v1/{prefix}/namespaces/{ns}/views` | Yes | |
+| CreateView | `POST /v1/{prefix}/namespaces/{ns}/views` | Yes | `409 AlreadyExistsException` when the name already holds a view or a table; use ReplaceView to change a view |
 | LoadView | `GET /v1/{prefix}/namespaces/{ns}/views/{view}` | Yes | |
 | ViewExists | `HEAD /v1/{prefix}/namespaces/{ns}/views/{view}` | Yes | `404` only when the view or its namespace is missing, like TableExists |
 | ReplaceView | `POST /v1/{prefix}/namespaces/{ns}/views/{view}` | Yes | Commit with assert-view-uuid requirements |
