@@ -74,6 +74,8 @@ When running large clusters, it is common to add more volume severs, or some vol
 
 In `weed shell`, the command `volume.balance` will generate a balancing plan, and `volume.balance -force` will execute the balancing plan and move the actual volumes.
 
+If a volume is deleted while `volume.balance` is moving volumes (for example together with its collection), its move is skipped with `skipping volume N: it is no longer on <server>`, and the other volumes are still moved. Other failed moves still stop the command, except that a target that has run out of space is left out of the rest of the plan.
+
 The balancing plan will try to evenly spread the number of writable and readonly 
 
 ```
