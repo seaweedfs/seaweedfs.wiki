@@ -332,7 +332,9 @@ spec:
 A storage can target S3, Google Cloud Storage, Azure Blob, Backblaze B2, or a
 PersistentVolumeClaim (`type: filesystem`). The leader-elected scheduler creates
 a `SeaweedBackup` each time a cron fires and prunes completed snapshots beyond
-`keep`; restore reconstructs the filer namespace via `fs.meta.load`. When the
+`keep`. Failed snapshots are counted separately (also up to `keep`), so a run of
+failures does not push out the last good ones, and running snapshots are never
+pruned. Restore reconstructs the filer namespace via `fs.meta.load`. When the
 referenced cluster has mTLS enabled, the backup/restore jobs and the mirror
 mount the same `security.toml`/TLS material. For the full field reference,
 storage credential keys, and the metadata-vs-data model, see the
