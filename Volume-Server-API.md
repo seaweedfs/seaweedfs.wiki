@@ -44,7 +44,7 @@ The size returned is the size stored on SeaweedFS, sometimes the file is automat
 
 | Request Header | Description | Default |
 | ---- | -- | -- |
-| Content-Encoding: gzip|the uploaded content is already compressed to gzip | empty |
+| Content-Encoding: gzip|the uploaded content is already compressed to gzip. It is not checked: if it does not gunzip, reads return it as stored | empty |
 | Content-Type | use the specified content type | "application/octet-stream" |
 | Content-MD5  | verify the uploaded content by MD5. MD5 digest needs to be encoded as base64 string. | empty |
 | Authorization | Json Web Token for writes issued by master | empty |
