@@ -99,6 +99,8 @@ http://localhost:8080/3/01637037d6.jpg?height=200&width=200&mode=fit
 http://localhost:8080/3/01637037d6.jpg?height=200&width=200&mode=fill
 ```
 
+With only `width` or only `height`, the other side is scaled to keep the aspect ratio, in every mode. An image that is not larger than the size asked for is returned as stored.
+
 ### Rack-Aware and Data Center-Aware Replication
 
 SeaweedFS applies the replication strategy at a volume level. So, when you are getting a blob id, you can specify the replication strategy. For example:
