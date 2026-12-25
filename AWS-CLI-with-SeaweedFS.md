@@ -87,6 +87,8 @@ http://localhost:8333/newbucket/t.txt?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Cre
 $ curl "http://localhost:8333/newbucket/t.txt?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=some_access_key1%2F20200726%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20200726T161749Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=e0cc153209e414ca8168661f57827aa03ab84e7041ef9270ff639bcc519d24f5"
 ```
 
+Some SDK presigners (for example the AWS SDK for JavaScript and `presigned_url` in the AWS SDK for Ruby) move `x-amz-*` headers into the signed query string. For a presigned PutObject, CopyObject or CreateMultipartUpload, the gateway applies these query values as if they were sent as headers: user metadata (`x-amz-meta-*`), `x-amz-tagging`, `x-amz-storage-class`, `x-amz-website-redirect-location`, the `x-amz-server-side-encryption*` values and the object lock values. Bucket policy conditions see them too. A header sent with the request takes precedence over the query value. Part uploads and multipart completion use the settings of their upload.
+
 ## Server-Side Encryption with AWS CLI
 
 ### SSE-KMS
