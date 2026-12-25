@@ -156,7 +156,7 @@ For IAM action names used in bucket policies (e.g., `s3:ListBucketMultipartUploa
 | CreateMultipartUpload | Yes | IAM action: `s3:CreateMultipartUpload` |
 | UploadPart | Yes | IAM action: `s3:UploadPart` |
 | UploadPartCopy | Yes | |
-| CompleteMultipartUpload | Yes | IAM action: `s3:CompleteMultipartUpload` |
+| CompleteMultipartUpload | Yes | IAM action: `s3:CompleteMultipartUpload`. With `x-amz-mp-object-size`, a total part size that differs from it gets `400 InvalidRequest` and the upload is kept |
 | AbortMultipartUpload | Yes | IAM action: `s3:AbortMultipartUpload` |
 | ListMultipartUploads | Yes | IAM action: `s3:ListBucketMultipartUploads` |
 | ListParts | Yes | IAM action: `s3:ListMultipartUploadParts` |
