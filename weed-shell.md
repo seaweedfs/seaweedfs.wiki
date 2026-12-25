@@ -208,6 +208,8 @@ find missing file chunks in dataNodeId fast-volume-3:8080 volume 2480 ...
 /buckets/logs-data/2022-10-10/39228128_2022-10-10.log
 ```
 
+A normal volume is checked on each of its replicas, as above. An erasure coded volume is checked once, under one of its shard holders, against its `.ecx` less every needle that any shard holder has deleted (its `.ecj` and its own `.ecx`). Shards left over from an earlier encode are not used. If the index or delete journal of a shard holder cannot be read, `volume.fsck` fails before it reports or purges anything.
+
 Find the chunk id **2480,09a6290e6159aedd**:
 ```
 > fs.meta.cat /buckets/logs-data/2022-10-10/39228128_2022-10-10.log
