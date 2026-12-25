@@ -18,6 +18,10 @@ Without it, anyone who can reach the WebDAV port can read and change your files.
 
 A file that a PUT creates gets mode 0666 and the uid and gid of the user running the WebDAV server. A PUT over an existing file keeps that file's permission bits, uid and gid, as writing over a file through a mount or SFTP does; set-ID and sticky bits are not kept. A COPY onto an existing file is stored like a COPY to a new path: it takes the source's mode and the WebDAV server's uid and gid.
 
+## Partial PUT
+
+A PUT with a `Content-Range` header that names only part of the file is refused with 400 Bad Request, and the stored file is left as it was: WebDAV in SeaweedFS does not write into part of a file. A range that covers the whole body, such as `Content-Range: bytes 0-9/10` with a 10-byte body (what `curl -C - -T` sends for a new upload), is stored like an ordinary PUT. With a chunked body, the body must be as long as that range says, or the PUT fails and nothing is stored.
+
 ## S3 Server-Side Encrypted Objects
 
 Objects that S3 stored with server-side encryption hold ciphertext in the filer. When the SSE-S3 key is set in `security.toml` (`[s3.sse]` `kek` or `key`, or `WEED_S3_SSE_KEK` / `WEED_S3_SSE_KEY`; see [[Server-Side-Encryption]]), `weed webdav` decrypts SSE-S3 objects for GET and HEAD. It does not read the legacy filer file `/etc/s3/sse_kek`: copy its value into `[s3.sse] kek` first. An invalid `[s3.sse]` setting is logged and leaves decryption off.
