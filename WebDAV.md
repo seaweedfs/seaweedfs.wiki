@@ -14,6 +14,10 @@ Without it, anyone who can reach the WebDAV port can read and change your files.
 
 `weed webdav -filer.path=/dav` (or `-webdav.filer.path` for `weed server`, `weed filer` and `weed mini`) serves only that filer folder as the WebDAV root. The folder does not need to exist yet: it lists as empty, and the first file or folder written into it creates it.
 
+## File Mode and Owner
+
+A file that a PUT creates gets mode 0666 and the uid and gid of the user running the WebDAV server. A PUT over an existing file keeps that file's permission bits, uid and gid, as writing over a file through a mount or SFTP does; set-ID and sticky bits are not kept. A COPY onto an existing file is stored like a COPY to a new path: it takes the source's mode and the WebDAV server's uid and gid.
+
 ## S3 Server-Side Encrypted Objects
 
 Objects that S3 stored with server-side encryption hold ciphertext in the filer. When the SSE-S3 key is set in `security.toml` (`[s3.sse]` `kek` or `key`, or `WEED_S3_SSE_KEK` / `WEED_S3_SSE_KEY`; see [[Server-Side-Encryption]]), `weed webdav` decrypts SSE-S3 objects for GET and HEAD. It does not read the legacy filer file `/etc/s3/sse_kek`: copy its value into `[s3.sse] kek` first. An invalid `[s3.sse]` setting is logged and leaves decryption off.
