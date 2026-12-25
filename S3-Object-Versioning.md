@@ -127,6 +127,11 @@ the bucket's versioning state:
 POST-created versions can be listed and retrieved using the same APIs
 shown above.
 
+A key ending in `/` (a folder marker such as `dir/`) with a body of at
+most 1 KiB is stored as the folder marker, as a PUT of that key is, and
+gets no version ID. A larger body is stored as a version when versioning
+is enabled.
+
 ## Storage Layout
 
 SeaweedFS stores versioned objects using the following structure:

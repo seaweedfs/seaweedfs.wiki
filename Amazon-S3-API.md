@@ -247,6 +247,8 @@ To be consistent with AWS S3, SeaweedFS automatically cleans up empty folders as
 
 A folder marker (a key ending in `/`, such as `dir/`) is stored on the directory itself and behaves like an object: it keeps the `x-amz-meta-*` user metadata and the standard headers (`Cache-Control`, `Content-Disposition`, `Content-Encoding`, `Content-Language`, `Expires`) sent with its PUT, and GET and HEAD return them. In a bucket that has never had versioning configured, a copy of `dir/` onto itself with `x-amz-metadata-directive: REPLACE` (or a new tagging set or storage class) updates the marker in place and leaves the keys under it alone. File-system clients such as s3fs use this to keep a directory's mode, owner and times.
 
+A POST Object (browser form) upload to a `dir/` key stores the same marker as a PUT. A marker holds at most 1 KiB of content: a larger body is refused with `EntityTooLarge`, except in a bucket with versioning enabled, where it is stored as a version. The marker's content takes the bucket's default encryption, a body that does not match its `x-amz-checksum-*` or `Content-MD5` is refused with `BadDigest`, and GET and HEAD return the stored checksum under `x-amz-checksum-mode: ENABLED`.
+
 # Related Pages
 
 **Configuration & Authentication**
