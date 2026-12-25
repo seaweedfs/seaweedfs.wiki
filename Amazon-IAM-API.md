@@ -68,6 +68,7 @@ weed iam -filer=localhost:8888 -port=8111
 | `DeletePolicy` | Delete a managed policy | Admin only |
 | `ListPolicies` | List managed policies | Admin only |
 | `GetPolicy` | Get managed policy metadata | Admin only |
+| `ListEntitiesForPolicy` | List the users, groups and roles a managed policy is attached to. Supports `EntityFilter` and `PolicyUsageFilter`, returns everything in one page, and refuses a `PathPrefix` other than `/`. Embedded IAM only | Admin only |
 | `AttachUserPolicy` | Attach managed policy to user | Admin only |
 | `DetachUserPolicy` | Remove managed policy from user | Admin only |
 | `ListAttachedUserPolicies` | List managed policies for user | Admin only |
