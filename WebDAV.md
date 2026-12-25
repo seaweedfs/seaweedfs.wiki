@@ -10,6 +10,10 @@ password = "secret"
 
 Without it, anyone who can reach the WebDAV port can read and change your files.
 
+## Serving a Sub-Folder
+
+`weed webdav -filer.path=/dav` (or `-webdav.filer.path` for `weed server`, `weed filer` and `weed mini`) serves only that filer folder as the WebDAV root. The folder does not need to exist yet: it lists as empty, and the first file or folder written into it creates it.
+
 ## S3 Server-Side Encrypted Objects
 
 Objects that S3 stored with server-side encryption hold ciphertext in the filer. When the SSE-S3 key is set in `security.toml` (`[s3.sse]` `kek` or `key`, or `WEED_S3_SSE_KEK` / `WEED_S3_SSE_KEY`; see [[Server-Side-Encryption]]), `weed webdav` decrypts SSE-S3 objects for GET and HEAD. It does not read the legacy filer file `/etc/s3/sse_kek`: copy its value into `[s3.sse] kek` first. An invalid `[s3.sse]` setting is logged and leaves decryption off.
