@@ -133,6 +133,19 @@ This is automatic and needs no configuration, and it applies to both the flat
 `volume` group and per-`volumeTopology` groups. Scaling **up** is unchanged —
 new volume servers simply join the cluster.
 
+## Removing a component
+
+Deleting an optional component's section from the `Seaweed` spec (`admin`,
+`worker`, the S3 or SFTP gateway, `vector`) makes the Operator delete the
+workloads and Services it created for that component. Workers need the admin
+server, so removing `admin` removes the workers too. Only objects the `Seaweed`
+resource owns are deleted, and PersistentVolumeClaims are kept.
+
+Older operators left the admin server and workers running after their sections
+were removed. After an upgrade, the first reconcile deletes them if the spec
+still leaves them out, so check that the spec lists every component you want to
+keep before upgrading.
+
 ## Declarative Buckets and IAM
 
 Besides provisioning the cluster itself, the Operator can manage S3 buckets,
