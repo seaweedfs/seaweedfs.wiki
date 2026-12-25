@@ -64,6 +64,30 @@ localhost-8888-20190417-005421.meta is loaded to http://localhost:8888/
 # > fs.meta.load -concurrency=1 localhost-8888-20190417-005421.meta
 ```
 
+### MySql and MySql2: names that differ only in trailing spaces
+
+Since [seaweedfs#14481](https://github.com/seaweedfs/seaweedfs/pull/14481), new `mysql` and `mysql2` tables declare the `name` column as `VARBINARY(3064)`, so `report` and `report ` are two files, as they are two objects in AWS S3. Tables created earlier use `VARCHAR(766)` with the `utf8mb4_bin` collation, which ignores trailing spaces: a `PUT` of `report ` overwrites `report`, a `GET` or `DELETE` of `report ` hits `report`, and a file named only with spaces is never listed.
+
+Existing tables, and configurations that set their own `createTable`, are not changed. To convert a table, run this on `filemeta` and, with `mysql2`, on each bucket's table:
+
+```sql
+ALTER TABLE filemeta MODIFY name VARBINARY(3064) NOT NULL;
+```
+
+This keeps the stored bytes, so it is right when the `name` column is `utf8mb4` or `utf8`, as in every documented schema. If the column has another charset, such as `latin1`, convert the table to `utf8mb4` first, or names with accents can no longer be found:
+
+```sql
+ALTER TABLE filemeta CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_bin;
+ALTER TABLE filemeta MODIFY name VARBINARY(3064) NOT NULL;
+```
+
+`CONVERT TO` keeps each column's length, so a name that is too long for the key fails the `ALTER` instead of being cut. When the `name` collation is not binary, the filer prints a startup warning with the statements that fit its charset.
+
+Notes:
+* Rows that already overwrote each other cannot be brought back.
+* Going back to `utf8mb4_bin` fails with a duplicate key error once both `report` and `report ` exist, so remove or rename one of them first.
+* `fs.meta.save` and `fs.meta.load` into a new database also work if nothing writes to the old filer meanwhile, but on an old table the listing leaves out files whose names are only spaces. Prefer the `ALTER TABLE`.
+
 ### Extending Storage Options
 
 For any new storage option, please implement the FilerStore interface. It should be fairly straight forward to implement. Welcome to contribute back.
