@@ -25,6 +25,8 @@ hosts = [
   "localhost:9092"
 ]
 topic = "seaweedfs_filer"
+# event_types = ["create", "update", "delete", "rename"]  # optional: filter by event types (default: all)
+# path_prefixes = ["/buckets/uploads/"]            # optional: filter by path prefixes (default: all)
 offsetFile = "./last.offset"
 offsetSaveIntervalSeconds = 10
 # SASL Authentication
@@ -47,6 +49,8 @@ aws_access_key_id     = ""        # if empty, loads from the shared credentials 
 aws_secret_access_key = ""        # if empty, loads from the shared credentials file (~/.aws/credentials).
 region = "us-east-2"
 sqs_queue_name = "my_filer_queue" # an existing queue name
+# event_types = ["create", "update", "delete", "rename"]  # optional: filter by event types (default: all)
+# path_prefixes = ["/buckets/uploads/"]            # optional: filter by path prefixes (default: all)
 
 
 [notification.google_pub_sub]
@@ -55,6 +59,8 @@ enabled = false
 google_application_credentials = "/path/to/x.json" # path to json credential file
 project_id = ""                       # an existing project id
 topic = "seaweedfs_filer_topic"       # a topic, auto created if does not exists
+# event_types = ["create", "update", "delete", "rename"]  # optional: filter by event types (default: all)
+# path_prefixes = ["/buckets/uploads/"]            # optional: filter by path prefixes (default: all)
 
 [notification.gocdk_pub_sub]
 # The Go Cloud Development Kit (https://gocloud.dev).
@@ -67,8 +73,12 @@ enabled = false
 # the RabbitMQ management plugin.
 topic_url = "rabbit://myexchange"
 sub_url = "rabbit://myqueue"
+# event_types = ["create", "update", "delete", "rename"]  # optional: filter by event types (default: all)
+# path_prefixes = ["/buckets/uploads/"]            # optional: filter by path prefixes (default: all)
 
 ```
+
+Each queue section takes the optional `event_types` (`create`, `update`, `delete`, `rename`) and `path_prefixes` filters, with the same meaning as in [[Filer Notification Webhook]]. An empty list publishes every event. A rename is published when its old or its new path is under one of the prefixes. An unknown event type is skipped with a warning.
 
 * Setup Kafka. Possibly you need to create the Kafka topic if auto topic creation is not enabled.
 
