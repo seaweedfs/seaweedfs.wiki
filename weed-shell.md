@@ -360,6 +360,8 @@ Use `-expiry` for time-limited credentials (must be positive; 0 = no expiration)
 `s3.iam.export -file` writes with mode 0600 to protect credentials.
 `s3.iam.import` requires `-apply` since it overwrites the entire IAM configuration.
 
+The export includes the managed policies. The import writes them before the users, service accounts and groups, and keeps the policies that the file does not list, so a backup made before policies were exported does not delete any. The import checks every policy name and document first and refuses the whole file, before writing anything, if a policy is one the S3 gateway would not load (for example an empty `Statement`). Inline user policies are not included in the export. `s3.config.show` lists the managed policies too.
+
 # Scripting with weed shell
 
 When stdin or stdout is piped, `weed shell` automatically suppresses the `> ` prompt and informational logs, making it easy to use in scripts and parse output with tools like `jq`.
