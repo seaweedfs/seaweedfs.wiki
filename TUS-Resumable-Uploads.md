@@ -212,7 +212,8 @@ Notes:
 | `Upload-Metadata` | Optional | Base64-encoded key-value pairs |
 | `Upload-Concat` | Optional | `partial` creates a partial upload; `final;<url1> <url2> ...` concatenates completed partials |
 | `Content-Type` | PATCH | Must be `application/offset+octet-stream` |
-| `Content-Length` | PATCH | Size of data being uploaded |
+| `Content-Length` | Optional | Size of data being uploaded. A PATCH without it (chunked transfer encoding) is accepted; a body longer than the rest of the upload answers `413` |
+| `X-HTTP-Method-Override` | Optional | On a POST, `PATCH` or `DELETE` makes the request act as that method, for clients that cannot send them, such as Java's `HttpURLConnection` in tus-java-client. Any other method or value is ignored |
 
 ### Response Headers
 
