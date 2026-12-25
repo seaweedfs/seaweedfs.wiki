@@ -58,7 +58,7 @@ weed server -filer=true -filer.tusBasePath=
 
 | Method | Path | Description |
 |--------|------|-------------|
-| `OPTIONS` | `/.tus/` | Server capability discovery |
+| `OPTIONS` | `/.tus/` | Server capability discovery; any TUS URL answers it, for browser preflights |
 | `POST` | `/.tus/{path}` | Create new upload session |
 | `HEAD` | `/.tus/.uploads/{id}` | Get current upload offset |
 | `PATCH` | `/.tus/.uploads/{id}` | Upload data at offset |
@@ -269,6 +269,10 @@ const upload = new tus.Upload(file, {
 
 upload.start();
 ```
+
+### Uploading from a page on another origin
+
+TUS responses follow `cors.allowed_origins` in `security.toml` (see [[Security Configuration]]), as the filer's other routes do. With the default `*`, a page on any origin can upload, including with an `Authorization` header the page sets. A page that sends cookies or client certificates (`withCredentials` in tus-js-client) needs its origin listed in `cors.allowed_origins`. A request whose `Origin` is not listed gets 403.
 
 ## Python Example
 
