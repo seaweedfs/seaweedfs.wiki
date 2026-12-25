@@ -110,8 +110,8 @@ For IAM action names used in bucket policies (e.g., `s3:ListBucketMultipartUploa
 | PutBucketLogging | No | |
 | PutBucketMetricsConfiguration | No | |
 | DeleteBucketMetricsConfiguration | No | |
-| GetBucketNotificationConfiguration | Yes | Since 4.57. Events go to the MQ topic of each target in `/etc/s3/notification/targets.json` and are forwarded to webhook, Kafka (since 4.58) and SQS (since 4.60) targets; see [Notification targets](#notification-targets) |
-| PutBucketNotificationConfiguration | Yes | Since 4.57. Events go to the MQ topic of each target in `/etc/s3/notification/targets.json` and are forwarded to webhook, Kafka (since 4.58) and SQS (since 4.60) targets; see [Notification targets](#notification-targets) |
+| GetBucketNotificationConfiguration | Yes | Since 4.57. Events go to the MQ topic of each target in `/etc/s3/notification/targets.json` and are forwarded to webhook, Kafka (since 4.58), SQS and Google Pub/Sub (both since 4.60) targets; see [Notification targets](#notification-targets) |
+| PutBucketNotificationConfiguration | Yes | Since 4.57. Events go to the MQ topic of each target in `/etc/s3/notification/targets.json` and are forwarded to webhook, Kafka (since 4.58), SQS and Google Pub/Sub (both since 4.60) targets; see [Notification targets](#notification-targets) |
 | GetBucketReplication | No | |
 | PutBucketReplication | No | |
 | DeleteBucketReplication | No | |
@@ -129,12 +129,20 @@ A bucket notification configuration can only send events to targets listed in th
 | `webhook` | An HTTP POST of the event JSON to `endpoint` | `endpoint`, `bearer_token` |
 | `kafka` | A Kafka topic, since 4.58 | `hosts`, `topic`, `sasl_enabled`, `sasl_mechanism`, `sasl_username`, `sasl_password`, `tls_enabled`, `tls_ca_cert`, `tls_client_cert`, `tls_client_key`, `tls_insecure_skip_verify` |
 | `aws_sqs` | An SQS queue, since 4.60 | `region`, `sqs_queue_name`, `aws_access_key_id`, `aws_secret_access_key`, `endpoint` |
+| `google_pub_sub` | A Google Cloud Pub/Sub topic, since 4.60 | `project_id`, `topic`, `google_application_credentials` |
 
 An `aws_sqs` target sends each event as its own message, with the same `{"Records":[...]}` body AWS puts in a queue, up to 10 messages per request. Messages SQS refuses are sent again, and so are messages to a queue that does not exist yet. Without `aws_access_key_id` and `aws_secret_access_key`, the AWS SDK's default credentials are used (environment, profile or instance role). Set `endpoint` to use a service other than AWS that speaks the SQS API, such as ElasticMQ or LocalStack. FIFO queues are not supported, as with AWS S3.
 
 ```json
 {"targets": [{"name": "orders", "type": "aws_sqs", "enabled": true, "region": "us-east-1",
   "sqs_queue_name": "events", "allowed_buckets": ["*"]}]}
+```
+
+A `google_pub_sub` target publishes each event as its own message with the same `{"Records":[...]}` body, sending a batch of events in one Publish request. A refused request is sent again, and so is one to a topic that does not exist yet. `topic` is a topic in `project_id`, or a full `projects/<project>/topics/<topic>` name. Without `google_application_credentials` (a service account key file), Google's default credentials are used. If `PUBSUB_EMULATOR_HOST` is set, events go to the Pub/Sub emulator at that address.
+
+```json
+{"targets": [{"name": "orders", "type": "google_pub_sub", "enabled": true, "project_id": "my-project",
+  "topic": "events", "allowed_buckets": ["*"]}]}
 ```
 
 ## Object Operations
