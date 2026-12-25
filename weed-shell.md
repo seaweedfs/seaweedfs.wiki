@@ -282,6 +282,8 @@ In this case, you need a local incremental backup via [asynchronous replication]
 
 It is read-only and never deletes anything. A flagged shard is arbitrated by Reed-Solomon before being reported, so a stale sidecar block cannot cause a healthy shard to be flagged. See [[EC Bitrot Detection]].
 
+With `-volumeId` and no `-node`, `ec.scrub` and `volume.scrub` ask only the volume servers that hold those volumes, and each server only for the ids it holds. An id the master does not list is refused before anything is scrubbed. With `-node`, the named servers are asked for the ids as given.
+
 # S3 IAM Management
 
 The shell provides a set of composable commands for managing S3 users, policies, credentials, service accounts, and anonymous access.
