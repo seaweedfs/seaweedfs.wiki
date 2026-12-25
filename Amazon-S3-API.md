@@ -182,7 +182,7 @@ A `google_pub_sub` target publishes each event as its own message with the same 
 | CreateMultipartUpload | Yes | IAM action: `s3:CreateMultipartUpload` |
 | UploadPart | Yes | IAM action: `s3:UploadPart` |
 | UploadPartCopy | Yes | |
-| CompleteMultipartUpload | Yes | IAM action: `s3:CompleteMultipartUpload`. With `x-amz-mp-object-size`, a total part size that differs from it gets `400 InvalidRequest` and the upload is kept |
+| CompleteMultipartUpload | Yes | IAM action: `s3:CompleteMultipartUpload`. With `x-amz-mp-object-size`, a total part size that differs from it gets `400 InvalidRequest` and the upload is kept. A body that lists no parts gets `400 MalformedXML` and the upload is kept |
 | AbortMultipartUpload | Yes | IAM action: `s3:AbortMultipartUpload` |
 | ListMultipartUploads | Yes | IAM action: `s3:ListBucketMultipartUploads` |
 | ListParts | Yes | IAM action: `s3:ListMultipartUploadParts` |
