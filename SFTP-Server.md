@@ -298,6 +298,12 @@ Each user's home directory is configured in the user store:
 - Attempting to escape the home directory (e.g., `../..`) is blocked
 - The home directory is automatically created if it doesn't exist
 
+### Renaming
+
+- A plain SFTP rename (`SSH_FXP_RENAME`) does not replace an existing file: renaming onto a name that already exists fails, as with OpenSSH's sftp-server. Renaming an entry onto its own name succeeds.
+- The server advertises `posix-rename@openssh.com`, which does replace an existing file. OpenSSH `sftp` (`rename` without `-l`), sshfs and rclone use it, so their renames still overwrite.
+- A client that only sends the plain rename has to remove the target first. WinSCP does that itself when it overwrites a file.
+
 ### S3 Server-Side Encrypted Objects
 
 Objects that S3 stored with server-side encryption (SSE-S3, SSE-KMS or SSE-C) hold ciphertext in the filer. Over SFTP you can always list, rename and remove them, and replace them with an upload that truncates the file.
