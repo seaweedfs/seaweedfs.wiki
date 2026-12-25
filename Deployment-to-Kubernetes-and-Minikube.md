@@ -247,6 +247,11 @@ spec:
       replication: "000"
 ```
 
+Kubernetes does not let `parameters`, `reclaimPolicy` or `volumeBindingMode`
+change on an existing `StorageClass`, so when you change one of them the
+operator replaces the class it created, keeping its annotations. Volumes
+already provisioned keep the settings they were created with.
+
 For the full guide and field reference, see the
 [CSI Support](https://github.com/seaweedfs/seaweedfs-operator/blob/master/CSI_SUPPORT.md)
 documentation in the operator repository.
