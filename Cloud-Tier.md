@@ -50,6 +50,8 @@ Compared to direct S3 storage, this is both faster and cheaper!
 1. Use `volume.tier.download` in `weed shell` to move volumes to the local cluster.
    It downloads the `.dat` file once onto one replica, copies that replica over every other replica, and only then deletes the remote object. The object is kept while fewer replicas are listed than the replica placement expects; rerun the command once they are back. A replica on an offline volume server that the placement does not account for still references the deleted object: delete that replica and run `volume.fix.replication`.
 1. Use `volume.tier.compact` in `weed shell` to reclaim space from deleted files on the cloud.
+1. Use `volume.delete` in `weed shell` to remove one replica of a tiered volume.
+   It keeps the remote object while another volume server lists a copy of the volume on the same backend, and deletes it only with the last listed copy. The master reports only the backend name, so if `-node` is spelled differently from the address the master lists, or the master has not yet dropped a replica you just deleted, the object is kept and has to be removed from the remote storage by hand.
 
 ## Configuring Storage Backend
 
