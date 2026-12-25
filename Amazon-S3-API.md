@@ -110,14 +110,32 @@ For IAM action names used in bucket policies (e.g., `s3:ListBucketMultipartUploa
 | PutBucketLogging | No | |
 | PutBucketMetricsConfiguration | No | |
 | DeleteBucketMetricsConfiguration | No | |
-| GetBucketNotificationConfiguration | Yes | Since 4.57. Events go to the MQ topic of each target in `/etc/s3/notification/targets.json`; webhook targets also get them forwarded |
-| PutBucketNotificationConfiguration | Yes | Since 4.57. Events go to the MQ topic of each target in `/etc/s3/notification/targets.json`; webhook targets also get them forwarded |
+| GetBucketNotificationConfiguration | Yes | Since 4.57. Events go to the MQ topic of each target in `/etc/s3/notification/targets.json` and are forwarded to webhook, Kafka (since 4.58) and SQS (since 4.60) targets; see [Notification targets](#notification-targets) |
+| PutBucketNotificationConfiguration | Yes | Since 4.57. Events go to the MQ topic of each target in `/etc/s3/notification/targets.json` and are forwarded to webhook, Kafka (since 4.58) and SQS (since 4.60) targets; see [Notification targets](#notification-targets) |
 | GetBucketReplication | No | |
 | PutBucketReplication | No | |
 | DeleteBucketReplication | No | |
 | GetBucketWebsite | No | |
 | PutBucketWebsite | No | |
 | DeleteBucketWebsite | No | |
+
+### Notification targets
+
+A bucket notification configuration can only send events to targets listed in the filer file `/etc/s3/notification/targets.json`. Its destination ARN names a target by its last segment, so `arn:aws:sqs:us-east-1:000000000000:orders` means the target `orders`. A bucket can use a target only if the target is `enabled` and one of its `allowed_buckets` globs matches the bucket name. Each event goes to the target's MQ topic first, and from there to the destination its `type` names:
+
+| type | Destination | Fields |
+| --- | --- | --- |
+| `topic` | Only the MQ topic | |
+| `webhook` | An HTTP POST of the event JSON to `endpoint` | `endpoint`, `bearer_token` |
+| `kafka` | A Kafka topic, since 4.58 | `hosts`, `topic`, `sasl_enabled`, `sasl_mechanism`, `sasl_username`, `sasl_password`, `tls_enabled`, `tls_ca_cert`, `tls_client_cert`, `tls_client_key`, `tls_insecure_skip_verify` |
+| `aws_sqs` | An SQS queue, since 4.60 | `region`, `sqs_queue_name`, `aws_access_key_id`, `aws_secret_access_key`, `endpoint` |
+
+An `aws_sqs` target sends each event as its own message, with the same `{"Records":[...]}` body AWS puts in a queue, up to 10 messages per request. Messages SQS refuses are sent again, and so are messages to a queue that does not exist yet. Without `aws_access_key_id` and `aws_secret_access_key`, the AWS SDK's default credentials are used (environment, profile or instance role). Set `endpoint` to use a service other than AWS that speaks the SQS API, such as ElasticMQ or LocalStack. FIFO queues are not supported, as with AWS S3.
+
+```json
+{"targets": [{"name": "orders", "type": "aws_sqs", "enabled": true, "region": "us-east-1",
+  "sqs_queue_name": "events", "allowed_buckets": ["*"]}]}
+```
 
 ## Object Operations
 

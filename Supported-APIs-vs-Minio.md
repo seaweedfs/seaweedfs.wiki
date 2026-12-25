@@ -18,7 +18,7 @@ This page compares the S3 API implementation in SeaweedFS with MinIO.
 | **Lifecycle** | ✅ Full | ✅ Full | |
 | **Versioning** | ✅ Full | ✅ Full | |
 | **ACLs** | ✅ Full | ⚠️ Dummy | MinIO accepts but does not enforce bucket and object ACL requests |
-| **Bucket Notifications** | ⚠️ Partial | ✅ Full | SeaweedFS (4.57+): `GetBucketNotification`, `PutBucketNotification`, delivered to MQ topic and webhook targets; no `ListenBucketNotification` |
+| **Bucket Notifications** | ⚠️ Partial | ✅ Full | SeaweedFS (4.57+): `GetBucketNotification`, `PutBucketNotification`, delivered to MQ topic, webhook, Kafka (4.58+) and SQS (4.60+) targets; no `ListenBucketNotification` |
 | **Bucket Replication** | ❌ No | ✅ Full | `Get/Put/DeleteBucketReplication` plus metrics and reset extensions |
 | **Bucket Policy Status** | ✅ Full | ✅ Full | `GetBucketPolicyStatus` |
 | **Analytics / Inventory / IntelligentTiering / Metrics configs** | ⚠️ Stub | ❌ Rejected (OSS) | SeaweedFS returns an empty list / `NoSuchConfiguration` so SDK probes succeed; MinIO OSS returns 501 NotImplemented (the equivalents live in `mc admin` / AIStor workflows, not the standard S3 endpoint) |
