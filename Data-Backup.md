@@ -16,6 +16,8 @@ If local volume 5 does not exist, it will be created. All remote needle entries 
 
 If you specify `-volumeId=87`, but volume 87 does not exist, it's ok. No files will be created locally. This gives the opportunity for you to create a backup script simply looping from 1 to 100. All existing volumes will be backed up. The non-existing volumes can also be backed up when they are created remotely.
 
+`weed backup` exits with status 1 when the backup fails: the master can't be reached, `-ttl` or `-replication` is invalid, or no volume server holding the volume could copy it. A volume id that does not exist still exits 0, so a looping script can check the exit status of each call.
+
 The backup scripts are just one command, not a continuous running service though. High Availability servers will be added later.
 
 ## How to create a mirror of a cluster
