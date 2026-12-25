@@ -500,7 +500,7 @@ Web-based file system interface:
 - **Upload**: Single or multiple file upload with progress tracking, or a whole folder with its subfolders (empty subfolders are skipped)
 - **Download**: Direct file download or streaming
 - **Delete**: Remove files and folders with confirmation
-- **Create Folders**: New directory creation
+- **Create Folders**: New directory creation. A name that already exists is refused (HTTP 409), so the existing folder, its contents and its settings stay as they are
 - **Rename**: File and folder renaming
 - **Copy/Move**: File management operations
 
