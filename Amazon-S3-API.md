@@ -155,7 +155,7 @@ An `aws_sqs` target sends each event as its own message, with the same `{"Record
 | ListObjectsV2 | Yes | Also takes MinIO's `metadata=true`; see [ListObjectsV2 with metadata=true](#listobjectsv2-with-metadatatrue) |
 | ListObjectVersions | Yes | See [[S3 Object Versioning]] |
 | PostObject | Yes | Browser-based form uploads via POST policy |
-| PutObject | Yes | Supports SSE, user metadata (`x-amz-meta-*`), conditional headers, zip auto-extract (`?extract=zip`, `X-Seaweedfs-Extract: zip`, or `x-amz-meta-snowball-auto-extract` writes each member as its own object under the key's directory) |
+| PutObject | Yes | Supports SSE, user metadata (`x-amz-meta-*`), conditional headers, archive auto-extract: `?extract=zip`, `X-Seaweedfs-Extract: zip` or `x-amz-meta-snowball-auto-extract: true` writes each member of a zip as its own object under the key's directory. Since 4.60, `x-amz-meta-snowball-auto-extract` also takes a tar (plain, gzip or S2), as sent by minio-go `PutObjectsSnowball`, minio-py `upload_snowball_objects` and AWS Snowball; it also honors `x-amz-meta-minio-snowball-prefix`, `-ignore-dirs` and `-ignore-errors`. A tar is checked whole before any member is written, and a member that fails fails the request unless ignore-errors is set |
 | PutObjectAcl | Yes | |
 | PutObjectLegalHold | Yes | |
 | PutObjectRetention | Yes | |
