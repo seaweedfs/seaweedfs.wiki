@@ -152,13 +152,13 @@ A `google_pub_sub` target publishes each event as its own message with the same 
 | CopyObject | Yes | Supports version ID, encryption, metadata directive |
 | DeleteObject | Yes | Supports version ID; also deletes folders |
 | DeleteObjects | Yes | Multi-object delete |
-| GetObject | Yes | Supports range requests, conditional headers, SSE, user metadata |
+| GetObject | Yes | Supports range requests, conditional headers, SSE, user metadata. With `x-amz-checksum-mode: ENABLED`, a `partNumber` read of a multipart object returns that part's checksum; a Range read returns none |
 | GetObjectAcl | Yes | |
-| GetObjectAttributes | Yes | |
+| GetObjectAttributes | Yes | `ObjectParts` lists each part's checksum. An SSE-C object needs its customer key, as for HeadObject |
 | GetObjectLegalHold | Yes | See [[S3 Object Lock and Retention]] |
 | GetObjectRetention | Yes | |
 | GetObjectTagging | Yes | |
-| HeadObject | Yes | Returns user metadata, encryption info |
+| HeadObject | Yes | Returns user metadata, encryption info. With `x-amz-checksum-mode: ENABLED`, a `partNumber` request returns that part's checksum |
 | ListObjects | Yes | V1 (legacy) |
 | ListObjectsV2 | Yes | Also takes MinIO's `metadata=true`; see [ListObjectsV2 with metadata=true](#listobjectsv2-with-metadatatrue) |
 | ListObjectVersions | Yes | See [[S3 Object Versioning]] |
