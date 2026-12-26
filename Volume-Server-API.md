@@ -33,6 +33,12 @@ curl -F file=@/home/chris/myphoto.jpg http://127.0.0.1:8080/3,01637037d6
 {"size": 43234}
 ```
 
+The file can also be sent as the raw request body, with POST or PUT. The body is stored as sent, whatever its Content-Type says, so `curl --data-binary @file`, which sends `application/x-www-form-urlencoded`, stores the file too. Parameters go in the URL; they are not read from a urlencoded body.
+
+```bash
+curl --data-binary @/home/chris/notes.txt "http://127.0.0.1:8080/3,01637037d6?ts=1700000000"
+```
+
 The size returned is the size stored on SeaweedFS, sometimes the file is automatically gzipped based on the file extension or mime type [(see when compression will be applied automatically)](https://github.com/seaweedfs/seaweedfs/blob/c42b95c596f762dcca2bc9c7e7a918ab8ca8b206/weed/util/compression.go#L111).
 
 | URL Parameter | Description | Default |
