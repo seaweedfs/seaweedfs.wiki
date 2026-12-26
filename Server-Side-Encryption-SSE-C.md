@@ -88,6 +88,14 @@ curl -X PUT "$S3_ENDPOINT/bucket/reencrypted-file.txt" \
   -H "x-amz-copy-source-server-side-encryption-customer-key-md5: $KEY_MD5"
 ```
 
+### Multipart Uploads
+
+When `CreateMultipartUpload` is sent with SSE-C headers, every `UploadPart` and `UploadPartCopy` of that upload must send the same three SSE-C headers, and each part is stored encrypted with that key. As on AWS:
+
+- A part with another key, or with no key, is refused with `400 InvalidRequest`.
+- A part with SSE-C headers for an upload that was started without them is refused with `400 InvalidRequest`.
+- SSE-C headers together with `x-amz-server-side-encryption` on a part are refused with `400 InvalidArgument`.
+
 ### AWS CLI Usage
 
 ```bash
