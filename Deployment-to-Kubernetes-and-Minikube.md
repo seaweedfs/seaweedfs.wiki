@@ -146,6 +146,33 @@ were removed. After an upgrade, the first reconcile deletes them if the spec
 still leaves them out, so check that the spec lists every component you want to
 keep before upgrading.
 
+## Controlling pod restarts (update strategy)
+
+By default the master, volume, filer and admin `StatefulSet`s use
+`RollingUpdate`, so a change to the `Seaweed` resource restarts their pods one
+at a time. Set `statefulSetUpdateStrategy: OnDelete` on the spec, or on one
+component, to restart pods yourself:
+
+```yaml
+spec:
+  statefulSetUpdateStrategy: OnDelete   # every component
+  volume:
+    statefulSetUpdateStrategy: OnDelete # or only this one
+```
+
+A component's value wins over the spec's, and a `volumeTopology` group's value
+wins over `volume`'s. Switching to `OnDelete` restarts nothing, and switching
+back to `RollingUpdate` rolls out any change still pending. With `OnDelete`, a
+change takes effect only after you delete the pods, once their `StatefulSet`
+template carries it. That includes changes to the `security.toml` settings
+(JWT signing, mTLS `allowedCommonNames`), which SeaweedFS reads at startup.
+
+Older operators accepted this field but always used `RollingUpdate`. Once the
+operator is upgraded, the `Seaweed` resource decides the strategy: a
+`StatefulSet` edited to `OnDelete` by hand, with nothing in the resource, goes
+back to `RollingUpdate` and rolls out any pending change. Set the field in the
+resource before upgrading.
+
 ## Declarative Buckets and IAM
 
 Besides provisioning the cluster itself, the Operator can manage S3 buckets,
