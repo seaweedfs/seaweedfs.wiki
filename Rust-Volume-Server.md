@@ -161,7 +161,10 @@ The `redb` backend is Rust-only. It provides crash-safe disk-backed needle maps 
 | Behavior | Go | Rust | Notes |
 |----------|------|------|-------|
 | JWT without `exp` claim | Accepted | Identical | Go's jwt-go doesn't require expiration |
-| JWT algorithm | HS256 | HS256 only | |
+| JWT algorithm | HS256, HS384, HS512 | Identical | SeaweedFS itself signs volume tokens with HS256. `none` and public-key algorithms are refused |
+| JWT `aud` claim | Not checked | Identical | |
+| JWT `exp`/`nbf` with a fraction | Cut to whole seconds, no leeway | Identical | |
+| JWT date written as a string (`"exp":"1700000000"`) | Accepted | Refused | |
 | IP whitelist | CIDR matching | Identical | |
 | mTLS | Supported | Supported | Same `security.toml` format |
 
