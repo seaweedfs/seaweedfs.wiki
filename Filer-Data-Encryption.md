@@ -8,7 +8,7 @@ However, there could be many volume servers. And the volumes may be tiered to th
 ### Encrypt data on volume servers
 `weed filer -encryptVolumeData` is an option to encrypt the data on volume servers. 
 
-The other writers follow the filer's setting: the S3 gateway (`weed s3`, and the S3 server inside `weed filer -s3`, `weed server -s3` and `weed mini`), the S3 Vectors engine `weed-vector`, the [[Lance Maintenance Worker]], the [[Iceberg Table Maintenance]] worker and `weed-vector-cli`. They read it when they start. The Iceberg maintenance worker, and S3 Tables row ingestion for the row batches it stores on the volume servers, read it before each upload instead. `weed s3 -encryptVolumeData` still turns encryption on for that gateway alone.
+The other writers follow the filer's setting: the S3 gateway (`weed s3`, and the S3 server inside `weed filer -s3`, `weed server -s3` and `weed mini`), the S3 Vectors engine `weed-vector`, the [[Lance Maintenance Worker]], the [[Iceberg Table Maintenance]] worker and `weed-vector-cli`. They read it when they start. The Iceberg maintenance worker, S3 Tables row ingestion for the row batches it stores on the volume servers, file uploads from the admin UI's file browser, and the `weed shell` command `mq.topic.compact` for the parquet files it writes, read it before each upload instead. `weed s3 -encryptVolumeData` still turns encryption on for that gateway alone.
 
 The encryption keys are randomly generated during write time, and are different for different files. The encryption keys are stored as metadata in filer store.
 
