@@ -80,6 +80,14 @@ Prefix any string operator with `ForAnyValue:` or `ForAllValues:` for multi-valu
 - `ForAnyValue:StringEquals` - at least one value matches
 - `ForAllValues:StringEquals` - all values match
 
+### IfExists Suffix
+
+Append `IfExists` to any operator except `Null`, for example `StringEqualsIfExists`, `BoolIfExists` or `ForAnyValue:StringLikeIfExists`. If the request does not carry the condition key, the condition matches. Otherwise the key is compared with the operator without the suffix. For `s3:ExistingObjectTag/<key>`, an object without that tag matches.
+
+Bucket policies and IAM policies accept the suffix. Table bucket and vector bucket policies still reject it.
+
+SeaweedFS has no MFA, so `aws:MultiFactorAuthPresent` is never present. A Deny with `"BoolIfExists": {"aws:MultiFactorAuthPresent": "false"}` therefore denies every request it covers, as AWS does for long-term access keys.
+
 ## Supported Condition Keys
 
 ### AWS Global Context Keys
