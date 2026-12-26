@@ -122,6 +122,8 @@ weed s3 -config=s3_kms_config.json
 
 SSE-S3 uses envelope encryption: a Key Encryption Key (KEK) protects per-object Data Encryption Keys (DEKs). If no KEK is configured, SSE-S3 is disabled and requests with `x-amz-server-side-encryption: AES256` will fail.
 
+A write that asks for encryption the server has no key for is refused with `501 NotImplemented`, and nothing is stored: SSE-S3 (`AES256`) without a KEK, or SSE-KMS (`aws:kms`) without a KMS provider, whether the header is on the request or comes from the bucket's default encryption. This covers PutObject, CreateMultipartUpload and CopyObject (a slow copy that has already started its `200` response reports it in the XML error body). SDKs do not retry a 501. A configured KMS that fails still answers with its `KMS.*` error or `500 InternalError`.
+
 ### Recommended: `security.toml`
 
 Add an `[s3.sse]` section to your `security.toml`. Set exactly one of `kek` or `key`:
