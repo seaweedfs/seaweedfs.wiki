@@ -120,8 +120,7 @@ SeaweedFS has no MFA, so `aws:MultiFactorAuthPresent` is never present. A Deny w
 | `s3:RequestObjectTag/<key>` | String | Value of a tag the request sets via `X-Amz-Tagging` (PutObject, copy with `REPLACE`, CreateMultipartUpload) |
 | `s3:RequestObjectTagKeys` | String set | Tag keys the request sets via `X-Amz-Tagging`; use with `ForAllValues:`/`ForAnyValue:` |
 | `s3:RequestMethod` | String | HTTP method (GET, PUT, POST, DELETE) |
-| `s3:authType` | String | Auth type (`REST-HEADER` or `REST-QUERY-STRING`) |
-
+| `s3:authType` | String | Auth type: `REST-HEADER`, `REST-QUERY-STRING`, or `POST` for a signed browser form upload (POST Object). Unsigned requests have no value |
 | `s3:x-amz-*` | String | Any `x-amz-*` request header (e.g., `s3:x-amz-server-side-encryption`) |
 
 ### Identity Provider Keys
