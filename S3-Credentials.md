@@ -207,6 +207,7 @@ This user can:
 - ✅ Create `mybucket` itself — `Admin:mybucket` authorizes `CreateBucket` for that name, and implicit bucket auto-creation on upload when `-autoCreateBucket` is enabled
 - ❌ Access any other buckets
 - ❌ Create buckets other than `mybucket` (requires a matching `Admin:` grant or the global `Admin` action)
+- ❌ Use the IAM API (users, access keys, policies). That takes the global `Admin` or `Admin:*` action, or `iam:` actions. A bucket pattern such as `Admin:a*` grants only the buckets it names
 
 ### Bucket-Specific Actions
 
