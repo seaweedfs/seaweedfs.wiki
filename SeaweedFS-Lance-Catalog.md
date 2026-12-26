@@ -114,7 +114,7 @@ described = ns.describe_table(ln.DescribeTableRequest(
 dataset = lance.dataset(described.location, storage_options=described.storage_options)
 ```
 
-The response's `storage_options` carry object_store's own key names — `aws_access_key_id`, `aws_secret_access_key`, `aws_session_token`, `aws_region`, `aws_endpoint`, `allow_http` — plus `expires_at_millis`. It reuses the same STS path as the Iceberg catalog; configure it with `-s3.iceberg.credentialRole`.
+The response's `storage_options` carry object_store's own key names — `aws_access_key_id`, `aws_secret_access_key`, `aws_session_token`, `aws_region`, `aws_endpoint`, `allow_http` — plus `expires_at_millis`. It reuses the same STS path as the Iceberg catalog; configure it with `-s3.iceberg.credentialRole`. The role's trust policy conditions see the catalog request, such as `aws:SourceIp` ([[STS#trust-policy-conditions]]). A declare whose vend is refused still answers for the table, without credentials.
 
 The vended region is the gateway's `-s3.region` ([[S3 Configuration#region]]), or `us-east-1` when it is unset.
 

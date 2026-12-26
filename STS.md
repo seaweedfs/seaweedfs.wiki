@@ -88,6 +88,33 @@ A role is a set of attached policies plus a trust policy that says who may assum
 
 Trust policies are deny by default: a role with no trust policy, or none that matches, cannot be assumed. `Principal` values are compared exactly; the only pattern is `"*"`.
 
+### Trust policy conditions
+
+A trust policy's `Condition` sees the keys of the request that asks for the role, on `AssumeRole`, `AssumeRoleWithWebIdentity`, `AssumeRoleWithLDAPIdentity` and an OIDC bearer token that maps to a role:
+
+| Key | Value |
+|---|---|
+| `aws:SourceIp`, `aws:SecureTransport`, `aws:CurrentTime`, `aws:UserAgent`, `aws:Referer` | as for other policies, `aws:SourceIp` with the trusted proxy rules ([[S3 Policy Conditions]]) |
+| `sts:ExternalId`, `sts:RoleSessionName`, `sts:DurationSeconds` | the request's `ExternalId`, `RoleSessionName` and `DurationSeconds`, when given |
+| `aws:username` | an IAM user, or the session a user assumed for itself. Sessions of roles and of federated users have none, as on AWS |
+| `aws:PrincipalAccount` | the caller's account |
+
+A key the request does not carry is missing, so an `...IfExists` condition on it holds, and a plain one does not. For example, this role can be assumed only from 10.0.0.0/8 and only with the external id `abc`:
+
+```json
+{
+  "Effect": "Allow",
+  "Principal": "*",
+  "Action": "sts:AssumeRole",
+  "Condition": {
+    "IpAddress": { "aws:SourceIp": "10.0.0.0/8" },
+    "StringEquals": { "sts:ExternalId": "abc" }
+  }
+}
+```
+
+The Iceberg and Lance catalogs assume their credential role for the caller the same way: the role's trust policy sees the catalog request's keys and the session name and duration the catalog asks for, and an Allow counts only if its conditions hold. A catalog that uses the STS default duration asks for none, so a condition on `sts:DurationSeconds` needs `NumericLessThanEqualsIfExists` or a configured credential duration. When the vend is refused, the Iceberg catalog loads the table without credentials, and the Lance catalog answers a declare without them.
+
 ### Managing roles through the IAM API
 
 The IAM API on the S3 port supports `CreateRole`, `GetRole`, `ListRoles`, `DeleteRole`, `UpdateAssumeRolePolicy`, `AttachRolePolicy`, `DetachRolePolicy` and `ListAttachedRolePolicies`:
@@ -152,6 +179,7 @@ The trust policy is evaluated as action `sts:AssumeRoleWithWebIdentity` with the
 | `oidc:iss`, `oidc:sub`, `oidc:aud` | the token's `iss`, `sub`, `aud` |
 | `oidc:<claim>` | any other top-level claim, e.g. `oidc:groups`, `oidc:email` |
 | `sts:DurationSeconds` | the requested duration |
+| `aws:SourceIp`, `sts:RoleSessionName`, ... | the request's keys, see [Trust policy conditions](#trust-policy-conditions) |
 
 ```json
 {

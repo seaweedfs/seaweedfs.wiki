@@ -108,7 +108,10 @@ or enumerate another.
 
 The role's trust policy decides who may assume it — that is the control point,
 and the role needs advanced IAM (`-s3.iam.config`) configured. Requested
-durations must be between 900 and 43200 seconds.
+durations must be between 900 and 43200 seconds. The trust policy's conditions
+see the catalog request, such as `aws:SourceIp`, and the requested session
+([[STS#trust-policy-conditions]]); a refused vend loads the table without
+credentials.
 
 Without a role configured, the catalog vends nothing and returns no S3 endpoint
 to a client that asked for delegation, so it keeps using the credentials it was
