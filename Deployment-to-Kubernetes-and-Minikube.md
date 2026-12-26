@@ -252,6 +252,16 @@ change on an existing `StorageClass`, so when you change one of them the
 operator replaces the class it created, keeping its annotations. Volumes
 already provisioned keep the settings they were created with.
 
+The `CSIDriver` object the operator creates sets `fsGroupPolicy: File`, as the
+driver's Helm chart does, so the kubelet applies a pod's
+`securityContext.fsGroup` to SeaweedFS volumes (they are `ReadWriteMany`, which
+the Kubernetes default policy skips). On a volume with many files that change
+of group ownership takes time at mount; set
+`fsGroupChangePolicy: OnRootMismatch` on the pod to skip it when the volume
+root already matches. Where the cluster does not allow the field to change in
+place (before Kubernetes 1.29), the operator deletes and recreates the object
+in the same reconcile.
+
 For the full guide and field reference, see the
 [CSI Support](https://github.com/seaweedfs/seaweedfs-operator/blob/master/CSI_SUPPORT.md)
 documentation in the operator repository.
