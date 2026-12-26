@@ -69,9 +69,11 @@ Values can be individual IPs or CIDR ranges (e.g., `192.168.1.0/24`).
 | Operator | Description |
 |----------|-------------|
 | `Bool` | Boolean match (`"true"` or `"false"`) |
-| `ArnEquals` | Exact ARN match |
-| `ArnLike` | ARN match with wildcards |
+| `ArnEquals`, `ArnLike` | ARN match with `*` and `?` wildcards. The two are the same operator, as in AWS |
+| `ArnNotEquals`, `ArnNotLike` | The ARN does not match |
 | `Null` | Check whether a key is present (`"true"` = key absent, `"false"` = key present) |
+
+The ARN operators compare each of the six colon-separated parts of an ARN (`arn:partition:service:region:account:resource`) on its own, so a wildcard never matches across a colon into the next part. A pattern without six parts, such as `*`, is compared with the whole ARN. Bucket, IAM and role policies accept the four ARN operators, also with `ForAnyValue:`, `ForAllValues:` and `IfExists`. Table bucket and vector bucket policies accept them without `IfExists`.
 
 ### Set Operators
 
@@ -103,7 +105,7 @@ SeaweedFS has no MFA, so `aws:MultiFactorAuthPresent` is never present. A Deny w
 | `aws:userid` | String | User ID from principal ARN |
 | `aws:PrincipalAccount` | String | Account ID from principal ARN |
 | `aws:principaltype` | String | Principal type (`IAMUser`, `IAMRole`, `AssumedRole`) |
-| `aws:PrincipalArn` | String | Full principal ARN |
+| `aws:PrincipalArn` | String | Full principal ARN. For a role session it is the session ARN (`arn:aws:sts::<account>:assumed-role/<role>/<session>`), where AWS uses the role ARN |
 | `aws:FederatedProvider` | String | Federated identity provider |
 | `aws:PrincipalServiceName` | String | Service principal name |
 
