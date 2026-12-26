@@ -144,6 +144,8 @@ The `redb` backend is Rust-only. It provides crash-safe disk-backed needle maps 
 | Chunk manifest MIME | Uses stored MIME, skips extension override | Identical | |
 | Method routing | GET/HEAD→read, POST/PUT→write, DELETE→delete, else→400 | Identical | |
 | Pretty JSON | `json.MarshalIndent` with 2-space indent | Identical | |
+| Request path | Percent-decoded once (`/3%2C01637037d6` reads `3,01637037d6`) | Identical | A malformed escape such as `%zz` answers 400 |
+| Upload path | The file id is the part after the last comma | Identical | A `/vid/fid` upload is refused with 400 |
 
 ### gRPC Behavior
 
