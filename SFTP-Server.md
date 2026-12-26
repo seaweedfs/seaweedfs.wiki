@@ -290,6 +290,7 @@ sshfs -P 2022 alice@localhost:/ ~/seaweedfs-mount
 - Uploading over an existing file keeps that file's mode
 - `put -p` preserves the local file's mode and modification time
 - Directory creation respects the user's home directory boundaries (chroot-like)
+- As with `chown(2)` and `chmod(2)`, only a superuser (username `root` or Uid 0) changes a file's owner or group, or sets the setuid or setgid bit on another user's file. Other users get a permission error. A user may set setgid only on a file whose group is the user's Gid. Uploading over another user's file drops the setuid and setgid bits.
 
 ### Home Directory
 
